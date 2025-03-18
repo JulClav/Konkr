@@ -1,14 +1,18 @@
 cmake_minimum_required(VERSION 3.7)
 
-project(PacMan CXX)
+project(konkr_cpp CXX)
 
 find_package(SDL2 REQUIRED)
 
 add_executable(${PROJECT_NAME} "")
 target_sources(${PROJECT_NAME} PRIVATE konkr.cpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Game.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
 target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})
 target_compile_definitions(${PROJECT_NAME} PRIVATE "SDL_MAIN_HANDLED")
 target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2_LIBRARIES})
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/classes/headers)
 
 #file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets/pacman_sprites.bmp
 #	DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/)

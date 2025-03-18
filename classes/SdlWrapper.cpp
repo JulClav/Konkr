@@ -1,4 +1,0 @@
-class SdlWrapper{
-    private:
-        
-}
