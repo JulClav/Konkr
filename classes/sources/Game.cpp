@@ -1,7 +1,14 @@
 #include "Game.h"
 
-Game::Game(/* args */)
-{
-    printf("Hello world\n");
+Game::Game(){
+    _sdlWrapper = new SdlWrapper(1024,728);
+    _sdlWrapper->init_window();   
 }
 
+void Game::run_game_loop(){
+    while(_gameLoop){
+        _gameLoop = _sdlWrapper->process_input();
+
+        
+    }
+}

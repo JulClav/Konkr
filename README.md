@@ -29,7 +29,7 @@
 3. Build the sources and execute :
 
     ``` bash
-    make
+    make -j8
     ./konkr_cpp
     ```
 

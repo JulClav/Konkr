@@ -5,9 +5,16 @@ project(konkr_cpp CXX)
 find_package(SDL2 REQUIRED)
 
 add_executable(${PROJECT_NAME} "")
+
 target_sources(${PROJECT_NAME} PRIVATE konkr.cpp)
+
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/Game.h)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
+
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
+
+
 target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})
 target_compile_definitions(${PROJECT_NAME} PRIVATE "SDL_MAIN_HANDLED")
 target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2_LIBRARIES})
