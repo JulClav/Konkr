@@ -7,6 +7,8 @@
 
 ## Links
 
+- [SDL2 tutorial by lazyfoo](https://lazyfoo.net/tutorials/SDL/)
+- [Doc SDL2](https://wiki.libsdl.org/SDL2/FrontPage)
 - [Git](https://gitlab.unistra.fr/audric.bonneau/konkr_cpp)
 - [Gdoc](https://docs.google.com/document/d/1MndiDw7qi1q5emS7RRFKY87t4u1-Ko8XP__oSCNcH5I/edit?usp=sharing)
 - [Canva](https://www.canva.com/design/DAGhnOtuIFk/-grmCGiyUq3OmkRTTpwwxA/edit)

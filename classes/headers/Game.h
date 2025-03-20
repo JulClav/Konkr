@@ -1,7 +1,5 @@
 #ifndef GAME_H
 
-#include <iostream>
-
 #include "SdlWrapper.h"
 
 class Game

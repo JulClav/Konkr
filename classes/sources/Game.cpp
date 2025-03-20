@@ -9,6 +9,10 @@ void Game::run_game_loop(){
     while(_gameLoop){
         _gameLoop = _sdlWrapper->process_input();
 
-        
+        _sdlWrapper->update_surface();
     }
+
+
+    // The game must shut down
+    _sdlWrapper->destroy_window();
 }

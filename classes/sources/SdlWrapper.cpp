@@ -5,7 +5,7 @@ SdlWrapper::SdlWrapper(uint width, uint height){
         std::cout<<"error initializing SDL: "<<SDL_GetError()<<std::endl;
     }
     
-    this->_window = nullptr;
+    _window = nullptr;
     _screenWidth = width;
     _screenHeight = height;
 
@@ -13,8 +13,17 @@ SdlWrapper::SdlWrapper(uint width, uint height){
 }
 
 void SdlWrapper::init_window(){
-    this->_window = SDL_CreateWindow("Konkr", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN);
+    // Initialize attributs
+    _window = SDL_CreateWindow("Konkr", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN);
+    _wSurface = SDL_GetWindowSurface(_window);
+
+    SDL_FillRect(_wSurface, NULL, SDL_MapRGB(_wSurface->format, 0x33, 0x7D, 0xA0));
     return;
+}
+
+void SdlWrapper::update_surface(){
+    // Update the surface
+    SDL_UpdateWindowSurface(_window);
 }
 
 bool SdlWrapper::process_input(){
@@ -30,4 +39,9 @@ bool SdlWrapper::process_input(){
     }
 
     return true;
+}
+
+void SdlWrapper::destroy_window(){
+    SDL_DestroyWindow(_window);
+    SDL_Quit();
 }

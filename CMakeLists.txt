@@ -7,6 +7,7 @@ find_package(SDL2 REQUIRED)
 add_executable(${PROJECT_NAME} "")
 
 target_sources(${PROJECT_NAME} PRIVATE konkr.cpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/globalInclude.h)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/Game.h)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
