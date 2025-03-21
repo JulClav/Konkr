@@ -9,10 +9,12 @@ void Game::run_game_loop(){
     while(_gameLoop){
         _gameLoop = _sdlWrapper->process_input();
 
-        _sdlWrapper->update_surface();
+        _sdlWrapper->draw_terrain();
+
+        _sdlWrapper->update_renderer();
     }
 
 
-    // The game must shut down
+    // Free memory of SDL
     _sdlWrapper->destroy_window();
 }

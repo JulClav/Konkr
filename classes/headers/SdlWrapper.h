@@ -6,13 +6,17 @@
 class SdlWrapper{
     private:
         SDL_Window* _window;
-        SDL_Surface* _wSurface;
+        SDL_Renderer* _renderer;
         uint _screenWidth, _screenHeight;
+        std::map<enum Color,std::vector<uint8_t>> _colorsUtils;
+
+        void draw_color(SDL_Renderer* renderer, std::vector<uint8_t> color, uint8_t alpha);
 
     public:
         SdlWrapper(uint width, uint height);
         void init_window();
-        void update_surface();
+        void draw_terrain();
+        void update_renderer();
         bool process_input();
         void destroy_window();
 };
