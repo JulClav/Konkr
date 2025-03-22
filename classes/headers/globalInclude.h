@@ -4,13 +4,15 @@
 #include <iostream>
 #include <map>
 #include <vector>
+#include <math.h>
+#include<algorithm>
 
 #define CHECK(op) do { if ((op) == -1) exit(op); } while (0)
 
-enum Color{
-    BLACK,
-    WHITE,
-    OCEAN
+enum enumColor{
+    EMPTY,
+    PLAYER_CONNECTED,
+    PLAYER_NO_CONNECTED
 };
 
 #endif

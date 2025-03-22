@@ -11,6 +11,7 @@ class Game
 
     public:
         Game();
+        std::vector<enumColor> get_terrain();
         void run_game_loop();
 };
 
