@@ -5,6 +5,11 @@
 - Audric Bonneau CMI-IIRVIJ 4eme année
 - Julien Clavel M1-SIRIS
 
+## Prerequisites (cmd for ubuntu)
+
+1. SDL2 -> `sudo apt-get install libsdl2-2.0-0`
+2. SDL2_gfx -> `sudo apt install libsdl2-gfx-dev`
+
 ## Links
 
 - [SDL2 tutorial by lazyfoo](https://lazyfoo.net/tutorials/SDL/)
