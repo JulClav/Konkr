@@ -1,4 +1,5 @@
 #ifndef SDL_WRAPPER_H
+#define SDL_WRAPPER_H
 
 #include <SDL.h>
 #include "globalInclude.h"
