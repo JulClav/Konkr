@@ -90,6 +90,21 @@ void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> 
 }
 
 
+std::vector<enumColor> SdlWrapper::get_6_neighbors(std::vector<enumColor> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
+    std::vector<enumColor> neighbors; // Start to north (x,y+ray) and clockwise
+    neighbors.reserve(6);
+
+    neighbors[0] = ((numCol == 0 || numLines == 0)?EMPTY:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
+    neighbors[1] = ((numLines == 0)?EMPTY:(terrain[numCol + (numLines-1)*nbColGrid]));
+    neighbors[2] = ((numCol == nbColGrid-1)?EMPTY:(terrain[numCol+1 + numLines*nbColGrid]));
+    neighbors[3] = ((numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol + (numLines+1)*nbColGrid]));
+    neighbors[4] = ((numLines == nbLinesGrid-1 || numCol == 0)?EMPTY:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
+    neighbors[5] = ((numCol == 0)?EMPTY:(terrain[numCol-1 + numLines*nbColGrid]));
+
+    return neighbors;
+}
+
+
 void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines){
     // Draw the ocean in the background
     SDL_SetRenderDrawColor(_renderer,_colorsUtils[EMPTY][0],_colorsUtils[EMPTY][1],_colorsUtils[EMPTY][2],255);
@@ -104,28 +119,31 @@ void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbL
     Vertex offsetCenterWindow = {static_cast<Sint16>((_screenWidth-maxTerrainWidth)/2),static_cast<Sint16>((_screenHeight-maxTerrainHeight)/2)};
 
     // Draw the terrain in argument
-    int ite = 0;
     int col = 0;
+    int lines = 0;
     std::for_each(terrain.begin(),terrain.end(),
-        [this, &ite, &col, nbCol,xDisplacement,yDisplacement,offsetCenterWindow](enumColor t){
+        [this, &col, &lines, nbLines, nbCol,xDisplacement,yDisplacement,offsetCenterWindow,terrain](enumColor t){
             if(t != EMPTY){
                 Sint16 offset = 0;
 
-                if(col%2)
+                if(lines%2)
                     offset = xDisplacement;
 
+                // Check 6-neighbors
+                std::vector<enumColor> neighbors = get_6_neighbors(terrain, nbCol, nbLines, col, lines);
+
                 draw_poly(
-                    xDisplacement + 2*xDisplacement*ite + offset + offsetCenterWindow.x,
-                    yDisplacement + 2*yDisplacement*col + offsetCenterWindow.y,
+                    xDisplacement + 2*xDisplacement*col + offset + offsetCenterWindow.x,
+                    yDisplacement + 2*yDisplacement*lines + offsetCenterWindow.y,
                     _colorsUtils[t],
                     255
                 );
             }
 
-            ite++;
-            if(ite == nbCol){
-                ite = 0;
-                col +=1;
+            col++;
+            if(col == nbCol){
+                col = 0;
+                lines +=1;
             }
         }
     );
