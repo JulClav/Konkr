@@ -35,6 +35,13 @@
     ./konkr_cpp
     ```
 
+4. Alternative way
+
+    ```bash
+    ./install.sh
+    ./konkr_cpp
+    ```
+
 ## Dev
 
 Go see the [dev doc](./docs/dev.md).

@@ -15,6 +15,8 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.h)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/MapLoader.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/MapLoader.cpp)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})
 target_compile_definitions(${PROJECT_NAME} PRIVATE "SDL_MAIN_HANDLED")
