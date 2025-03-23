@@ -1,6 +1,14 @@
 PROJECT_NAME           = @PROJECT_NAME@
 OUTPUT_DIRECTORY       = @CMAKE_CURRENT_BINARY_DIR@/docs
-INPUT                  = @CMAKE_SOURCE_DIR@/classes/sources CMAKE_SOURCE_DIR@/classes/headers
+INPUT                  = @CMAKE_SOURCE_DIR@/classes/sources/ @CMAKE_SOURCE_DIR@/classes/headers/
 RECURSIVE              = YES
 GENERATE_LATEX         = NO
 QUIET                  = YES
+
+EXTRACT_ALL            = YES
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = YES
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+
+STRIP_CODE_COMMENTS = NO

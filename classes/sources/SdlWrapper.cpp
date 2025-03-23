@@ -18,6 +18,9 @@ SdlWrapper::SdlWrapper(uint width, uint height){
     return;
 }
 
+SdlWrapper::~SdlWrapper(){
+    destroy_window();
+}
 
 void SdlWrapper::init_window(){
     // Initialize attributs

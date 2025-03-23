@@ -26,8 +26,4 @@ void Game::run_game_loop(){
 
         _sdlWrapper->update_renderer();
     }
-
-
-    // Free memory of SDL
-    _sdlWrapper->destroy_window();
 }

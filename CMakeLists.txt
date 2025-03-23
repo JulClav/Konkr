@@ -36,6 +36,8 @@ if(BUILD_DOC)
         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
         COMMENT "Documentation with Doxygen"
         VERBATIM)
+
+        message(STATUS "CMAKE_SOURCE_DIR = ${CMAKE_SOURCE_DIR}")
 endif()
 
 
