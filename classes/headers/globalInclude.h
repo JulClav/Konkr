@@ -11,6 +11,7 @@
 
 #define CHECK(op) do { if ((op) == -1) exit(op); } while (0)
 
+/// @brief A enumeration of a type of tiles
 enum enumColor{
     EMPTY,
     PLAYER_CONNECTED,

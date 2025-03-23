@@ -47,7 +47,8 @@ class SdlWrapper{
         /// @param yCenter Y coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
-        void draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha);
+        /// @param neighbors Vector of the 6 neighbors of the hexagon
+        void draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 Vertex, origin

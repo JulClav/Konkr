@@ -62,12 +62,12 @@ void SdlWrapper::construct_interpolation(Vertex p1, Vertex p2, std::vector<Verte
 }
 
 
-void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha){
+void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors){
     // Compute vertices of the hexagon
     Sint16 adj = _rayHexagon * cos(M_PI/6);
     Sint16 opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2;
 
-    std::vector<Vertex> verticesConstruct = {
+    std::vector<Vertex> verticesConstruct = { // Render from the one in the south of the hexagon, then anti-clockwise
         {              /*x*/ xCenter, /*y*/ static_cast<Sint16>(yCenter+_rayHexagon*sqrt(3)/2)},
         {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter+opp)},
         {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter-opp)},
@@ -76,15 +76,23 @@ void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> 
         {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter+opp)}
     };
 
+    if(neighbors.size() != verticesConstruct.size()){
+        std::cerr << "SdlWrapper::draw_poly : The list of neighbors isn't equal to 6 but to "<< neighbors.size() << "." << std::endl;
+        exit(1);
+    }
+
     // Compute vertices for the half sphere shape on the edges of the hexagon (to make look it rounder)
     std::vector<Vertex> verticesHalfSphere;
 
     verticesHalfSphere.push_back(verticesConstruct[0]);
     
-    for(int i=0;i<verticesConstruct.size();i++){
-        Vertex p1 = verticesConstruct[i]; Vertex p2 = verticesConstruct[(i+1)%verticesConstruct.size()];
+    int i=0;
+    for(std::vector<Vertex>::iterator it = verticesConstruct.begin(); it!=verticesConstruct.end(); ++it,i++){
+        Vertex p1 = *it; Vertex p2 = *(std::next(it) == verticesConstruct.end() ? verticesConstruct.begin() : std::next(it));
+        
+        if(neighbors[i] == EMPTY)
+            construct_interpolation(p1,p2,verticesHalfSphere);
 
-        construct_interpolation(p1,p2,verticesHalfSphere);
         verticesHalfSphere.push_back(p2);
     }
     
@@ -92,18 +100,30 @@ void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> 
     draw_poly_vertices(verticesHalfSphere,color,alpha);
 }
 
-
+int stop = 1;
 std::vector<enumColor> SdlWrapper::get_6_neighbors(std::vector<enumColor> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
-    std::vector<enumColor> neighbors; // Start to north (x,y+ray) and clockwise
+    std::vector<enumColor> neighbors; // Start the one at South East then anti clockwise
     neighbors.reserve(6);
 
-    neighbors[0] = ((numCol == 0 || numLines == 0)?EMPTY:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
-    neighbors[1] = ((numLines == 0)?EMPTY:(terrain[numCol + (numLines-1)*nbColGrid]));
-    neighbors[2] = ((numCol == nbColGrid-1)?EMPTY:(terrain[numCol+1 + numLines*nbColGrid]));
-    neighbors[3] = ((numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol + (numLines+1)*nbColGrid]));
-    neighbors[4] = ((numLines == nbLinesGrid-1 || numCol == 0)?EMPTY:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
-    neighbors[5] = ((numCol == 0)?EMPTY:(terrain[numCol-1 + numLines*nbColGrid]));
+    if(numLines%2 == 1){
+        neighbors.push_back((numCol == nbColGrid-1 || numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
+        neighbors.push_back((numCol == nbColGrid-1)?EMPTY:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbors.push_back((numCol == nbColGrid-1 || numLines == 0)?EMPTY:(terrain[numCol+1 + (numLines-1)*nbColGrid]));
+        neighbors.push_back((numLines == 0)?EMPTY:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbors.push_back((numCol == 0)?EMPTY:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbors.push_back((numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol + (numLines+1)*nbColGrid]));
+    } else {
+        neighbors.push_back((numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol + (numLines+1)*nbColGrid]));
+        neighbors.push_back((numCol == nbColGrid-1)?EMPTY:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbors.push_back((numLines == 0)?EMPTY:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbors.push_back((numCol == 0 || numLines == 0)?EMPTY:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
+        neighbors.push_back((numCol == 0)?EMPTY:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbors.push_back((numLines == nbLinesGrid-1 || numCol == 0)?EMPTY:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
+    }
 
+    if(neighbors.size() != 6)
+        std::cerr<< "SdlWrapper::get_6_neighbors : The number of neighbors isn't equal to 6" << std::endl;
+    
     return neighbors;
 }
 
@@ -114,10 +134,12 @@ void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbL
     SDL_RenderClear(_renderer);
 
     Sint16 xDisplacement = _rayHexagon*cos(M_PI/6);
-    Sint16 yDisplacement = _rayHexagon - (_rayHexagon*sin(M_PI/6)*sqrt(3)/2);
+    Sint16 yTopVertex = (_rayHexagon*sqrt(3)/2);
+    Sint16 ySideVertex = (_rayHexagon*sin(M_PI/6)*sqrt(3)/2);
+    Sint16 yDisplacementHexa = yTopVertex + ySideVertex;
 
     Sint16 maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
-    Sint16 maxTerrainHeight = nbLines * (yDisplacement*2);
+    Sint16 maxTerrainHeight = nbLines * yDisplacementHexa + (yTopVertex-ySideVertex);
 
     Vertex offsetCenterWindow = {static_cast<Sint16>((_screenWidth-maxTerrainWidth)/2),static_cast<Sint16>((_screenHeight-maxTerrainHeight)/2)};
 
@@ -125,7 +147,7 @@ void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbL
     int col = 0;
     int lines = 0;
     std::for_each(terrain.begin(),terrain.end(),
-        [this, &col, &lines, nbLines, nbCol,xDisplacement,yDisplacement,offsetCenterWindow,terrain](enumColor t){
+        [this, &col, &lines, nbLines, nbCol,xDisplacement,yTopVertex,yDisplacementHexa,offsetCenterWindow,terrain](enumColor t){
             if(t != EMPTY){
                 Sint16 offset = 0;
 
@@ -136,10 +158,10 @@ void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbL
                 std::vector<enumColor> neighbors = get_6_neighbors(terrain, nbCol, nbLines, col, lines);
 
                 draw_poly(
-                    xDisplacement + 2*xDisplacement*col + offset + offsetCenterWindow.x,
-                    yDisplacement + 2*yDisplacement*lines + offsetCenterWindow.y,
-                    _colorsUtils[t],
-                    255
+                    xDisplacement*(1+2*col) + offset + offsetCenterWindow.x,
+                    yTopVertex + yDisplacementHexa*lines + offsetCenterWindow.y,
+                    _colorsUtils[t], 255,
+                    neighbors
                 );
             }
 
