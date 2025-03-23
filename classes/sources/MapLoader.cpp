@@ -44,7 +44,7 @@ void MapLoader::init_infos(std::ifstream& map)
         
     } catch (const ReadNumberException& e) {
         throw InitInfosException(std::string("couldn't go through init infos : ") + e.what());
-    } catch (const )
+    } 
     
 }
 

@@ -10,13 +10,14 @@ SdlWrapper::SdlWrapper(uint width, uint height){
     _screenHeight = height;
 
     _colorsUtils = {
-        {BLACK, {0,0,0}},
-        {WHITE, {255,255,255}},
-        {OCEAN, {51,125,160}}
+        {EMPTY, {51,125,160}},
+        {PLAYER_CONNECTED, {0,142,0}},
+        {PLAYER_NO_CONNECTED, {0,113,0}}
     };
 
     return;
 }
+
 
 void SdlWrapper::init_window(){
     // Initialize attributs
@@ -25,29 +26,141 @@ void SdlWrapper::init_window(){
     return;
 }
 
-void SdlWrapper::draw_color(SDL_Renderer* renderer, std::vector<uint8_t> color, uint8_t alpha){
-    SDL_SetRenderDrawColor(renderer,color[0],color[1],color[2],alpha);
+
+void SdlWrapper::draw_poly_vertices(std::vector<Vertex> vertices, std::vector<uint8_t> color, uint8_t alpha){
+    std::vector<Sint16> vx;
+    std::vector<Sint16> vy;
+
+    std::for_each(vertices.begin(),vertices.end(),[&vx, &vy](Vertex p){
+        //std::cout<<"(x,y) -> ("<<p.x<<","<<p.y<<")"<<std::endl;
+        vx.push_back(p.x);
+        vy.push_back(p.y);
+    });
+
+    filledPolygonRGBA(_renderer,vx.data(),vy.data(),vx.size(),color[0],color[1],color[2],alpha);
 }
 
-void SdlWrapper::draw_terrain(){
-    draw_color(_renderer,_colorsUtils[OCEAN],255);
-    SDL_RenderClear(_renderer); // Efface l'écran avec la dernière couleur mise dans SDL_SetRenderDrawColor
+
+void SdlWrapper::construct_interpolation(Vertex p1, Vertex p2, std::vector<Vertex>& vertices){
+    Vertex vectHalfP1P3 = {static_cast<Sint16>((p2.x-p1.x)*1/2),static_cast<Sint16>((p2.y-p1.y)*1/2)};
+    Vertex pHalf = {static_cast<Sint16>(vectHalfP1P3.x + p1.x),static_cast<Sint16>(vectHalfP1P3.y + p1.y)}; // Center of the edge between p1 and p3
+    
+    Vertex vectOrtho = {static_cast<Sint16>(-vectHalfP1P3.y),vectHalfP1P3.x}; // Vect orthogonal of the 1/2 vector p1p3
+    // Displacement of pHalf
+    pHalf.x += vectOrtho.x * _radiusHalfCircle;
+    pHalf.y += vectOrtho.y * _radiusHalfCircle;
+
+    for(double t=0.f;t<=1.f;t+=0.2f){
+        Vertex p12 = {static_cast<Sint16>((1-t)*p1.x + t*pHalf.x) , static_cast<Sint16>((1-t)*p1.y + t*pHalf.y)};
+        Vertex p23 = {static_cast<Sint16>((1-t)*pHalf.x + t*p2.x) , static_cast<Sint16>((1-t)*pHalf.y + t*p2.y)};
+        Vertex p123 = {static_cast<Sint16>((1-t)*p12.x + t*p23.x) , static_cast<Sint16>((1-t)*p12.y + t*p23.y)};
+        vertices.push_back(p123);
+    }
 }
+
+
+void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha){
+    // Compute vertices of the hexagon
+    Sint16 adj = _rayHexagon * cos(M_PI/6);
+    Sint16 opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2;
+
+    std::vector<Vertex> verticesConstruct = {
+        {              /*x*/ xCenter, /*y*/ static_cast<Sint16>(yCenter+_rayHexagon*sqrt(3)/2)},
+        {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter+opp)},
+        {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter-opp)},
+        {                    xCenter      , static_cast<Sint16>(yCenter-_rayHexagon*sqrt(3)/2)},
+        {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter-opp)},
+        {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter+opp)}
+    };
+
+    // Compute vertices for the half sphere shape on the edges of the hexagon (to make look it rounder)
+    std::vector<Vertex> verticesHalfSphere;
+
+    verticesHalfSphere.push_back(verticesConstruct[0]);
+    
+    for(int i=0;i<verticesConstruct.size();i++){
+        Vertex p1 = verticesConstruct[i]; Vertex p2 = verticesConstruct[(i+1)%verticesConstruct.size()];
+
+        construct_interpolation(p1,p2,verticesHalfSphere);
+        verticesHalfSphere.push_back(p2);
+    }
+    
+    // Draw the hexagon
+    draw_poly_vertices(verticesHalfSphere,color,alpha);
+}
+
+
+void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines){
+    // Draw the ocean in the background
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[EMPTY][0],_colorsUtils[EMPTY][1],_colorsUtils[EMPTY][2],255);
+    SDL_RenderClear(_renderer);
+
+    Sint16 xDisplacement = _rayHexagon*cos(M_PI/6);
+    Sint16 yDisplacement = _rayHexagon - (_rayHexagon*sin(M_PI/6)*sqrt(3)/2);
+
+    Sint16 maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
+    Sint16 maxTerrainHeight = nbLines * (yDisplacement*2);
+
+    Vertex offsetCenterWindow = {static_cast<Sint16>((_screenWidth-maxTerrainWidth)/2),static_cast<Sint16>((_screenHeight-maxTerrainHeight)/2)};
+
+    // Draw the terrain in argument
+    int ite = 0;
+    int col = 0;
+    std::for_each(terrain.begin(),terrain.end(),
+        [this, &ite, &col, nbCol,xDisplacement,yDisplacement,offsetCenterWindow](enumColor t){
+            if(t != EMPTY){
+                Sint16 offset = 0;
+
+                if(col%2)
+                    offset = xDisplacement;
+
+                draw_poly(
+                    xDisplacement + 2*xDisplacement*ite + offset + offsetCenterWindow.x,
+                    yDisplacement + 2*yDisplacement*col + offsetCenterWindow.y,
+                    _colorsUtils[t],
+                    255
+                );
+            }
+
+            ite++;
+            if(ite == nbCol){
+                ite = 0;
+                col +=1;
+            }
+        }
+    );
+}
+
 
 void SdlWrapper::update_renderer(){
     SDL_RenderPresent(_renderer);
 }
 
+
 bool SdlWrapper::process_input(){
     SDL_Event event;
     while (SDL_PollEvent(&event)){
-        switch (event.type){
-            case SDL_QUIT:
-                return false;
-                break;
-            default:
-                break;
+        if(event.type == SDL_QUIT){
+            return false;
         }
+        else if(event.type == SDL_MOUSEWHEEL){ 
+            if(event.wheel.y < 0){ // Mouse wheel go down
+                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<Sint16>(_rayHexagon-_rayStep));
+            }
+
+            if(event.wheel.y > 0){ // Mouse wheel go up
+                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<Sint16>(_rayHexagon+_rayStep));
+            }
+        }
+        else if(event.type == SDL_KEYDOWN){ 
+            if(event.key.keysym.sym == SDLK_KP_MINUS){
+                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<Sint16>(_rayHexagon-_rayStep));
+            }
+
+            if(event.key.keysym.sym == SDLK_KP_PLUS){
+                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<Sint16>(_rayHexagon+_rayStep));
+            }
+        } 
     }
 
     return true;

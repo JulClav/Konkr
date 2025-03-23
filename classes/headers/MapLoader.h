@@ -9,7 +9,7 @@
 #include <string>
 #include <stdexcept>
 
-enum Tile{
+enum Tile {
     T_OCEAN = 'o',
     T_FOREST = 'f',
     T_NOOWN = 'n',
@@ -17,9 +17,9 @@ enum Tile{
     T_P2 = 'b',
     T_P3 = 'c',
     T_P4 = 'd'
-}
+};
 
-enum Unit{
+enum Unit {
     U_EMPTY = 'E',
     U_PEASANT = 'F',
     U_PIKEMAN = 'P',
@@ -28,7 +28,7 @@ enum Unit{
     U_CITY = 'C',
     U_TOWER = 'T',
     U_BANDIT = 'B'
-}
+};
 
 
 
