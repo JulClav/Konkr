@@ -9,6 +9,7 @@
 
 1. SDL2 -> `sudo apt-get install libsdl2-2.0-0`
 2. SDL2_gfx -> `sudo apt install libsdl2-gfx-dev`
+3. Doxigen -> `sudo apt install doxygen`
 
 ## Links
 
@@ -38,6 +39,16 @@
     ``` bash
     make -j8
     ./konkr_cpp
+    ```
+
+## Generate the documentation with Doxygen
+
+1. Verify that the option of doxygen documentation at the [25th line of CMakeLists.txt](./CMakeLists.txt) is turn ON (`option(BUILD_DOC "Doxygen documentation" ON)`).
+2. Then build the project like usual in the `build/` directory with cmake. [(go here if you forget the commands)](#how-to-start-the-project)
+3. Generate the documentation with the following command :
+
+    ``` bash
+    cmake --build . --target doc_doxygen
     ```
 
 ## Dev
