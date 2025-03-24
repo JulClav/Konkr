@@ -5,27 +5,77 @@ Game::Game(){
     _sdlWrapper->init_window();   
 }
 
-std::vector<enumColor> Game::get_terrain(){
-    std::vector<enumColor> v = {
-        PLAYER_NO_CONNECTED, PLAYER_NO_CONNECTED, PLAYER_CONNECTED, PLAYER_CONNECTED, PLAYER_CONNECTED,
-        PLAYER_NO_CONNECTED, EMPTY, EMPTY, PLAYER_CONNECTED, PLAYER_CONNECTED,
-        PLAYER_CONNECTED, PLAYER_CONNECTED, EMPTY, PLAYER_CONNECTED, PLAYER_CONNECTED,
-        EMPTY, PLAYER_CONNECTED, PLAYER_CONNECTED, PLAYER_CONNECTED, PLAYER_CONNECTED
+
+std::vector<Tile> Game::compute_centroid(std::vector<Tile> t, int nbCol, int nbLines){
+    int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
+    uint screenWidth = _sdlWrapper->get_screen_width();
+    uint screenHeight = _sdlWrapper->get_screen_height();
+
+    int16_t xDisplacement = rayHexagone*cos(M_PI/6);
+    int16_t yTopVertex = rayHexagone*sqrt(3)/2;
+    int16_t ySideVertex = rayHexagone*sin(M_PI/6)*sqrt(3)/2;
+    int16_t yDisplacementHexa = yTopVertex + ySideVertex;
+
+    int16_t maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
+    int16_t maxTerrainHeight = nbLines * yDisplacementHexa + (yTopVertex-ySideVertex);
+
+    Point offsetCenterWindow = {static_cast<int16_t>((screenWidth-maxTerrainWidth)/2),static_cast<int16_t>((screenHeight-maxTerrainHeight)/2)};
+
+    // Draw the terrain in argument
+    int col = 0;
+    int lines = 0;
+    std::for_each(t.begin(),t.end(),
+        [this, &col, &lines, nbLines, nbCol,xDisplacement,yTopVertex,yDisplacementHexa,offsetCenterWindow](Tile& t){
+
+            int16_t offset = 0;
+
+            if(lines%2)
+                offset = xDisplacement;
+            
+            t.set_centroid({
+                static_cast<int16_t>(xDisplacement*(1+2*col) + offset + offsetCenterWindow.x),
+                static_cast<int16_t>(yTopVertex + yDisplacementHexa*lines + offsetCenterWindow.y)
+            });
+
+            t.set_num_grid(col,lines);
+
+            col++;
+            if(col == nbCol){
+                col = 0;
+                lines +=1;
+            }
+        }
+    );
+
+    return t;
+}
+
+
+std::vector<Tile> Game::get_terrain(int* width, int* height){
+    std::vector<Tile> t = {
+        Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),
+        Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),
+        Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),
+        Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1)
     };
 
-    return v;
+    *width = 5;
+    *height = 4;
+    return compute_centroid(t,*width,*height);
 }
+
 
 void Game::run_game_loop(){
     
     while(_gameLoop){
         _gameLoop = _sdlWrapper->process_input();
 
-        std::vector<enumColor> terrain = get_terrain();
+        int witdh, height;
+        std::vector<Tile> terrain = get_terrain(&witdh,&height);
         _sdlWrapper->draw_ocean();
 
-        _sdlWrapper->draw_terrain(terrain,5,4,true);
-        _sdlWrapper->draw_terrain(terrain,5,4,false);
+        _sdlWrapper->draw_terrain(terrain,witdh,height,true);
+        _sdlWrapper->draw_terrain(terrain,witdh,height,false);
 
         _sdlWrapper->update_renderer();
     }

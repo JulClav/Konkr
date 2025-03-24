@@ -1,0 +1,49 @@
+#ifndef TILE_H
+#define TILE_H
+
+#include "globalInclude.h"
+
+/// @brief A class that represent a tile
+class Tile
+{
+    private:
+        Point _centroid;
+        ColorEnum _color;
+        int8_t _strength;
+        int _numCol;
+        int _numLines;
+
+    public:
+        /// @brief Constructor for the Tile class
+        /// @param centroid Coordinates (x,y) of the center of the tile
+        /// @param color Color of the tile
+        /// @param strenght Strength of the tile (if the tile is empty, it should be -1)
+        Tile(Point centroid, ColorEnum color, int8_t strenght);
+        
+        /// @brief 
+        /// @return 
+        int get_num_col() const;
+
+        /// @brief 
+        /// @return 
+        int get_num_lines() const;
+
+        /// @brief 
+        /// @return 
+        ColorEnum get_color() const;
+
+        /// @brief 
+        /// @return 
+        Point get_centroid() const;
+
+        /// @brief 
+        /// @param col 
+        /// @param lines 
+        void set_num_grid(int col, int lines);
+
+        /// @brief 
+        /// @param centroid 
+        void set_centroid(Point centroid);
+};
+
+#endif

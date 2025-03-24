@@ -9,7 +9,7 @@
 #include <string>
 #include <stdexcept>
 
-enum Tile {
+enum TileEnum {
     T_OCEAN = 'o',
     T_FOREST = 'f',
     T_NOOWN = 'n',

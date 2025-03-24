@@ -31,11 +31,11 @@ void SdlWrapper::init_window(){
 }
 
 
-void SdlWrapper::draw_poly_vertices(std::vector<Vertex> vertices, std::vector<uint8_t> color, uint8_t alpha){
-    std::vector<Sint16> vx;
-    std::vector<Sint16> vy;
+void SdlWrapper::draw_poly_vertices(std::vector<Point> vertices, std::vector<uint8_t> color, uint8_t alpha){
+    std::vector<int16_t> vx;
+    std::vector<int16_t> vy;
 
-    std::for_each(vertices.begin(),vertices.end(),[&vx, &vy](Vertex p){
+    std::for_each(vertices.begin(),vertices.end(),[&vx, &vy](Point p){
         //std::cout<<"(x,y) -> ("<<p.x<<","<<p.y<<")"<<std::endl;
         vx.push_back(p.x);
         vy.push_back(p.y);
@@ -45,93 +45,122 @@ void SdlWrapper::draw_poly_vertices(std::vector<Vertex> vertices, std::vector<ui
 }
 
 
-void SdlWrapper::construct_interpolation(Vertex p1, Vertex p2, std::vector<Vertex>& vertices){
-    Vertex vectHalfP1P3 = {static_cast<Sint16>((p2.x-p1.x)*1/2),static_cast<Sint16>((p2.y-p1.y)*1/2)};
-    Vertex pHalf = {static_cast<Sint16>(vectHalfP1P3.x + p1.x),static_cast<Sint16>(vectHalfP1P3.y + p1.y)}; // Center of the edge between p1 and p3
+void SdlWrapper::construct_interpolation(Point p1, Point p2, std::vector<Point>& vertices){
+    Point vectHalfP1P3 = {static_cast<int16_t>((p2.x-p1.x)*1/2),static_cast<int16_t>((p2.y-p1.y)*1/2)};
+    Point pHalf = {static_cast<int16_t>(vectHalfP1P3.x + p1.x),static_cast<int16_t>(vectHalfP1P3.y + p1.y)}; // Center of the edge between p1 and p3
     
-    Vertex vectOrtho = {static_cast<Sint16>(-vectHalfP1P3.y),vectHalfP1P3.x}; // Vect orthogonal of the 1/2 vector p1p3
+    Point vectOrtho = {static_cast<int16_t>(-vectHalfP1P3.y),vectHalfP1P3.x}; // Vect orthogonal of the 1/2 vector p1p3
     // Displacement of pHalf
     pHalf.x += vectOrtho.x * _radiusHalfCircle;
     pHalf.y += vectOrtho.y * _radiusHalfCircle;
 
     for(double t=0.f;t<=1.f;t+=0.2f){
-        Vertex p12 = {static_cast<Sint16>((1-t)*p1.x + t*pHalf.x) , static_cast<Sint16>((1-t)*p1.y + t*pHalf.y)};
-        Vertex p23 = {static_cast<Sint16>((1-t)*pHalf.x + t*p2.x) , static_cast<Sint16>((1-t)*pHalf.y + t*p2.y)};
-        Vertex p123 = {static_cast<Sint16>((1-t)*p12.x + t*p23.x) , static_cast<Sint16>((1-t)*p12.y + t*p23.y)};
+        Point p12 = {static_cast<int16_t>((1-t)*p1.x + t*pHalf.x) , static_cast<int16_t>((1-t)*p1.y + t*pHalf.y)};
+        Point p23 = {static_cast<int16_t>((1-t)*pHalf.x + t*p2.x) , static_cast<int16_t>((1-t)*pHalf.y + t*p2.y)};
+        Point p123 = {static_cast<int16_t>((1-t)*p12.x + t*p23.x) , static_cast<int16_t>((1-t)*p12.y + t*p23.y)};
         vertices.push_back(p123);
     }
 }
 
 
-void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors, bool drawBackground){
+void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground){
     // Compute vertices of the hexagon
-    Sint16 shrinkNb = (drawBackground?0:_rayHexagon*0.08);
-    Sint16 adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
-    Sint16 opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2 - shrinkNb;
-    Sint16 yRay = _rayHexagon*sqrt(3)/2 - shrinkNb;
-    //Sint16 yRayFactor = factor * yRay;
-    Sint16 yBackgroundOffset = (drawBackground)?yRay/_offsetFactorYBackground:0;
+    int16_t shrinkNb = _rayHexagon*0.08f;
+    int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
+    int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
+    int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
 
+    int16_t yBackgroundOffset = (drawBackground)?yRay/5.f:0;
     yCenter +=yBackgroundOffset;
 
-    std::vector<Vertex> verticesConstruct = { // Render from the one in the south of the hexagon, then anti-clockwise
-        {              /*x*/ xCenter, /*y*/ static_cast<Sint16>(yCenter+yRay)},
-        {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter+opp)},
-        {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter-opp)}, //
-        {                    xCenter      , static_cast<Sint16>(yCenter-yRay)}, //
-        {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter-opp)}, //
-        {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter+opp)}
+    std::vector<Point> verticesConstruct = { // Render from the one in the south of the hexagon, then anti-clockwise
+        {               /*x*/ xCenter, /*y*/ static_cast<int16_t>(yCenter+yRay)}, // Neighbours[0] and neighbours[5]
+        {static_cast<int16_t>(xCenter+adj) , static_cast<int16_t>(yCenter+opp)}, // neighbours[0] and neighbours[1]
+        {static_cast<int16_t>(xCenter+adj) , static_cast<int16_t>(yCenter-opp)}, // ...
+        {                     xCenter      , static_cast<int16_t>(yCenter-yRay)},
+        {static_cast<int16_t>(xCenter-adj) , static_cast<int16_t>(yCenter-opp)},
+        {static_cast<int16_t>(xCenter-adj) , static_cast<int16_t>(yCenter+opp)} // neighbours[(i-1)%6] neighbours[i]
     };
 
-    if(neighbors.size() != verticesConstruct.size()){
-        std::cerr << "SdlWrapper::draw_poly : The list of neighbors isn't equal to 6 but to "<< neighbors.size() << "." << std::endl;
+    // std::vector<uint8_t> color = (drawBackground)?_colorsUtils[MUD]:_colorsUtils[t.get_color()];
+    int i =0;
+    std::for_each(verticesConstruct.begin(),verticesConstruct.end(),[&i, color, drawBackground, &neighbours, this](Point& p){
+        Point centroidNeighbour1 = neighbours[(i-1)%6].get_centroid();
+        Point centroidNeighbour2 = neighbours[i].get_centroid();
+        ColorEnum typeNeighbour1 = neighbours[(i-1)%6].get_color();
+        ColorEnum typeNeighbour2 = neighbours[i].get_color();
+
+        if(typeNeighbour1 == color || (typeNeighbour1 != EMPTY && drawBackground)){
+            // Compute vector for point to the centroid
+            centroidNeighbour1.x -= p.x;
+            centroidNeighbour1.y -= p.y;
+
+            p.x = p.x + _tmp*centroidNeighbour1.x;
+            p.y = p.y + _tmp*centroidNeighbour1.y;
+        }
+
+        if(typeNeighbour2 == color || (typeNeighbour2 != EMPTY && drawBackground)){
+            // Compute vector for point to the centroid
+            centroidNeighbour2.x -= p.x;
+            centroidNeighbour2.y -= p.y;
+
+            p.x = p.x + _tmp*centroidNeighbour2.x;
+            p.y = p.y + _tmp*centroidNeighbour2.y;
+        }
+
+        i++;
+    });
+
+    if(neighbours.size() != verticesConstruct.size()){
+        std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours.size() << "." << std::endl;
         exit(1);
     }
 
     // Compute vertices for the half sphere shape on the edges of the hexagon (to make look it rounder)
-    std::vector<Vertex> verticesHalfSphere;
+    std::vector<Point> verticesHalfSphere;
 
     verticesHalfSphere.push_back(verticesConstruct[0]);
     
-    int i=0;
-    for(std::vector<Vertex>::iterator it = verticesConstruct.begin(); it!=verticesConstruct.end(); ++it,i++){
-        Vertex p1 = *it; Vertex p2 = *(std::next(it) == verticesConstruct.end() ? verticesConstruct.begin() : std::next(it));
+    i=0;
+    for(std::vector<Point>::iterator it = verticesConstruct.begin(); it!=verticesConstruct.end(); ++it,i++){
+        Point p1 = *it; Point p2 = *(std::next(it) == verticesConstruct.end() ? verticesConstruct.begin() : std::next(it));
         
-        //if(neighbors[i] == EMPTY)
+        //if(neighbours[i].get_color() == EMPTY)
             construct_interpolation(p1,p2,verticesHalfSphere);
 
         verticesHalfSphere.push_back(p2);
     } 
     
     // Draw the hexagon
-    draw_poly_vertices(verticesHalfSphere,color,alpha);   
+    draw_poly_vertices(verticesHalfSphere,_colorsUtils[color],alpha);   
 }
 
 
-std::vector<enumColor> SdlWrapper::get_6_neighbors(std::vector<enumColor> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
-    std::vector<enumColor> neighbors; // Start the one at South East then anti clockwise
-    neighbors.reserve(6);
+std::vector<Tile> SdlWrapper::get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
+    std::vector<Tile> neighbours; // Start the one at South East then anti clockwise
+    neighbours.reserve(6);
+    Tile emptyTile = Tile({0,0},EMPTY,-1);
 
     if(numLines%2 == 1){
-        neighbors.push_back((numCol == nbColGrid-1 || numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
-        neighbors.push_back((numCol == nbColGrid-1)?EMPTY:(terrain[numCol+1 + numLines*nbColGrid]));
-        neighbors.push_back((numCol == nbColGrid-1 || numLines == 0)?EMPTY:(terrain[numCol+1 + (numLines-1)*nbColGrid]));
-        neighbors.push_back((numLines == 0)?EMPTY:(terrain[numCol + (numLines-1)*nbColGrid]));
-        neighbors.push_back((numCol == 0)?EMPTY:(terrain[numCol-1 + numLines*nbColGrid]));
-        neighbors.push_back((numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol == nbColGrid-1 || numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbours.push_back((numCol == nbColGrid-1 || numLines == 0)?emptyTile:(terrain[numCol+1 + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
     } else {
-        neighbors.push_back((numLines == nbLinesGrid-1)?EMPTY:(terrain[numCol + (numLines+1)*nbColGrid]));
-        neighbors.push_back((numCol == nbColGrid-1)?EMPTY:(terrain[numCol+1 + numLines*nbColGrid]));
-        neighbors.push_back((numLines == 0)?EMPTY:(terrain[numCol + (numLines-1)*nbColGrid]));
-        neighbors.push_back((numCol == 0 || numLines == 0)?EMPTY:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
-        neighbors.push_back((numCol == 0)?EMPTY:(terrain[numCol-1 + numLines*nbColGrid]));
-        neighbors.push_back((numLines == nbLinesGrid-1 || numCol == 0)?EMPTY:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol == 0 || numLines == 0)?emptyTile:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines == nbLinesGrid-1 || numCol == 0)?emptyTile:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
     }
 
-    if(neighbors.size() != 6)
-        std::cerr<< "SdlWrapper::get_6_neighbors : The number of neighbors isn't equal to 6" << std::endl;
+    if(neighbours.size() != 6)
+        std::cerr<< "SdlWrapper::get_6_neighbours : The number of neighbours isn't equal to 6" << std::endl;
     
-    return neighbors;
+    return neighbours;
 }
 
 void SdlWrapper::draw_ocean(){
@@ -140,47 +169,24 @@ void SdlWrapper::draw_ocean(){
     SDL_RenderClear(_renderer);
 }
 
-void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines, bool drawBackground){
-    Sint16 xDisplacement = _rayHexagon*cos(M_PI/6);
-    Sint16 yTopVertex = (_rayHexagon*sqrt(3)/2);
-    Sint16 ySideVertex = (_rayHexagon*sin(M_PI/6)*sqrt(3)/2);
-    Sint16 yDisplacementHexa = yTopVertex + ySideVertex;
-
-    Sint16 maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
-    Sint16 maxTerrainHeight = nbLines * yDisplacementHexa + (yTopVertex-ySideVertex);
-
-    Vertex offsetCenterWindow = {static_cast<Sint16>((_screenWidth-maxTerrainWidth)/2),static_cast<Sint16>((_screenHeight-maxTerrainHeight)/2)};
-
+void SdlWrapper::draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground){
     // Draw the terrain in argument
-    int col = 0;
-    int lines = 0;
     std::for_each(terrain.begin(),terrain.end(),
-        [this, &col, &lines, nbLines, nbCol,xDisplacement,yTopVertex,yDisplacementHexa,offsetCenterWindow,terrain,drawBackground](enumColor t){
-            if(t != EMPTY){
-                Sint16 offset = 0;
-
-                if(lines%2)
-                    offset = xDisplacement;
-
-                // Check 6-neighbors
-                std::vector<enumColor> neighbors = get_6_neighbors(terrain, nbCol, nbLines, col, lines);
+        [this, nbLines, nbCol,terrain,drawBackground](Tile t){
+            if(t.get_color() != EMPTY){
+                // Check 6-neighbours
+                std::vector<Tile> neighbours = get_6_neighbours(terrain, nbCol, nbLines, t.get_num_col(), t.get_num_lines());
                 
-                // Computing color
-                std::vector<uint8_t> color = (drawBackground)?_colorsUtils[MUD]:_colorsUtils[t];
+                Point centroid = t.get_centroid();
+                ColorEnum color = (drawBackground)?MUD:t.get_color();
 
                 draw_poly(
-                    xDisplacement*(1+2*col) + offset + offsetCenterWindow.x,
-                    yTopVertex + yDisplacementHexa*lines + offsetCenterWindow.y,
+                    centroid.x,
+                    centroid.y,
                     color, 255,
-                    neighbors,
+                    neighbours,
                     drawBackground
                 );
-            }
-
-            col++;
-            if(col == nbCol){
-                col = 0;
-                lines +=1;
             }
         }
     );
@@ -200,26 +206,44 @@ bool SdlWrapper::process_input(){
         }
         else if(event.type == SDL_MOUSEWHEEL){ 
             if(event.wheel.y < 0){ // Mouse wheel go down
-                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<Sint16>(_rayHexagon-_rayStep));
+                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<int16_t>(_rayHexagon-_rayStep));
             }
 
             if(event.wheel.y > 0){ // Mouse wheel go up
-                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<Sint16>(_rayHexagon+_rayStep));
+                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<int16_t>(_rayHexagon+_rayStep));
             }
         }
         else if(event.type == SDL_KEYDOWN){ 
             if(event.key.keysym.sym == SDLK_KP_MINUS){
-                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<Sint16>(_rayHexagon-_rayStep));
+                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<int16_t>(_rayHexagon-_rayStep));
             }
 
             if(event.key.keysym.sym == SDLK_KP_PLUS){
-                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<Sint16>(_rayHexagon+_rayStep));
+                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<int16_t>(_rayHexagon+_rayStep));
+            }
+
+            if(event.key.keysym.sym == SDLK_l){
+                _tmp = std::max(0.f,_tmp-0.05f);
+            }
+
+            if(event.key.keysym.sym == SDLK_o){
+                _tmp = std::min(1.f,_tmp+0.05f);
             }
         } 
     }
 
     return true;
 }
+
+
+int16_t SdlWrapper::get_ray_hexa(){return _rayHexagon;}
+
+
+uint SdlWrapper::get_screen_width(){return _screenWidth;}
+
+
+uint SdlWrapper::get_screen_height(){return _screenHeight;}
+
 
 void SdlWrapper::destroy_window(){
     SDL_DestroyRenderer(_renderer);

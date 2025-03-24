@@ -48,6 +48,9 @@ target_sources(${PROJECT_NAME} PRIVATE classes/headers/globalInclude.h)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/Game.h)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
 
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tile.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tile.cpp)
+
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.h)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 
