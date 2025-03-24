@@ -45,11 +45,11 @@ void SdlWrapper::draw_poly_vertices(std::vector<Point> vertices, std::vector<uin
 }
 
 
-void SdlWrapper::construct_interpolation(Point p1, Point p2, std::vector<Point>& vertices){
-    Point vectHalfP1P3 = {static_cast<int16_t>((p2.x-p1.x)*1/2),static_cast<int16_t>((p2.y-p1.y)*1/2)};
+void SdlWrapper::construct_interpolation(Point p1, Point p2, std::vector<Point>& vertices, float factorVect){
+    Point vectHalfP1P3 = {static_cast<int16_t>((p2.x-p1.x)*factorVect),static_cast<int16_t>((p2.y-p1.y)*factorVect)};
     Point pHalf = {static_cast<int16_t>(vectHalfP1P3.x + p1.x),static_cast<int16_t>(vectHalfP1P3.y + p1.y)}; // Center of the edge between p1 and p3
     
-    Point vectOrtho = {static_cast<int16_t>(-vectHalfP1P3.y),vectHalfP1P3.x}; // Vect orthogonal of the 1/2 vector p1p3
+    Point vectOrtho = {static_cast<int16_t>(-vectHalfP1P3.y),vectHalfP1P3.x}; // Vect orthogonal of the factorVect*vector p1p3
     // Displacement of pHalf
     pHalf.x += vectOrtho.x * _radiusHalfCircle;
     pHalf.y += vectOrtho.y * _radiusHalfCircle;
@@ -65,7 +65,7 @@ void SdlWrapper::construct_interpolation(Point p1, Point p2, std::vector<Point>&
 
 void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground){
     // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*0.08f;
+    int16_t shrinkNb = _rayHexagon*0.1f;
     int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
     int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
     int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
@@ -74,42 +74,13 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
     yCenter +=yBackgroundOffset;
 
     std::vector<Point> verticesConstruct = { // Render from the one in the south of the hexagon, then anti-clockwise
-        {               /*x*/ xCenter, /*y*/ static_cast<int16_t>(yCenter+yRay)}, // Neighbours[0] and neighbours[5]
-        {static_cast<int16_t>(xCenter+adj) , static_cast<int16_t>(yCenter+opp)}, // neighbours[0] and neighbours[1]
-        {static_cast<int16_t>(xCenter+adj) , static_cast<int16_t>(yCenter-opp)}, // ...
+        {               /*x*/ xCenter, /*y*/ static_cast<int16_t>(yCenter+yRay)},
+        {static_cast<int16_t>(xCenter+adj) , static_cast<int16_t>(yCenter+opp)},
+        {static_cast<int16_t>(xCenter+adj) , static_cast<int16_t>(yCenter-opp)},
         {                     xCenter      , static_cast<int16_t>(yCenter-yRay)},
         {static_cast<int16_t>(xCenter-adj) , static_cast<int16_t>(yCenter-opp)},
-        {static_cast<int16_t>(xCenter-adj) , static_cast<int16_t>(yCenter+opp)} // neighbours[(i-1)%6] neighbours[i]
+        {static_cast<int16_t>(xCenter-adj) , static_cast<int16_t>(yCenter+opp)}
     };
-
-    // std::vector<uint8_t> color = (drawBackground)?_colorsUtils[MUD]:_colorsUtils[t.get_color()];
-    int i =0;
-    std::for_each(verticesConstruct.begin(),verticesConstruct.end(),[&i, color, drawBackground, &neighbours, this](Point& p){
-        Point centroidNeighbour1 = neighbours[(i-1)%6].get_centroid();
-        Point centroidNeighbour2 = neighbours[i].get_centroid();
-        ColorEnum typeNeighbour1 = neighbours[(i-1)%6].get_color();
-        ColorEnum typeNeighbour2 = neighbours[i].get_color();
-
-        if(typeNeighbour1 == color || (typeNeighbour1 != EMPTY && drawBackground)){
-            // Compute vector for point to the centroid
-            centroidNeighbour1.x -= p.x;
-            centroidNeighbour1.y -= p.y;
-
-            p.x = p.x + _tmp*centroidNeighbour1.x;
-            p.y = p.y + _tmp*centroidNeighbour1.y;
-        }
-
-        if(typeNeighbour2 == color || (typeNeighbour2 != EMPTY && drawBackground)){
-            // Compute vector for point to the centroid
-            centroidNeighbour2.x -= p.x;
-            centroidNeighbour2.y -= p.y;
-
-            p.x = p.x + _tmp*centroidNeighbour2.x;
-            p.y = p.y + _tmp*centroidNeighbour2.y;
-        }
-
-        i++;
-    });
 
     if(neighbours.size() != verticesConstruct.size()){
         std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours.size() << "." << std::endl;
@@ -121,12 +92,44 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
 
     verticesHalfSphere.push_back(verticesConstruct[0]);
     
-    i=0;
+    int i=0;
     for(std::vector<Point>::iterator it = verticesConstruct.begin(); it!=verticesConstruct.end(); ++it,i++){
         Point p1 = *it; Point p2 = *(std::next(it) == verticesConstruct.end() ? verticesConstruct.begin() : std::next(it));
+
+        Point centroidNeighbourI = neighbours[i].get_centroid();
+        ColorEnum typeNeighbourI = neighbours[i].get_color();
+        Point centroidNeighbourI_p1 = neighbours[(i+1)%6].get_centroid();
+        ColorEnum typeNeighbourI_p1 = neighbours[(i+1)%6].get_color();
         
-        //if(neighbours[i].get_color() == EMPTY)
-            construct_interpolation(p1,p2,verticesHalfSphere);
+        // Interpolation to make borders more round
+        if(typeNeighbourI == EMPTY || (typeNeighbourI != color && !drawBackground))
+            construct_interpolation(p1,p2,verticesHalfSphere,/*(i==1 || i==4)?0.5f:((i==0 || i==3)?0.33f:0.66f)*/0.5f);
+
+        // Add points to the hexagon to fill space between same neighbours
+        if(typeNeighbourI == color || (typeNeighbourI != EMPTY && drawBackground)){
+            // Compute vector for point to the centroid
+            int16_t vectCentroidNeighbourX = centroidNeighbourI.x - p1.x;
+            int16_t vectCentroidNeighbourY = centroidNeighbourI.y - p1.y;
+            Point p;
+            p.x = p1.x + _tmp*vectCentroidNeighbourX;
+            p.y = p1.y + _tmp*vectCentroidNeighbourY;
+
+            verticesHalfSphere.push_back(p);
+
+            vectCentroidNeighbourX = centroidNeighbourI.x - p2.x;
+            vectCentroidNeighbourY = centroidNeighbourI.y - p2.y;
+            p.x = p2.x + _tmp*vectCentroidNeighbourX;
+            p.y = p2.y + _tmp*vectCentroidNeighbourY;
+
+            if(typeNeighbourI_p1 == color || (typeNeighbourI_p1 != EMPTY && drawBackground)){
+                vectCentroidNeighbourX = centroidNeighbourI_p1.x - p.x;
+                vectCentroidNeighbourY = centroidNeighbourI_p1.y - p.y;
+                p.x = p.x + _tmp*vectCentroidNeighbourX;
+                p.y = p.y + _tmp*vectCentroidNeighbourY;
+            }
+
+            verticesHalfSphere.push_back(p);
+        }
 
         verticesHalfSphere.push_back(p2);
     } 

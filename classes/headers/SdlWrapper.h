@@ -28,7 +28,7 @@ class SdlWrapper{
         /// @brief Step of incrementation of the zoom
         int16_t _rayStep = 5.f;
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
-        float _radiusHalfCircle = 0.25f;
+        float _radiusHalfCircle = 0.4f;
 
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
@@ -49,7 +49,8 @@ class SdlWrapper{
         /// @param p1 Point, origin
         /// @param p2 Point, final
         /// @param vertices The interpolated vertices are push back in this vector of Point.
-        void construct_interpolation(Point p1, Point p2, std::vector<Point>& vertices);
+        /// @param factorVect
+        void construct_interpolation(Point p1, Point p2, std::vector<Point>& vertices, float factorVect);
 
         /// @brief Compute and return the 6 neighbours of a hexagon
         /// @param terrain Grid of the hexagons
