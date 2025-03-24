@@ -31,6 +31,8 @@ class SdlWrapper{
         Sint16 _minZoomRayHexagon = 20.f;
         /// @brief Current ray of a hexagon (in width, height is √3/2)
         Sint16 _rayHexagon = 50.f;
+        /// @brief 
+        Sint16 _offsetFactorYBackground = 20.f;
         /// @brief Step of incrementation of the zoom
         Sint16 _rayStep = 5.f;
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
@@ -48,7 +50,8 @@ class SdlWrapper{
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
         /// @param neighbors Vector of the 6 neighbors of the hexagon
-        void draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors);
+        /// @param drawBackground
+        void draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors, bool drawBackground);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 Vertex, origin
@@ -77,11 +80,15 @@ class SdlWrapper{
         /// @brief Init and create a window of the size (_widthScreen,_heightScreen) center at the viewport
         void init_window();
 
+        /// @brief Draw the ocean in the background
+        void draw_ocean();
+
         /// @brief Draw in _window the terrain that represent a grid of hexagons
         /// @param terrain Vector of hexagons
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
-        void draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines);
+        /// @param drawBackground
+        void draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines, bool drawBackground);
 
         /// @brief Update the renderer
         void update_renderer();

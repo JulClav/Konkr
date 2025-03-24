@@ -22,7 +22,10 @@ void Game::run_game_loop(){
         _gameLoop = _sdlWrapper->process_input();
 
         std::vector<enumColor> terrain = get_terrain();
-        _sdlWrapper->draw_terrain(terrain,5,4);
+        _sdlWrapper->draw_ocean();
+
+        _sdlWrapper->draw_terrain(terrain,5,4,true);
+        _sdlWrapper->draw_terrain(terrain,5,4,false);
 
         _sdlWrapper->update_renderer();
     }

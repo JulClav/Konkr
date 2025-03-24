@@ -15,7 +15,8 @@
 enum enumColor{
     EMPTY,
     PLAYER_CONNECTED,
-    PLAYER_NO_CONNECTED
+    PLAYER_NO_CONNECTED,
+    MUD
 };
 
 #endif

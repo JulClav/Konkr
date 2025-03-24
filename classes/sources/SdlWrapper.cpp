@@ -12,7 +12,8 @@ SdlWrapper::SdlWrapper(uint width, uint height){
     _colorsUtils = {
         {EMPTY, {51,125,160}},
         {PLAYER_CONNECTED, {0,142,0}},
-        {PLAYER_NO_CONNECTED, {0,113,0}}
+        {PLAYER_NO_CONNECTED, {0,113,0}},
+        {MUD, {83,60,62}}
     };
 
     return;
@@ -62,17 +63,23 @@ void SdlWrapper::construct_interpolation(Vertex p1, Vertex p2, std::vector<Verte
 }
 
 
-void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors){
+void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors, bool drawBackground){
     // Compute vertices of the hexagon
-    Sint16 adj = _rayHexagon * cos(M_PI/6);
-    Sint16 opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2;
+    Sint16 shrinkNb = (drawBackground?0:_rayHexagon*0.08);
+    Sint16 adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
+    Sint16 opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2 - shrinkNb;
+    Sint16 yRay = _rayHexagon*sqrt(3)/2 - shrinkNb;
+    //Sint16 yRayFactor = factor * yRay;
+    Sint16 yBackgroundOffset = (drawBackground)?yRay/_offsetFactorYBackground:0;
+
+    yCenter +=yBackgroundOffset;
 
     std::vector<Vertex> verticesConstruct = { // Render from the one in the south of the hexagon, then anti-clockwise
-        {              /*x*/ xCenter, /*y*/ static_cast<Sint16>(yCenter+_rayHexagon*sqrt(3)/2)},
+        {              /*x*/ xCenter, /*y*/ static_cast<Sint16>(yCenter+yRay)},
         {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter+opp)},
-        {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter-opp)},
-        {                    xCenter      , static_cast<Sint16>(yCenter-_rayHexagon*sqrt(3)/2)},
-        {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter-opp)},
+        {static_cast<Sint16>(xCenter+adj) , static_cast<Sint16>(yCenter-opp)}, //
+        {                    xCenter      , static_cast<Sint16>(yCenter-yRay)}, //
+        {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter-opp)}, //
         {static_cast<Sint16>(xCenter-adj) , static_cast<Sint16>(yCenter+opp)}
     };
 
@@ -90,17 +97,17 @@ void SdlWrapper::draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> 
     for(std::vector<Vertex>::iterator it = verticesConstruct.begin(); it!=verticesConstruct.end(); ++it,i++){
         Vertex p1 = *it; Vertex p2 = *(std::next(it) == verticesConstruct.end() ? verticesConstruct.begin() : std::next(it));
         
-        if(neighbors[i] == EMPTY)
+        //if(neighbors[i] == EMPTY)
             construct_interpolation(p1,p2,verticesHalfSphere);
 
         verticesHalfSphere.push_back(p2);
-    }
+    } 
     
     // Draw the hexagon
-    draw_poly_vertices(verticesHalfSphere,color,alpha);
+    draw_poly_vertices(verticesHalfSphere,color,alpha);   
 }
 
-int stop = 1;
+
 std::vector<enumColor> SdlWrapper::get_6_neighbors(std::vector<enumColor> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
     std::vector<enumColor> neighbors; // Start the one at South East then anti clockwise
     neighbors.reserve(6);
@@ -127,12 +134,13 @@ std::vector<enumColor> SdlWrapper::get_6_neighbors(std::vector<enumColor> terrai
     return neighbors;
 }
 
-
-void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines){
+void SdlWrapper::draw_ocean(){
     // Draw the ocean in the background
     SDL_SetRenderDrawColor(_renderer,_colorsUtils[EMPTY][0],_colorsUtils[EMPTY][1],_colorsUtils[EMPTY][2],255);
     SDL_RenderClear(_renderer);
+}
 
+void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines, bool drawBackground){
     Sint16 xDisplacement = _rayHexagon*cos(M_PI/6);
     Sint16 yTopVertex = (_rayHexagon*sqrt(3)/2);
     Sint16 ySideVertex = (_rayHexagon*sin(M_PI/6)*sqrt(3)/2);
@@ -147,7 +155,7 @@ void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbL
     int col = 0;
     int lines = 0;
     std::for_each(terrain.begin(),terrain.end(),
-        [this, &col, &lines, nbLines, nbCol,xDisplacement,yTopVertex,yDisplacementHexa,offsetCenterWindow,terrain](enumColor t){
+        [this, &col, &lines, nbLines, nbCol,xDisplacement,yTopVertex,yDisplacementHexa,offsetCenterWindow,terrain,drawBackground](enumColor t){
             if(t != EMPTY){
                 Sint16 offset = 0;
 
@@ -156,12 +164,16 @@ void SdlWrapper::draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbL
 
                 // Check 6-neighbors
                 std::vector<enumColor> neighbors = get_6_neighbors(terrain, nbCol, nbLines, col, lines);
+                
+                // Computing color
+                std::vector<uint8_t> color = (drawBackground)?_colorsUtils[MUD]:_colorsUtils[t];
 
                 draw_poly(
                     xDisplacement*(1+2*col) + offset + offsetCenterWindow.x,
                     yTopVertex + yDisplacementHexa*lines + offsetCenterWindow.y,
-                    _colorsUtils[t], 255,
-                    neighbors
+                    color, 255,
+                    neighbors,
+                    drawBackground
                 );
             }
 
