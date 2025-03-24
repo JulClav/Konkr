@@ -50,7 +50,7 @@ class SdlWrapper{
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
         /// @param neighbors Vector of the 6 neighbors of the hexagon
-        /// @param drawBackground
+        /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
         void draw_poly(Sint16 xCenter, Sint16 yCenter, std::vector<uint8_t> color, uint8_t alpha, std::vector<enumColor> neighbors, bool drawBackground);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
@@ -87,7 +87,7 @@ class SdlWrapper{
         /// @param terrain Vector of hexagons
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
-        /// @param drawBackground
+        /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
         void draw_terrain(std::vector<enumColor> terrain, int nbCol, int nbLines, bool drawBackground);
 
         /// @brief Update the renderer
