@@ -9,22 +9,30 @@
 #include <math.h>
 #include<algorithm>
 
-#define CHECK(op) do { if ((op) == -1) exit(op); } while (0)
-
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
     EMPTY,
     PLAYER_CONNECTED,
     PLAYER_NO_CONNECTED,
-    MUD
+    MUD,
+    HIGHLIGHT
 };
 
-/// @brief A structure representing a 2D vertex 
-typedef struct st_vertex {
-    /// @brief X coordinate
-    int16_t x;
-    /// @brief Y coordinate
-    int16_t y;
-} Point;
+/// @brief 
+/// @tparam T 
+template <typename T>
+struct Point {
+    T x, y;
+
+    Point(T x = 0, T y = 0) : x(x), y(y) {}
+};
+
+/// @brief 
+typedef struct rtn_inputs{
+    /// @brief 
+    bool gameLoopRun;
+    /// @brief 
+    Point<int> click;
+} RtnInputs;
 
 #endif

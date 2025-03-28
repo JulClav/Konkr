@@ -7,7 +7,7 @@
 class Tile
 {
     private:
-        Point _centroid;
+        Point<int16_t> _centroid;
         ColorEnum _color;
         int8_t _strength;
         int _numCol;
@@ -18,7 +18,7 @@ class Tile
         /// @param centroid Coordinates (x,y) of the center of the tile
         /// @param color Color of the tile
         /// @param strenght Strength of the tile (if the tile is empty, it should be -1)
-        Tile(Point centroid, ColorEnum color, int8_t strenght);
+        Tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght);
         
         /// @brief 
         /// @return 
@@ -34,7 +34,7 @@ class Tile
 
         /// @brief 
         /// @return 
-        Point get_centroid() const;
+        Point<int16_t> get_centroid() const;
 
         /// @brief 
         /// @param col 
@@ -43,7 +43,7 @@ class Tile
 
         /// @brief 
         /// @param centroid 
-        void set_centroid(Point centroid);
+        void set_centroid(Point<int16_t> centroid);
 };
 
 #endif

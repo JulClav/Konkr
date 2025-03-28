@@ -20,6 +20,14 @@ class Game
         /// @return 
         std::vector<Tile> compute_centroid(std::vector<Tile> t, int nbCol, int nbLines);
 
+
+        /// @brief 
+        /// @param click 
+        /// @param nbCol 
+        /// @param nbLines 
+        /// @return 
+        int get_index_click(Point<int> click, int nbCol, int nbLines);
+
     public:
         /// @brief 
         Game();

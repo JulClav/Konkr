@@ -9,7 +9,6 @@
 /// @brief A wrapper of a SDL2 application
 class SdlWrapper{
     private:
-        float _tmp = 0.4f;
         /// @brief Current window of the game
         SDL_Window* _window;
         /// @brief Renderer associate to _window
@@ -28,13 +27,14 @@ class SdlWrapper{
         /// @brief Step of incrementation of the zoom
         int16_t _rayStep = 5.f;
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
-        float _radiusHalfCircle = 0.4f;
+        float _radiusHalfCircle = 0.2f;
+
 
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
-        void draw_poly_vertices(std::vector<Point> vertices, std::vector<uint8_t> color, uint8_t alpha);
+        void draw_poly_vertices(std::vector<Point<int16_t>> vertices, std::vector<uint8_t> color, uint8_t alpha);
 
         /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)
         /// @param xCenter X coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
@@ -46,11 +46,11 @@ class SdlWrapper{
         void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
-        /// @param p1 Point, origin
-        /// @param p2 Point, final
-        /// @param vertices The interpolated vertices are push back in this vector of Point.
+        /// @param p1 Point<int16_t>, origin
+        /// @param p2 Point<int16_t>, final
+        /// @param vertices The interpolated vertices are push back in this vector of Point<int16_t>.
         /// @param factorVect
-        void construct_interpolation(Point p1, Point p2, std::vector<Point>& vertices, float factorVect);
+        void construct_interpolation(Point<int16_t> p1, Point<int16_t> p2, std::vector<Point<int16_t>>& vertices, float factorVect);
 
         /// @brief Compute and return the 6 neighbours of a hexagon
         /// @param terrain Grid of the hexagons
@@ -81,14 +81,15 @@ class SdlWrapper{
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        void draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground);
+        /// @param index
+        void draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int index);
 
         /// @brief Update the renderer
         void update_renderer();
 
         /// @brief Processing user inputs
-        /// @return run game loop ?
-        bool process_input();
+        /// @return 
+        RtnInputs process_input();
 
         int16_t get_ray_hexa();
 

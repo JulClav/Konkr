@@ -19,7 +19,7 @@ std::vector<Tile> Game::compute_centroid(std::vector<Tile> t, int nbCol, int nbL
     int16_t maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
     int16_t maxTerrainHeight = nbLines * yDisplacementHexa + (yTopVertex-ySideVertex);
 
-    Point offsetCenterWindow = {static_cast<int16_t>((screenWidth-maxTerrainWidth)/2),static_cast<int16_t>((screenHeight-maxTerrainHeight)/2)};
+    Point<int16_t> offsetCenterWindow = {static_cast<int16_t>((screenWidth-maxTerrainWidth)/2),static_cast<int16_t>((screenHeight-maxTerrainHeight)/2)};
 
     // Draw the terrain in argument
     int col = 0;
@@ -65,17 +65,43 @@ std::vector<Tile> Game::get_terrain(int* width, int* height){
 }
 
 
-void Game::run_game_loop(){
+int Game::get_index_click(Point<int> click, int nbCol, int nbLines){
+    int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
+
+    uint screenWidth = _sdlWrapper->get_screen_width();
+    uint screenHeight = _sdlWrapper->get_screen_height();
+
+    int16_t xDisplacement = rayHexagone*cos(M_PI/6);
+    int16_t yTopVertex = rayHexagone*sqrt(3)/2;
+    int16_t ySideVertex = rayHexagone*sin(M_PI/6)*sqrt(3)/2;
+    int16_t yDisplacementHexa = yTopVertex + ySideVertex;
+
+    int16_t maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
+    int16_t maxTerrainHeight = nbLines * yDisplacementHexa + (yTopVertex-ySideVertex);
+
+    Point<int16_t> offsetCenterWindow = {static_cast<int16_t>((screenWidth-maxTerrainWidth)/2),static_cast<int16_t>((screenHeight-maxTerrainHeight)/2)};
+    Point<int16_t> clickWorldSpace = {static_cast<int16_t>(click.x + -1 * offsetCenterWindow.x), static_cast<int16_t>(click.y + -1 * offsetCenterWindow.y)};
     
+    int16_t diameterHexa = xDisplacement * 2;
+    int qDivX = clickWorldSpace.x / diameterHexa;
+    int qDivY = clickWorldSpace.y / diameterHexa;
+
+    return qDivX + qDivY * nbCol;
+}
+
+
+void Game::run_game_loop(){
     while(_gameLoop){
-        _gameLoop = _sdlWrapper->process_input();
+        RtnInputs rtn = _sdlWrapper->process_input();
+        _gameLoop = rtn.gameLoopRun;
 
         int witdh, height;
         std::vector<Tile> terrain = get_terrain(&witdh,&height);
         _sdlWrapper->draw_ocean();
 
-        _sdlWrapper->draw_terrain(terrain,witdh,height,true);
-        _sdlWrapper->draw_terrain(terrain,witdh,height,false);
+        int indexClick = get_index_click(rtn.click,witdh,height);
+        _sdlWrapper->draw_terrain(terrain,witdh,height,true,indexClick);
+        _sdlWrapper->draw_terrain(terrain,witdh,height,false,indexClick);
 
         _sdlWrapper->update_renderer();
     }
