@@ -112,21 +112,22 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
             int16_t vectCentroidNeighbourX = centroidNeighbourI.x - p1.x;
             int16_t vectCentroidNeighbourY = centroidNeighbourI.y - p1.y;
             Point<int16_t> p;
-            p.x = p1.x + 0.25f*vectCentroidNeighbourX;
-            p.y = p1.y + 0.25f*vectCentroidNeighbourY;
+            float connectingFactor = 0.f; //0.25f
+            p.x = p1.x + connectingFactor*vectCentroidNeighbourX;
+            p.y = p1.y + connectingFactor*vectCentroidNeighbourY;
 
             verticesHalfSphere.push_back(p);
 
             vectCentroidNeighbourX = centroidNeighbourI.x - p2.x;
             vectCentroidNeighbourY = centroidNeighbourI.y - p2.y;
-            p.x = p2.x + 0.25f*vectCentroidNeighbourX;
-            p.y = p2.y + 0.25f*vectCentroidNeighbourY;
+            p.x = p2.x + connectingFactor*vectCentroidNeighbourX;
+            p.y = p2.y + connectingFactor*vectCentroidNeighbourY;
 
             if(typeNeighbourI_p1 == color || (typeNeighbourI_p1 != EMPTY && drawBackground)){
                 vectCentroidNeighbourX = centroidNeighbourI_p1.x - p.x;
                 vectCentroidNeighbourY = centroidNeighbourI_p1.y - p.y;
-                p.x = p.x + 0.25f*vectCentroidNeighbourX;
-                p.y = p.y + 0.25f*vectCentroidNeighbourY;
+                p.x = p.x + connectingFactor*vectCentroidNeighbourX;
+                p.y = p.y + connectingFactor*vectCentroidNeighbourY;
             }
 
             verticesHalfSphere.push_back(p);

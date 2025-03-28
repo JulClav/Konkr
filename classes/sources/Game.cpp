@@ -66,27 +66,35 @@ std::vector<Tile> Game::get_terrain(int* width, int* height){
 
 
 int Game::get_index_click(Point<int> click, int nbCol, int nbLines){
-    int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
+    if(!(click.x == click.y && click.x == -1)){
+        int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
 
-    uint screenWidth = _sdlWrapper->get_screen_width();
-    uint screenHeight = _sdlWrapper->get_screen_height();
+        uint screenWidth = _sdlWrapper->get_screen_width();
+        uint screenHeight = _sdlWrapper->get_screen_height();
 
-    int16_t xDisplacement = rayHexagone*cos(M_PI/6);
-    int16_t yTopVertex = rayHexagone*sqrt(3)/2;
-    int16_t ySideVertex = rayHexagone*sin(M_PI/6)*sqrt(3)/2;
-    int16_t yDisplacementHexa = yTopVertex + ySideVertex;
+        int16_t xDisplacement = rayHexagone*cos(M_PI/6);
+        int16_t yTopVertex = rayHexagone*sqrt(3)/2;
+        int16_t ySideVertex = rayHexagone*sin(M_PI/6)*sqrt(3)/2;
+        int16_t yDisplacementHexa = yTopVertex + ySideVertex;
 
-    int16_t maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
-    int16_t maxTerrainHeight = nbLines * yDisplacementHexa + (yTopVertex-ySideVertex);
+        int16_t maxTerrainWidth = nbCol * (xDisplacement*2) + xDisplacement;
+        int16_t maxTerrainHeight = nbLines * yDisplacementHexa + (yTopVertex-ySideVertex);
 
-    Point<int16_t> offsetCenterWindow = {static_cast<int16_t>((screenWidth-maxTerrainWidth)/2),static_cast<int16_t>((screenHeight-maxTerrainHeight)/2)};
-    Point<int16_t> clickWorldSpace = {static_cast<int16_t>(click.x + -1 * offsetCenterWindow.x), static_cast<int16_t>(click.y + -1 * offsetCenterWindow.y)};
-    
-    int16_t diameterHexa = xDisplacement * 2;
-    int qDivX = clickWorldSpace.x / diameterHexa;
-    int qDivY = clickWorldSpace.y / diameterHexa;
+        Point<int16_t> offsetCenterWindow = {static_cast<int16_t>((screenWidth-maxTerrainWidth)/2),static_cast<int16_t>((screenHeight-maxTerrainHeight)/2)};
+        Point<int16_t> clickWorldSpace = {static_cast<int16_t>(click.x + -1 * offsetCenterWindow.x), static_cast<int16_t>(click.y + -1 * offsetCenterWindow.y)};
+        
+        int16_t diameterHexa = xDisplacement * 2;
+        int qDivY = clickWorldSpace.y / yDisplacementHexa;
+        int offset = 0;
+        if(qDivY%2)
+            offset = xDisplacement;
 
-    return qDivX + qDivY * nbCol;
+        int qDivX = (clickWorldSpace.x - offset)/ diameterHexa;
+
+        return qDivX + qDivY * nbCol;
+    }
+
+    return -1;
 }
 
 
