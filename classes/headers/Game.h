@@ -4,20 +4,21 @@
 #include "SdlWrapper.h"
 #include "Tile.h"
 
+/// @brief A class that contains all the methods and attributs for the konkr game
 class Game
 {
     private:
-        /// @brief 
+        /// @brief Boolean that say if the game loop is active or not
         bool _gameLoop = true;
         
-        /// @brief 
+        /// @brief Wrapper that contain method to draw the game with SDL2
         SdlWrapper* _sdlWrapper = nullptr;
 
-        /// @brief 
-        /// @param t 
-        /// @param nbCol
-        /// @param nbLines
-        /// @return 
+        /// @brief Compute the centroid for a given grid of hexagons
+        /// @param t The grid of hexagon
+        /// @param nbCol Number of columns of the grid
+        /// @param nbLines Number of lines of the grid
+        /// @return The same vector of tile but all the attributs of his elements are initialized
         std::vector<Tile> compute_centroid(std::vector<Tile> t, int nbCol, int nbLines);
 
         /// @brief Compute and return the 6 neighbours of a hexagon
@@ -29,11 +30,11 @@ class Game
         /// @return A vector of neighbours hexagon
         std::vector<Tile> get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines);
 
-        /// @brief 
-        /// @param click 
-        /// @param nbCol 
-        /// @param nbLines 
-        /// @return 
+        /// @brief Compute an index from a click position for a visual 2D array of hexagones
+        /// @param click position of the click
+        /// @param nbCol Number of columns of the grid
+        /// @param nbLines Number of lines of the grid
+        /// @return Index for an 1D container, -1 if the click point nowhere
         int get_index_click(Point<int> click, int nbCol, int nbLines);
 
         /// @brief Draw in _window the terrain that represent a grid of hexagons
@@ -41,20 +42,17 @@ class Game
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        /// @param index
+        /// @param index Index of a click
         void draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int index);
 
-        /// @brief 
-        /// @param width
-        /// @param height
-        /// @return 
+        /// @brief Temporary method, to link with the map loader
         std::vector<Tile> get_terrain(int* width, int* height);
 
     public:
-        /// @brief 
+        /// @brief Constructor of the class
         Game();
 
-        /// @brief 
+        /// @brief Game loop of the game
         void run_game_loop();
 };
 

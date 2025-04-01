@@ -18,8 +18,8 @@ enum ColorEnum{
     HIGHLIGHT
 };
 
-/// @brief 
-/// @tparam T 
+/// @brief A template for a vec2 implementation
+/// @tparam T Name of the template 
 template <typename T>
 struct Point {
     T x, y;
@@ -27,12 +27,5 @@ struct Point {
     Point(T x = 0, T y = 0) : x(x), y(y) {}
 };
 
-/// @brief 
-typedef struct rtn_inputs{
-    /// @brief 
-    bool gameLoopRun;
-    /// @brief 
-    Point<int> click;
-} RtnInputs;
 
 #endif

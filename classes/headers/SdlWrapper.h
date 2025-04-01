@@ -6,6 +6,14 @@
 #include "globalInclude.h"
 #include "Tile.h"
 
+/// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
+typedef struct rtn_inputs{
+    /// @brief If the game loop is stopped
+    bool gameLoopRun;
+    /// @brief Coordinates of a click
+    Point<int> click;
+} RtnInputs;
+
 /// @brief A wrapper of a SDL2 application
 class SdlWrapper{
     private:
@@ -40,7 +48,7 @@ class SdlWrapper{
         /// @param p1 Point<int16_t>, origin
         /// @param p2 Point<int16_t>, final
         /// @param vertices The interpolated vertices are push back in this vector of Point<int16_t>.
-        /// @param factorVect
+        /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(Point<int16_t> p1, Point<int16_t> p2, std::vector<Point<int16_t>>& vertices, float factorVect);
 
     public:
@@ -71,13 +79,19 @@ class SdlWrapper{
         void update_renderer();
 
         /// @brief Processing user inputs
-        /// @return 
+        /// @return A RtnInputs structure
         RtnInputs process_input();
 
+        /// @brief Getter of the _rayHexagon attribut
+        /// @return The ray of an hexagon draw in the SDL2 window
         int16_t get_ray_hexa();
 
+        /// @brief Getter of the _screenWidth attribut
+        /// @return Width of the SDL2 window
         uint get_screen_width();
 
+        /// @brief Getter of the _screenHeight attribut
+        /// @return Height of the SDL2 window
         uint get_screen_height();
 
         /// @brief Destroy _window SDL2
