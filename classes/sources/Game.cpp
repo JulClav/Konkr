@@ -89,8 +89,12 @@ int Game::get_index_click(Point<int> click, int nbCol, int nbLines){
         if(qDivY%2)
             offset = xDisplacement;
 
-        int qDivX = (clickWorldSpace.x - offset)/ diameterHexa;
+        
+        int qDivX = (clickWorldSpace.x - offset)/ diameterHexa;std::cout << "click : " << qDivX << qDivY << std::endl;
+        if(qDivX >= nbCol || qDivX < 0)
+            return -1;
 
+        
         return qDivX + qDivY * nbCol;
     }
 
