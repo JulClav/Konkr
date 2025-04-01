@@ -43,15 +43,6 @@ class SdlWrapper{
         /// @param factorVect
         void construct_interpolation(Point<int16_t> p1, Point<int16_t> p2, std::vector<Point<int16_t>>& vertices, float factorVect);
 
-        /// @brief Compute and return the 6 neighbours of a hexagon
-        /// @param terrain Grid of the hexagons
-        /// @param nbColGrid Number of columns of the grid
-        /// @param nbLinesGrid Number of lines of the grid
-        /// @param numCol Index of the hexagone in the grid
-        /// @param numLines Index of the hexagon in the grid
-        /// @return A vector of neighbours hexagon
-        std::vector<Tile> get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines);
-
     public:
         /// @brief Constructor of the class SdlWrapper
         /// @param width Width of the window that will be create by the wrapper
