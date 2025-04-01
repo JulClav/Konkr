@@ -112,7 +112,7 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
             int16_t vectCentroidNeighbourX = centroidNeighbourI.x - p1.x;
             int16_t vectCentroidNeighbourY = centroidNeighbourI.y - p1.y;
             Point<int16_t> p;
-            float connectingFactor = 0.f; //0.25f
+            float connectingFactor = 0.25f; //0.25f
             p.x = p1.x + connectingFactor*vectCentroidNeighbourX;
             p.y = p1.y + connectingFactor*vectCentroidNeighbourY;
 
@@ -141,65 +141,10 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
 }
 
 
-std::vector<Tile> SdlWrapper::get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
-    std::vector<Tile> neighbours; // Start the one at South East then anti clockwise
-    neighbours.reserve(6);
-    Tile emptyTile = Tile({0,0},EMPTY,-1);
-
-    if(numLines%2 == 1){
-        neighbours.push_back((numCol == nbColGrid-1 || numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
-        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
-        neighbours.push_back((numCol == nbColGrid-1 || numLines == 0)?emptyTile:(terrain[numCol+1 + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
-        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
-    } else {
-        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
-        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
-        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numCol == 0 || numLines == 0)?emptyTile:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
-        neighbours.push_back((numLines == nbLinesGrid-1 || numCol == 0)?emptyTile:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
-    }
-
-    if(neighbours.size() != 6)
-        std::cerr<< "SdlWrapper::get_6_neighbours : The number of neighbours isn't equal to 6" << std::endl;
-    
-    return neighbours;
-}
-
 void SdlWrapper::draw_ocean(){
     // Draw the ocean in the background
     SDL_SetRenderDrawColor(_renderer,_colorsUtils[EMPTY][0],_colorsUtils[EMPTY][1],_colorsUtils[EMPTY][2],255);
     SDL_RenderClear(_renderer);
-}
-
-
-void SdlWrapper::draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int index){
-    // Draw the terrain in argument
-    int ite = -1;
-    std::for_each(terrain.begin(),terrain.end(),
-        [this, nbLines, nbCol, terrain, drawBackground, &ite, index](Tile t){
-            ++ite;
-            if(t.get_color() != EMPTY){
-                // Check 6-neighbours
-                std::vector<Tile> neighbours = get_6_neighbours(terrain, nbCol, nbLines, t.get_num_col(), t.get_num_lines());
-                
-                Point<int16_t> centroid = t.get_centroid();
-                ColorEnum color = (drawBackground)?MUD:t.get_color();
-                if(index != -1 && ite == index)
-                    color = HIGHLIGHT; 
-
-                draw_poly(
-                    centroid.x,
-                    centroid.y,
-                    color, 255,
-                    neighbours,
-                    drawBackground
-                );
-            }
-        }
-    );
 }
 
 

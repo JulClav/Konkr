@@ -36,15 +36,6 @@ class SdlWrapper{
         /// @param alpha Alpha [0,255]
         void draw_poly_vertices(std::vector<Point<int16_t>> vertices, std::vector<uint8_t> color, uint8_t alpha);
 
-        /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)
-        /// @param xCenter X coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
-        /// @param yCenter Y coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
-        /// @param color ColorEnum value that refer to a color in the game
-        /// @param alpha Alpha [0,255]
-        /// @param neighbours Vector of the 6 neighbours of the hexagon
-        /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground);
-
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 Point<int16_t>, origin
         /// @param p2 Point<int16_t>, final
@@ -76,13 +67,14 @@ class SdlWrapper{
         /// @brief Draw the ocean in the background
         void draw_ocean();
 
-        /// @brief Draw in _window the terrain that represent a grid of hexagons
-        /// @param terrain Vector of hexagons
-        /// @param nbCol Number of columns of the grid
-        /// @param nbLines Number of lines of the grid
+        /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)
+        /// @param xCenter X coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
+        /// @param yCenter Y coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
+        /// @param color ColorEnum value that refer to a color in the game
+        /// @param alpha Alpha [0,255]
+        /// @param neighbours Vector of the 6 neighbours of the hexagon
         /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        /// @param index
-        void draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int index);
+        void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground);
 
         /// @brief Update the renderer
         void update_renderer();

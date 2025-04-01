@@ -82,23 +82,83 @@ int Game::get_index_click(Point<int> click, int nbCol, int nbLines){
 
         Point<int16_t> offsetCenterWindow = {static_cast<int16_t>((screenWidth-maxTerrainWidth)/2),static_cast<int16_t>((screenHeight-maxTerrainHeight)/2)};
         Point<int16_t> clickWorldSpace = {static_cast<int16_t>(click.x + -1 * offsetCenterWindow.x), static_cast<int16_t>(click.y + -1 * offsetCenterWindow.y)};
-        
+
         int16_t diameterHexa = xDisplacement * 2;
         int qDivY = clickWorldSpace.y / yDisplacementHexa;
         int offset = 0;
         if(qDivY%2)
             offset = xDisplacement;
 
+        int qDivX = (clickWorldSpace.x - offset)/ diameterHexa;
         
-        int qDivX = (clickWorldSpace.x - offset)/ diameterHexa;std::cout << "click : " << qDivX << qDivY << std::endl;
-        if(qDivX >= nbCol || qDivX < 0)
+        // Test if we are outside the board in the x coordinate
+        if((clickWorldSpace.x < offset) || (clickWorldSpace.x > maxTerrainWidth-(xDisplacement-offset)))
             return -1;
 
-        
+        // Same test for the y coordinate
+        if((clickWorldSpace.y < 0) || (clickWorldSpace.y > maxTerrainHeight))
+            return -1;
+
         return qDivX + qDivY * nbCol;
     }
 
     return -1;
+}
+
+
+std::vector<Tile> Game::get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
+    std::vector<Tile> neighbours; // Start the one at South East then anti clockwise
+    neighbours.reserve(6);
+    Tile emptyTile = Tile({0,0},EMPTY,-1);
+
+    if(numLines%2 == 1){
+        neighbours.push_back((numCol == nbColGrid-1 || numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbours.push_back((numCol == nbColGrid-1 || numLines == 0)?emptyTile:(terrain[numCol+1 + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
+    } else {
+        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol == 0 || numLines == 0)?emptyTile:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines == nbLinesGrid-1 || numCol == 0)?emptyTile:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
+    }
+
+    if(neighbours.size() != 6)
+        std::cerr<< "SdlWrapper::get_6_neighbours : The number of neighbours isn't equal to 6" << std::endl;
+    
+    return neighbours;
+}
+
+
+void Game::draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int index){
+    // Draw the terrain in argument
+    int ite = -1;
+    std::for_each(terrain.begin(),terrain.end(),
+        [this, nbLines, nbCol, terrain, drawBackground, &ite, index](Tile t){
+            ++ite;
+            if(t.get_color() != EMPTY){
+                // Check 6-neighbours
+                std::vector<Tile> neighbours = get_6_neighbours(terrain, nbCol, nbLines, t.get_num_col(), t.get_num_lines());
+                
+                Point<int16_t> centroid = t.get_centroid();
+                ColorEnum color = (drawBackground)?MUD:t.get_color();
+                if(index != -1 && ite == index)
+                    color = HIGHLIGHT; 
+
+                _sdlWrapper->draw_poly(
+                    centroid.x,
+                    centroid.y,
+                    color, 255,
+                    neighbours,
+                    drawBackground
+                );
+            }
+        }
+    );
 }
 
 
@@ -112,8 +172,8 @@ void Game::run_game_loop(){
         _sdlWrapper->draw_ocean();
 
         int indexClick = get_index_click(rtn.click,witdh,height);
-        _sdlWrapper->draw_terrain(terrain,witdh,height,true,indexClick);
-        _sdlWrapper->draw_terrain(terrain,witdh,height,false,indexClick);
+        draw_terrain(terrain,witdh,height,true,indexClick);
+        draw_terrain(terrain,witdh,height,false,indexClick);
 
         _sdlWrapper->update_renderer();
     }
