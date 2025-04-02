@@ -14,7 +14,7 @@ class Game
         /// @brief Wrapper that contain method to draw the game with SDL2
         SdlWrapper* _sdlWrapper = nullptr;
 
-        /// @brief Compute the centroid for a given grid of hexagons
+        /// @brief Compute the centroid for a given grid of hexagons in the screen space
         /// @param t The grid of hexagon
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
@@ -31,11 +31,12 @@ class Game
         std::vector<Tile> get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines);
 
         /// @brief Compute an index from a click position for a visual 2D array of hexagones
+        /// @param terrain 2D array/Grid
         /// @param click position of the click
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @return Index for an 1D container, -1 if the click point nowhere
-        int get_index_click(Point<int> click, int nbCol, int nbLines);
+        int get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol, int nbLines);
 
         /// @brief Draw in _window the terrain that represent a grid of hexagons
         /// @param terrain Vector of hexagons

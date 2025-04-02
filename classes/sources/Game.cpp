@@ -65,7 +65,7 @@ std::vector<Tile> Game::get_terrain(int* width, int* height){
 }
 
 
-int Game::get_index_click(Point<int> click, int nbCol, int nbLines){
+int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol, int nbLines){
     if(!(click.x == click.y && click.x == -1)){
         int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
 
@@ -98,6 +98,20 @@ int Game::get_index_click(Point<int> click, int nbCol, int nbLines){
         // Same test for the y coordinate
         if((clickWorldSpace.y < 0) || (clickWorldSpace.y > maxTerrainHeight))
             return -1;
+
+        // Test what is the nearest centroid of the 6 neighbours and the one computed
+        std::vector<Tile> neighbors = get_6_neighbours(terrain,nbCol,nbLines,qDivX,qDivY);
+        std::vector<int> lengthCentroids; lengthCentroids.reserve(6);
+        std::cout << std::endl << std::endl << "New click : (" << click.x << "," << click.y << ") -> WS (" << clickWorldSpace.x << "," << clickWorldSpace.y << ")" << std::endl; 
+        for(std::vector<Tile>::iterator it = neighbors.begin(); it!=neighbors.end(); ++it){
+            int16_t xCentroid = click.x-(*it).get_centroid().x;
+            int16_t yCentroid = click.y-(*it).get_centroid().y;
+            lengthCentroids.push_back(std::sqrt(std::pow(xCentroid,2)+std::pow(yCentroid,2)));
+            std::cout << "dist : " << std::sqrt(std::pow(xCentroid,2)+std::pow(yCentroid,2)) << std::endl;
+        }
+
+        std::cout << "dist : " << std::sqrt(std::pow(click.x-terrain[qDivX + qDivY * nbCol].get_centroid().x,2)+std::pow(click.y - terrain[qDivX + qDivY * nbCol].get_centroid().y,2)) << std::endl;
+
 
         return qDivX + qDivY * nbCol;
     }
@@ -169,9 +183,9 @@ void Game::run_game_loop(){
 
         int witdh, height;
         std::vector<Tile> terrain = get_terrain(&witdh,&height);
-        _sdlWrapper->draw_ocean();
+        int indexClick = get_index_click(terrain, rtn.click,witdh,height);
 
-        int indexClick = get_index_click(rtn.click,witdh,height);
+        _sdlWrapper->draw_ocean();
         draw_terrain(terrain,witdh,height,true,indexClick);
         draw_terrain(terrain,witdh,height,false,indexClick);
 
