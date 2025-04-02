@@ -53,14 +53,16 @@ std::vector<Tile> Game::compute_centroid(std::vector<Tile> t, int nbCol, int nbL
 
 std::vector<Tile> Game::get_terrain(int* width, int* height){
     std::vector<Tile> t = {
-        Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),
-        Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),
-        Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),
-        Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1)
+        Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),
+        Tile({0,0},EMPTY,-1),Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
+        Tile({0,0},EMPTY,-1),Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
+        Tile({0,0},EMPTY,-1),Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
+        Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
+        Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1)
     };
 
-    *width = 5;
-    *height = 4;
+    *width = 7;
+    *height = 6;
     return compute_centroid(t,*width,*height);
 }
 
@@ -85,34 +87,43 @@ int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol
 
         int16_t diameterHexa = xDisplacement * 2;
         int qDivY = clickWorldSpace.y / yDisplacementHexa;
+        
+        
+        // Test if we are outside the board in the y coordinate
+        if((clickWorldSpace.y < 0) || (clickWorldSpace.y > maxTerrainHeight))
+            return -1;
+
+        // Test if we are inside the board but detect outside because of the unalignement of the hexagons
+        if(clickWorldSpace.y <= maxTerrainHeight && clickWorldSpace.y >= maxTerrainHeight-(yTopVertex-ySideVertex))
+            qDivY -=1;
+
         int offset = 0;
         if(qDivY%2)
             offset = xDisplacement;
 
         int qDivX = (clickWorldSpace.x - offset)/ diameterHexa;
-        
+
         // Test if we are outside the board in the x coordinate
         if((clickWorldSpace.x < offset) || (clickWorldSpace.x > maxTerrainWidth-(xDisplacement-offset)))
-            return -1;
-
-        // Same test for the y coordinate
-        if((clickWorldSpace.y < 0) || (clickWorldSpace.y > maxTerrainHeight))
             return -1;
 
         // Test what is the nearest centroid of the 6 neighbours and the one computed
         std::vector<Tile> neighbors = get_6_neighbours(terrain,nbCol,nbLines,qDivX,qDivY);
         std::vector<int> lengthCentroids; lengthCentroids.reserve(6);
-        std::cout << std::endl << std::endl << "New click : (" << click.x << "," << click.y << ") -> WS (" << clickWorldSpace.x << "," << clickWorldSpace.y << ")" << std::endl; 
+
+        Point<int16_t> centroid = terrain[qDivX + qDivY * nbCol].get_centroid();
+        lengthCentroids.push_back(std::sqrt(std::pow(click.x-centroid.x,2)+std::pow(click.y - centroid.y,2)));
+
         for(std::vector<Tile>::iterator it = neighbors.begin(); it!=neighbors.end(); ++it){
-            int16_t xCentroid = click.x-(*it).get_centroid().x;
-            int16_t yCentroid = click.y-(*it).get_centroid().y;
-            lengthCentroids.push_back(std::sqrt(std::pow(xCentroid,2)+std::pow(yCentroid,2)));
-            std::cout << "dist : " << std::sqrt(std::pow(xCentroid,2)+std::pow(yCentroid,2)) << std::endl;
+            Point<int16_t> centroid = (*it).get_centroid();
+            if(centroid.x != -1 && centroid.y != -1){
+                int16_t xCentroid = click.x-centroid.x;
+                int16_t yCentroid = click.y-centroid.y;
+                lengthCentroids.push_back(std::sqrt(std::pow(xCentroid,2)+std::pow(yCentroid,2)));
+            }
         }
-
-        std::cout << "dist : " << std::sqrt(std::pow(click.x-terrain[qDivX + qDivY * nbCol].get_centroid().x,2)+std::pow(click.y - terrain[qDivX + qDivY * nbCol].get_centroid().y,2)) << std::endl;
-
-
+        
+        // Return the index of the hexagon clicked for the 1D vector
         return qDivX + qDivY * nbCol;
     }
 
@@ -123,22 +134,22 @@ int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol
 std::vector<Tile> Game::get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
     std::vector<Tile> neighbours; // Start the one at South East then anti clockwise
     neighbours.reserve(6);
-    Tile emptyTile = Tile({0,0},EMPTY,-1);
+    Tile emptyTile = Tile({-1,-1},EMPTY,-1);
 
     if(numLines%2 == 1){
-        neighbours.push_back((numCol == nbColGrid-1 || numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
-        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
-        neighbours.push_back((numCol == nbColGrid-1 || numLines == 0)?emptyTile:(terrain[numCol+1 + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
-        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol >= nbColGrid-1 || numLines >= nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol >= nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbours.push_back((numCol >= nbColGrid-1 || numLines <= 0)?emptyTile:(terrain[numCol+1 + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numLines <= 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol <= 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines >= nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
     } else {
-        neighbours.push_back((numLines == nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
-        neighbours.push_back((numCol == nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
-        neighbours.push_back((numLines == 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numCol == 0 || numLines == 0)?emptyTile:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
-        neighbours.push_back((numCol == 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
-        neighbours.push_back((numLines == nbLinesGrid-1 || numCol == 0)?emptyTile:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numLines >= nbLinesGrid-1)?emptyTile:(terrain[numCol + (numLines+1)*nbColGrid]));
+        neighbours.push_back((numCol >= nbColGrid-1)?emptyTile:(terrain[numCol+1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines <= 0)?emptyTile:(terrain[numCol + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol <= 0 || numLines <= 0)?emptyTile:(terrain[numCol-1 + (numLines-1)*nbColGrid]));
+        neighbours.push_back((numCol <= 0)?emptyTile:(terrain[numCol-1 + numLines*nbColGrid]));
+        neighbours.push_back((numLines >= nbLinesGrid-1 || numCol <= 0)?emptyTile:(terrain[numCol-1 + (numLines+1)*nbColGrid]));
     }
 
     if(neighbours.size() != 6)
@@ -160,6 +171,7 @@ void Game::draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool 
                 
                 Point<int16_t> centroid = t.get_centroid();
                 ColorEnum color = (drawBackground)?MUD:t.get_color();
+
                 if(index != -1 && ite == index)
                     color = HIGHLIGHT; 
 
