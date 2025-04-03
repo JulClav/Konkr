@@ -12,13 +12,14 @@ class Tile
         int8_t _strength;
         int _numCol;
         int _numLines;
+        Point<int16_t> _indexGrid;
 
     public:
         /// @brief Constructor for the Tile class
         /// @param centroid Coordinates (x,y) of the center of the tile
         /// @param color Color of the tile
         /// @param strenght Strength of the tile (if the tile is empty, it should be -1)
-        Tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght);
+        Tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> index);
         
         /// @brief 
         /// @return 
@@ -34,12 +35,19 @@ class Tile
 
         /// @brief 
         /// @return 
+        Point<int16_t> get_index_grid() const;
+
+        /// @brief 
+        /// @return 
         Point<int16_t> get_centroid() const;
 
         /// @brief 
         /// @param col 
         /// @param lines 
         void set_num_grid(int col, int lines);
+
+        /// @brief 
+        void set_index_grid(Point<int16_t> index);
 
         /// @brief 
         /// @param centroid 

@@ -53,14 +53,14 @@ std::vector<Tile> Game::compute_centroid(std::vector<Tile> t, int nbCol, int nbL
 
 std::vector<Tile> Game::get_terrain(int* width, int* height){
     std::vector<Tile> t = {
-        Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),
-        Tile({0,0},EMPTY,-1),Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
-        Tile({0,0},EMPTY,-1),Tile({0,0},PLAYER_NO_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
-        Tile({0,0},EMPTY,-1),Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
-        Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1), Tile({0,0},PLAYER_CONNECTED,-1),Tile({0,0},EMPTY,-1),
-        Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1),Tile({0,0},EMPTY,-1)
+        Tile({0,0},EMPTY,-1,{0,0}), Tile({0,0},EMPTY,-1,{1,0}), Tile({0,0},EMPTY,-1,{2,0}), Tile({0,0},EMPTY,-1,{3,0}), Tile({0,0},EMPTY,-1,{4,0}), Tile({0,0},EMPTY,-1,{5,0}), Tile({0,0},EMPTY,-1,{6,0}),
+        Tile({0,0},EMPTY,-1,{0,1}), Tile({0,0},PLAYER_NO_CONNECTED,-1,{1,1}), Tile({0,0},PLAYER_NO_CONNECTED,-1,{2,1}), Tile({0,0},PLAYER_CONNECTED,-1,{3,1}), Tile({0,0},PLAYER_CONNECTED,-1,{4,1}), Tile({0,0},PLAYER_CONNECTED,-1,{5,1}), Tile({0,0},EMPTY,-1,{6,1}),
+        Tile({0,0},EMPTY,-1,{0,2}), Tile({0,0},PLAYER_NO_CONNECTED,-1,{1,2}), Tile({0,0},EMPTY,-1,{2,2}), Tile({0,0},EMPTY,-1,{3,2}), Tile({0,0},PLAYER_CONNECTED,-1,{4,2}), Tile({0,0},PLAYER_CONNECTED,-1,{5,2}), Tile({0,0},EMPTY,-1,{6,2}),
+        Tile({0,0},EMPTY,-1,{0,3}), Tile({0,0},PLAYER_CONNECTED,-1,{1,3}), Tile({0,0},PLAYER_CONNECTED,-1,{2,3}), Tile({0,0},EMPTY,-1,{3,3}), Tile({0,0},PLAYER_CONNECTED,-1,{4,3}), Tile({0,0},PLAYER_CONNECTED,-1,{5,3}), Tile({0,0},EMPTY,-1,{6,3}),
+        Tile({0,0},EMPTY,-1,{0,4}), Tile({0,0},EMPTY,-1,{1,4}), Tile({0,0},PLAYER_CONNECTED,-1,{2,4}), Tile({0,0},PLAYER_CONNECTED,-1,{3,4}), Tile({0,0},PLAYER_CONNECTED,-1,{4,4}), Tile({0,0},PLAYER_CONNECTED,-1,{5,4}), Tile({0,0},EMPTY,-1,{6,4}),
+        Tile({0,0},EMPTY,-1,{0,5}), Tile({0,0},EMPTY,-1,{1,5}), Tile({0,0},EMPTY,-1,{2,5}), Tile({0,0},EMPTY,-1,{3,5}), Tile({0,0},EMPTY,-1,{4,5}), Tile({0,0},EMPTY,-1,{5,5}), Tile({0,0},EMPTY,-1,{6,5})
     };
-
+    
     *width = 7;
     *height = 6;
     return compute_centroid(t,*width,*height);
@@ -134,7 +134,7 @@ int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol
 std::vector<Tile> Game::get_6_neighbours(std::vector<Tile> terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
     std::vector<Tile> neighbours; // Start the one at South East then anti clockwise
     neighbours.reserve(6);
-    Tile emptyTile = Tile({-1,-1},EMPTY,-1);
+    Tile emptyTile = Tile({-1,-1},EMPTY,-1,{-1,-1});
 
     if(numLines%2 == 1){
         neighbours.push_back((numCol >= nbColGrid-1 || numLines >= nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));

@@ -16,7 +16,6 @@ SdlWrapper::SdlWrapper(uint width, uint height){
         {MUD, {83,60,62}},
         {HIGHLIGHT, {242,255,0}}
     };
-
     return;
 }
 

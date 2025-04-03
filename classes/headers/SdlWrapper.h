@@ -35,7 +35,7 @@ class SdlWrapper{
         /// @brief Step of incrementation of the zoom
         int16_t _rayStep = 5.f;
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
-        float _radiusHalfCircle = 0.2f;
+        float _radiusHalfCircle = 0.35f;
 
 
         /// @brief Draw a hexagone from a vector of vertex
