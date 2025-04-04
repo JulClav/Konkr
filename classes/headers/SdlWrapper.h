@@ -73,7 +73,8 @@ class SdlWrapper{
         /// @param alpha Alpha [0,255]
         /// @param neighbours Vector of the 6 neighbours of the hexagon
         /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground);
+        /// @param isClicked Boolean : true if the tile is part of a region clicked by the user, false otherwise
+        void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground, bool isClicked);
 
         /// @brief Update the renderer
         void update_renderer();

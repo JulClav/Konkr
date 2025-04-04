@@ -63,9 +63,9 @@ void SdlWrapper::construct_interpolation(Point<int16_t> p1, Point<int16_t> p2, s
 }
 
 
-void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground){
+void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground, bool isClicked){
     // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*0.1f;
+    int16_t shrinkNb = _rayHexagon*((isClicked)?0.15f:0.1f);
     int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
     int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
     int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;

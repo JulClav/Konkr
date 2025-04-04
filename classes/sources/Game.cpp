@@ -91,7 +91,7 @@ int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol
         
         // Test if we are outside the board in the y coordinate
         if((clickWorldSpace.y < 0) || (clickWorldSpace.y > maxTerrainHeight))
-            return -1;
+            return EMPTY_CLICK;
 
         // Test if we are inside the board but detect outside because of the unalignement of the hexagons
         if(clickWorldSpace.y <= maxTerrainHeight && clickWorldSpace.y >= maxTerrainHeight-(yTopVertex-ySideVertex))
@@ -105,7 +105,7 @@ int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol
 
         // Test if we are outside the board in the x coordinate
         if((clickWorldSpace.x < offset) || (clickWorldSpace.x > maxTerrainWidth-(xDisplacement-offset)))
-            return -1;
+            return EMPTY_CLICK;
 
         // Test what is the nearest centroid of the 6 neighbours and the one computed
         std::vector<Tile> neighbors = get_6_neighbours(terrain,nbCol,nbLines,qDivX,qDivY);
@@ -126,12 +126,18 @@ int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol
                 }
             }
         }
+
+        // Test if we are in the surrounding empty tile of the grid
+        if(nearestIndex.x == 0 || nearestIndex.x == nbCol-1 || nearestIndex.y == 0 || nearestIndex.y == nbLines-1){
+            std::cout << "empty tile clicked" << std::endl;
+            return EMPTY_CLICK;
+        }
         
         // Return the index of the hexagon clicked for the 1D vector
         return nearestIndex.x + nearestIndex.y * nbCol;
     }
 
-    return -1;
+    return INT_MIN;
 }
 
 
@@ -163,11 +169,12 @@ std::vector<Tile> Game::get_6_neighbours(std::vector<Tile> terrain, int nbColGri
 }
 
 
-void Game::draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int index){
+void Game::draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int clickIndex){
     // Draw the terrain in argument
     int ite = -1;
+
     std::for_each(terrain.begin(),terrain.end(),
-        [this, nbLines, nbCol, terrain, drawBackground, &ite, index](Tile t){
+        [this, nbLines, nbCol, terrain, drawBackground, &ite, clickIndex](Tile t){
             ++ite;
             if(t.get_color() != EMPTY){
                 // Check 6-neighbours
@@ -175,16 +182,31 @@ void Game::draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool 
                 
                 Point<int16_t> centroid = t.get_centroid();
                 ColorEnum color = (drawBackground)?MUD:t.get_color();
+                
+                bool tileClicked = false;
+                if(clickIndex > -1 && ite == clickIndex){
+                    tileClicked = true;
+                }
 
-                if(index != -1 && ite == index)
-                    color = HIGHLIGHT; 
-
+                // If tile clicked -> highlight
+                if(tileClicked && !drawBackground)
+                    _sdlWrapper->draw_poly(
+                        centroid.x,
+                        centroid.y,
+                        HIGHLIGHT, 255,
+                        neighbours,
+                        drawBackground,
+                        false
+                    );
+                
+                // Draw the tile
                 _sdlWrapper->draw_poly(
                     centroid.x,
                     centroid.y,
                     color, 255,
                     neighbours,
-                    drawBackground
+                    drawBackground,
+                    tileClicked && !drawBackground
                 );
             }
         }
@@ -199,11 +221,14 @@ void Game::run_game_loop(){
 
         int witdh, height;
         std::vector<Tile> terrain = get_terrain(&witdh,&height);
-        int indexClick = get_index_click(terrain, rtn.click,witdh,height);
+        int index = get_index_click(terrain, rtn.click,witdh,height);
+        if(index != NO_CLICK){
+            _indexClicked = index;
+        }
 
         _sdlWrapper->draw_ocean();
-        draw_terrain(terrain,witdh,height,true,indexClick);
-        draw_terrain(terrain,witdh,height,false,indexClick);
+        draw_terrain(terrain,witdh,height,true,_indexClicked);
+        draw_terrain(terrain,witdh,height,false,_indexClicked);
 
         _sdlWrapper->update_renderer();
     }

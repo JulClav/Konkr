@@ -3,6 +3,10 @@
 
 #include "SdlWrapper.h"
 #include "Tile.h"
+#include <limits.h>
+
+#define NO_CLICK INT_MIN
+#define EMPTY_CLICK -1
 
 /// @brief A class that contains all the methods and attributs for the konkr game
 class Game
@@ -13,6 +17,9 @@ class Game
         
         /// @brief Wrapper that contain method to draw the game with SDL2
         SdlWrapper* _sdlWrapper = nullptr;
+
+        /// @brief Index of the hexagone clicked in the grid of tiles
+        int _indexClicked = NO_CLICK;
 
         /// @brief Compute the centroid for a given grid of hexagons in the screen space
         /// @param t The grid of hexagon
@@ -43,8 +50,8 @@ class Game
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        /// @param index Index of a click
-        void draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int index);
+        /// @param clickIndex Index of a click
+        void draw_terrain(std::vector<Tile> terrain, int nbCol, int nbLines, bool drawBackground, int clickIndex);
 
         /// @brief Temporary method, to link with the map loader
         std::vector<Tile> get_terrain(int* width, int* height);
