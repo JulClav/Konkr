@@ -109,22 +109,26 @@ int Game::get_index_click(std::vector<Tile> terrain, Point<int> click, int nbCol
 
         // Test what is the nearest centroid of the 6 neighbours and the one computed
         std::vector<Tile> neighbors = get_6_neighbours(terrain,nbCol,nbLines,qDivX,qDivY);
-        std::vector<int> lengthCentroids; lengthCentroids.reserve(6);
 
         Point<int16_t> centroid = terrain[qDivX + qDivY * nbCol].get_centroid();
-        lengthCentroids.push_back(std::sqrt(std::pow(click.x-centroid.x,2)+std::pow(click.y - centroid.y,2)));
+        float nearestCentroid = std::sqrt(std::pow(click.x-centroid.x,2)+std::pow(click.y - centroid.y,2));
+        Point<int16_t> nearestIndex = terrain[qDivX + qDivY * nbCol].get_index_grid();
 
         for(std::vector<Tile>::iterator it = neighbors.begin(); it!=neighbors.end(); ++it){
             Point<int16_t> centroid = (*it).get_centroid();
             if(centroid.x != -1 && centroid.y != -1){
                 int16_t xCentroid = click.x-centroid.x;
                 int16_t yCentroid = click.y-centroid.y;
-                lengthCentroids.push_back(std::sqrt(std::pow(xCentroid,2)+std::pow(yCentroid,2)));
+                float lengthNeighbour = std::sqrt(std::pow(xCentroid,2)+std::pow(yCentroid,2));
+                if(lengthNeighbour < nearestCentroid){
+                    nearestCentroid = lengthNeighbour;
+                    nearestIndex = (*it).get_index_grid();
+                }
             }
         }
         
         // Return the index of the hexagon clicked for the 1D vector
-        return qDivX + qDivY * nbCol;
+        return nearestIndex.x + nearestIndex.y * nbCol;
     }
 
     return -1;
