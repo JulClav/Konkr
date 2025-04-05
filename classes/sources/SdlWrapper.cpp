@@ -63,7 +63,7 @@ void SdlWrapper::construct_interpolation(Point<int16_t> p1, Point<int16_t> p2, s
 }
 
 
-void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<Tile> neighbours, bool drawBackground, bool isClicked){
+void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, std::vector<std::shared_ptr<Tile>> neighbours, bool drawBackground, bool isClicked){
     // Compute vertices of the hexagon
     int16_t shrinkNb = _rayHexagon*((isClicked)?0.15f:0.1f);
     int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
@@ -96,10 +96,10 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
     for(std::vector<Point<int16_t>>::iterator it = verticesConstruct.begin(); it!=verticesConstruct.end(); ++it,i++){
         Point<int16_t> p1 = *it; Point<int16_t> p2 = *(std::next(it) == verticesConstruct.end() ? verticesConstruct.begin() : std::next(it));
 
-        Point<int16_t> centroidNeighbourI = neighbours[i].get_centroid();
-        ColorEnum typeNeighbourI = neighbours[i].get_color();
-        Point<int16_t> centroidNeighbourI_p1 = neighbours[(i+1)%6].get_centroid();
-        ColorEnum typeNeighbourI_p1 = neighbours[(i+1)%6].get_color();
+        Point<int16_t> centroidNeighbourI = neighbours[i]->get_centroid();
+        ColorEnum typeNeighbourI = neighbours[i]->get_color();
+        Point<int16_t> centroidNeighbourI_p1 = neighbours[(i+1)%6]->get_centroid();
+        ColorEnum typeNeighbourI_p1 = neighbours[(i+1)%6]->get_color();
         
         // Interpolation to make borders more round
         if(typeNeighbourI == EMPTY || (typeNeighbourI != color && !drawBackground))
