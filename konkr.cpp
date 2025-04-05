@@ -3,8 +3,8 @@
 #include "MapLoader.h"
 
 int main(){
-    Game g;
-    g.run_game_loop();
+    std::unique_ptr<Game> g = std::make_unique<Game>();
+    g->run_game_loop();
 
     return 0;
 }
