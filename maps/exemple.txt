@@ -3,7 +3,7 @@
 5
 3
 o     o     o     o
-o     fn    B     o
-o     aC65G b     Ho
-o     cT    dE    o
+   o     fn    B     o
+o     aC65G bH    o
+   o     cT    dE    o
 o     o     o     o

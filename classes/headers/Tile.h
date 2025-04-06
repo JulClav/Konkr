@@ -2,6 +2,7 @@
 #define TILE_H
 
 #include "globalInclude.h"
+#include "Unit.h"
 
 /// @brief A class that represent a tile
 class Tile
@@ -13,6 +14,7 @@ class Tile
         int _numCol;
         int _numLines;
         Point<int16_t> _indexGrid;
+        std::weak_ptr<Unit> _strongestAdj;
 
     public:
         /// @brief Constructor for the Tile class

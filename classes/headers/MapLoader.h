@@ -8,6 +8,8 @@
 /// @brief max number of coins a town can start with
 #define MAX_COINS 10000 
 
+#define STARTING_LINE_GRID 5
+
 #include "globalInclude.h"
 #include "Tile.h"
 #include <fstream>
@@ -40,19 +42,6 @@ class MapLoader{
             T_P4 = 'd'
         };
 
-        /// @enum UnitEnum
-        /// @brief represent units which can wander the tiles
-        enum UnitEnum {
-            U_EMPTY = 'E',
-            U_PEASANT = 'F',
-            U_PIKEMAN = 'P',
-            U_KNIGHT = 'K',
-            U_HERO = 'H',
-            U_CITY = 'C',
-            U_TOWER = 'T',
-            U_BANDIT = 'B'
-        };
-
         /// @brief turn a char into string correspondign to TileEnum debug only
         /// @param tile a char correspondign to a TileEnum type
         /// @return a strong indicating tile nature
@@ -68,24 +57,6 @@ class MapLoader{
                 default:        return "Unknown Tile";
             }
         }
-
-        /// @brief turn a char into string correspondign to TileEnum debug only
-        /// @param tile a char correspondign to a TileEnum type
-        /// @return a strong indicating tile nature
-        static inline const char* UnitEnumToString(char unit) {
-            switch (unit) {
-                case U_EMPTY:    return "Empty";
-                case U_PEASANT:  return "Peasant";
-                case U_PIKEMAN:  return "Pikeman";
-                case U_KNIGHT:   return "Knight";
-                case U_HERO:     return "Hero";
-                case U_CITY:     return "City";
-                case U_TOWER:    return "Tower";
-                case U_BANDIT:   return "Bandit";
-                default:         return "Unknown Unit";
-            }
-        }
-
 
         /// @brief open the file at path and return the stream to read it
         /// @param path path to a given file, should me a map file
@@ -116,8 +87,12 @@ class MapLoader{
         /// @return the number read as an int
         static int read_number(std::string num,int lower_limit, int upper_limit);
 
-        /// @brief load the whole grid of tiles
-        /// @param map 
+        /// @brief load the whole grid base on the map file
+        /// @param map filestream read to load the map
+        /// @param terrain vector of the Tiles on the map
+        /// @param x_size x_size of the map
+        /// @param y_size y_size of the map
+        /// @param nb_players number of players for this map
         static void load_grid(std::shared_ptr<std::ifstream> map,std::vector<std::shared_ptr<Tile>> terrain, int x_size, int y_size, int nb_players);
 
         /// @brief Loads a tile from a line of tiles.
@@ -142,7 +117,7 @@ class MapLoader{
     public:
         /// @brief 
         /// @param path 
-        static void load_map(const std::string path, std::vector<std::shared_ptr<Tile>> terrain);
+        static std::vector<std::shared_ptr<Tile>> load_map(const std::string path);
     
 };
 
@@ -173,6 +148,12 @@ class LoadTileException : public std::runtime_error {
 class LoadGridException : public std::runtime_error {
     public:
         explicit LoadGridException(const std::string& message)
+            : std::runtime_error(message) {}
+    };
+
+class LoadMapException : public std::runtime_error {
+    public:
+        explicit LoadMapException(const std::string& message)
             : std::runtime_error(message) {}
     };
 

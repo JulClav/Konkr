@@ -1,5 +1,7 @@
 #include "MapLoader.h"
+#include "Unit.h"
 #include <stdexcept>
+
 
 // Define and initialize static constants
 const std::string MapLoader::_cookie{"3?08d:%2@U0~%M["};
@@ -16,9 +18,6 @@ std::shared_ptr<std::ifstream> MapLoader::open_file(const std::string path)
 
 const bool MapLoader::cookie_check(std::shared_ptr<std::ifstream> map)
 {
-    if (!map || !map->is_open()) {
-        throw InitInfosException("Map file stream is not open or is null.");
-    }
     std::string first_line;
     std::getline(*map,first_line);
     if(first_line == MapLoader::_cookie)
@@ -29,9 +28,6 @@ const bool MapLoader::cookie_check(std::shared_ptr<std::ifstream> map)
 
 std::tuple<int, int, int> MapLoader::init_infos(std::shared_ptr<std::ifstream> map)
 {
-    if (!map || !map->is_open()) {
-        throw InitInfosException("Map file stream is not open or is null.");
-    }
     auto curr_line = std::make_shared<std::string>();
     try {
         // reading the first line : x size of the map
@@ -43,13 +39,14 @@ std::tuple<int, int, int> MapLoader::init_infos(std::shared_ptr<std::ifstream> m
         // reading the thirs line : nb of players
         read_line(map,curr_line);
         int nb_players = read_number(*curr_line,1,4);
-        // TOREMOVE TEST
-        // std::cout << "Map size " << x_sz << ":" << y_sz << " for " << nb_players << " players" << std::endl;
+        #ifdef DEBUG
+        std::cout << "Map size " << x_sz << ":" << y_sz << " for " << nb_players << " players" << std::endl;
+        #endif
         // TODO replace print by initialization of whatever will be initialized
         std::tuple<int,int,int> ret(x_sz,y_sz,nb_players);
         return ret;
     } catch (const ReadNumberException& e) {
-        throw InitInfosException(std::string("couldn't go through init infos : ") + e.what());
+        throw InitInfosException(std::string("init infos failed due to an erroneous number\n\t") + e.what());
     } 
     
 }
@@ -57,6 +54,7 @@ std::tuple<int, int, int> MapLoader::init_infos(std::shared_ptr<std::ifstream> m
 void MapLoader::read_line(std::shared_ptr<std::ifstream> map,std::shared_ptr<std::string> line)
 {
     std::getline(*map,*line);
+    // format the line to remove all spaces
     line->erase(std::remove_if(line->begin(), line->end(),
         [](unsigned char c) { return std::isspace(c); }),
         line->end());
@@ -65,12 +63,15 @@ void MapLoader::read_line(std::shared_ptr<std::ifstream> map,std::shared_ptr<std
 int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
 {
     try {
-        int ret = std::stoi(num);
+        size_t idx;
+        int ret = std::stoi(num,&idx);
+        if(idx != num.size())
+            throw ReadNumberException("Parasites characters from the character at index " + std::to_string(idx) + " should be removed from : " + num);
         if(ret < lower_limit)
         {
-            throw ReadNumberException(std::to_string(ret) + " is lesser than lower limit");
+            throw ReadNumberException(std::to_string(ret) + " is lesser than lower limit (" + std::to_string(lower_limit) + ")");
         } else if (ret > upper_limit) {
-            throw ReadNumberException(std::to_string(ret) + " is greater than upper limit");
+            throw ReadNumberException(std::to_string(ret) + " is greater than upper limit (" + std::to_string(upper_limit) + ")");
         }
         return ret;
     } catch (const std::invalid_argument& e) {
@@ -80,38 +81,42 @@ int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
     }
 }
 
-void MapLoader::load_map(const std::string path, std::vector<std::shared_ptr<Tile>> terrain)
+std::vector<std::shared_ptr<Tile>> MapLoader::load_map(const std::string path)
 {
     try {
+        std::vector<std::shared_ptr<Tile>> terrain;
         auto map = open_file(path);
-        if(map == nullptr)
-        {
-            // TODO exit smoothly the mapLoading or give an error telling to do so
-        }
+
         bool check = cookie_check(map);
         if(!check)
         {
-            std::cerr << "starting cookie not found, you either put the wrong starting cookie on the file or provided a non map file" << std::endl;
-            return;
+            throw LoadMapException("Failed to load the map: The first line isn't the cookie, this file must not be a map");
             // TODO exit smoothly the mapLoading or give an error telling to do so
         }
-        // std::cout << "the starting cookie is valid" << std::endl;
+        #ifdef DEBUG
+        std::cout << "the starting cookie is valid" << std::endl;
+        #endif
+
         std::tuple<int,int,int> infos = init_infos(map);
-        // std::cout << "init infos is valid" << std::endl;
+        #ifdef DEBUG
+        std::cout << "init infos is valid" << std::endl;
+        #endif
+
         load_grid(map, terrain, std::get<0>(infos), std::get<1>(infos), std::get<2>(infos));
-        // std::cout << "grid is valid" << std::endl;
+        #ifdef DEBUG
+        std::cout << "grid is valid" << std::endl;
+        #endif
+        
+        return terrain;
     } catch (const FilePathException& e) {
         // TODO handle file path exception
-        std::cerr << e.what() << std::endl;
-        return;
+        throw LoadMapException(std::string("Failed to load the map: ") + e.what());
     } catch (const InitInfosException& e) {
         // TODO handle init info exception
-        std::cerr << e.what() << std::endl;
-        return;
+        throw LoadMapException(std::string("Failed to load the map: ") + e.what());
     } catch (const LoadGridException& e) {
         // TODO handle LoadGrid info exception
-        std::cerr << e.what() << std::endl;
-        return;
+        throw LoadMapException(std::string("Failed to load the map: ") + e.what());
     }
 }
 
@@ -133,9 +138,9 @@ std::shared_ptr<Tile> MapLoader::load_tile(std::shared_ptr<std::string> line)
             unit = (*line)[nb_r++];
         }
         std::string coins_str = "";
-        if (unit == U_CITY)
+        if (unit == Unit::U_CITY) // Assuming U_CITY is defined in the current scope or included headers
         {
-            while(nb_r < sz && isdigit((*line)[nb_r]))
+            while (nb_r < sz && std::isdigit(static_cast<unsigned char>((*line)[nb_r])))
             {
                 coins_str += (*line)[nb_r++];
             }
@@ -151,121 +156,40 @@ std::shared_ptr<Tile> MapLoader::load_tile(std::shared_ptr<std::string> line)
         }
         
         line->erase(0,nb_r);
-        // TOREMOVE TEST PURPOSE
-        // std::cout << TileEnumToString(tile) << ":" << UnitEnumToString(unit) << ":" << coins << ";" <<std::endl;
+
+        #ifdef DEBUG
+        std::cout << TileEnumToString(tile) << ":" << Unit::UnitEnumToString(unit) << ":" << coins << ";" <<std::endl;
+        #endif
         // call to the factory with all these paramters, the factory will build the Tile accordingly of return an exception if some parameters are wrong
         return nullptr ;// TileFactory(param) not yet implemented
     } catch (const ReadNumberException& e) {
-        throw LoadTileException(std::string("couldn't load Tile : ") + e.what());
+        throw LoadTileException(e.what());
     } 
 }
 
 void MapLoader::load_grid(std::shared_ptr<std::ifstream> map, std::vector<std::shared_ptr<Tile>> terrain, int x_size, int y_size, int nb_players)
 {
     terrain.reserve((x_size+2)*(y_size+2));
+    int y,x;
     try{
-        for(int y = 1 ; y < y_size+1 ; y++)
+        for(y = 1 ; y < y_size+1 ; y++)
         {
             auto curr_line = std::make_shared<std::string>();
             read_line(map,curr_line);
-            for(int x = 1 ; x < x_size+1 ; x++)
+            for(x = 1 ; x < x_size+1 ; x++)
             {
                 // TOREMOVE TEST PURPOSE
-                // std::cout << "[" << y << "," << x << "]" << " : ";
+                #ifdef DEBUG
+                std::cout << "[" << y << "," << x << "]" << " : ";
+                #endif
                 terrain[y*(x_size+2)+x] = load_tile(curr_line);
             }
             if( !curr_line->empty())
-                throw LoadGridException(std::string("Couldn't load grid : Line:" ) + std::to_string(y) + std::string(" got more information than it should : " + *curr_line));
+                throw LoadGridException(std::string("Line: ") + std::to_string(y+STARTING_LINE_GRID-1) + std::string(" got more characters than it should : " + *curr_line));
 
         }
     }catch (const LoadTileException& e) {
-        throw LoadGridException(std::string("couldn't load Grid : ") + e.what());
+        std::string err_msg = "error on tile [" + std::to_string(y) + "," + std::to_string(x) + "] " + e.what();
+        throw LoadGridException(err_msg);
     }
 }
-
-void err_blank(std::shared_ptr<std::string> line)
-{
-    int sz = line->size();
-    int indx = 0;
-    while(indx < sz && isblank((*line)[indx])) {indx++;}
-    line->erase(0,indx);
-}
-
-
-/*** TOKEEP FOR LATER USE
- *     switch (tile) {
-        case T_OCEAN:
-            std::cout << "Ocean";
-            //TODO set the tile
-            line.erase(0,1);
-            return;
-        case T_FOREST:
-            std::cout << "Forest";
-            //TODO set the tile
-            line.erase(0,1);
-            return;
-            break;
-        case T_NOOWN:
-            std::cout << "Bandit territory ";
-            break;
-        case T_P1:
-            std::cout << "P1 ";
-            break;
-        case T_P2:
-            std::cout << "P2 ";
-            break;
-        case T_P3:
-            std::cout << "P3 ";
-            break;
-        case T_P4:
-            std::cout << "P4 ";
-            break;
-        default:
-            throw LoadTileException("not a registered tile type");
-    }
-
-
-
-
-
-
-
-        switch (unit) {
-        case U_EMPTY:
-            std::cout << "Tile" << std::endl;
-            
-            line.erase(0,2);
-            return;
-        case U_PEASANT:
-            std::cout << "Peasant" << std::endl;
-            //TODO set the tile
-            line.erase(0,2);
-            return;
-        case U_PIKEMAN:
-            std::cout << "Pikeman" << std::endl;
-            //TODO set the tile
-            line.erase(0,2);
-            return;
-        case U_KNIGHT:
-            std::cout << "Knight" << std::endl;
-            //TODO set the tile
-            line.erase(0,2);
-            return;
-        case U_HERO:
-            std::cout << "Hero" << std::endl;
-            //TODO set the tile
-            line.erase(0,2);
-            return;
-        case U_CITY:
-            std::cout << "City" << std::endl;
-            break;
-        case U_TOWER:
-            std::cout << "Tower" << std::endl;
-            return;
-        case U_BANDIT:
-            std::cout << "Bandit" << std::endl;
-            return;
-        default:
-            throw LoadTileException("no unit corresponding to this char");
-    }
- */
