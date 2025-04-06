@@ -2,7 +2,7 @@ INSTALL_PACKAGES = libsdl2-dev libsdl2-gfx-dev doxygen
 
 .PHONY: all install doc clean
 
-all: install doc
+all: install build
 
 install:
 	@echo "Will only work for debian/apt-get using systems"
