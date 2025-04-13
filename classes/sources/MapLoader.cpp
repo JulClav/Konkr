@@ -1,5 +1,5 @@
-#include "MapLoader.h"
-#include "Unit.h"
+#include "MapLoader.hpp"
+#include "Unit.hpp"
 #include <stdexcept>
 
 

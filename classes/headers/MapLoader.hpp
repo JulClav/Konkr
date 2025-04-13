@@ -10,8 +10,8 @@
 
 #define STARTING_LINE_GRID 5
 
-#include "globalInclude.h"
-#include "Tile.h"
+#include "globalInclude.hpp"
+#include "Tile.hpp"
 #include <fstream>
 #include <string>
 #include <stdexcept>

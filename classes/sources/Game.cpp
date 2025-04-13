@@ -1,4 +1,4 @@
-#include "Game.h"
+#include "Game.hpp"
 
 Game::Game(){
     _sdlWrapper = std::make_unique<SdlWrapper>(1024,728);

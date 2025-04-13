@@ -1,8 +1,8 @@
 #ifndef TILE_H
 #define TILE_H
 
-#include "globalInclude.h"
-#include "Unit.h"
+#include "globalInclude.hpp"
+#include "Unit.hpp"
 
 /// @brief A class that represent a tile
 class Tile

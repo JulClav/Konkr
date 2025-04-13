@@ -1,8 +1,8 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "SdlWrapper.h"
-#include "Tile.h"
+#include "SdlWrapper.hpp"
+#include "Tile.hpp"
 #include <limits.h>
 
 #define NO_CLICK INT_MIN

@@ -1,6 +1,6 @@
-#include "Game.h"
-#include "globalInclude.h"
-#include "MapLoader.h"
+#include "Game.hpp"
+#include "globalInclude.hpp"
+#include "MapLoader.hpp"
 
 int main(){
     MapLoader::load_map("./maps/exemple.txt");

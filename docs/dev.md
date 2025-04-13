@@ -7,7 +7,7 @@
     Example in [konkr.cpp](./../konkr.cpp) :
 
     ``` cpp
-    #include "Game.h"
+    #include "Game.hpp"
     ```
 
 2. You need to create absolutly a header file for cmake to work.

@@ -1,4 +1,4 @@
-#include "SdlWrapper.h"
+#include "SdlWrapper.hpp"
 
 SdlWrapper::SdlWrapper(uint width, uint height){
     if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {

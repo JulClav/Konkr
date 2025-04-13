@@ -43,21 +43,21 @@ endif()
 
 # Add sources files
 target_sources(${PROJECT_NAME} PRIVATE konkr.cpp)
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/globalInclude.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/globalInclude.hpp)
 
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/Game.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Game.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
 
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tile.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tile.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tile.cpp)
 
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/MapLoader.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/MapLoader.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/MapLoader.cpp)
 
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/Unit.h)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Unit.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Unit.cpp)
 
 # Configure includes

@@ -1,7 +1,7 @@
 #ifndef BANDITTILE_H
 #define BANDITTILE_H
 
-#include "Tile.h"
+#include "Tile.hpp"
 
 class BanditTile : Tile {
     private:

@@ -3,8 +3,8 @@
 
 #include <SDL.h>
 #include <SDL2_gfxPrimitives.h>
-#include "globalInclude.h"
-#include "Tile.h"
+#include "globalInclude.hpp"
+#include "Tile.hpp"
 
 /// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
 typedef struct rtn_inputs{

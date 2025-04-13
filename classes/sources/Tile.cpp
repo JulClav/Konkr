@@ -1,4 +1,4 @@
-#include "Tile.h"
+#include "Tile.hpp"
 
 Tile::Tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> index){
     _centroid = centroid;

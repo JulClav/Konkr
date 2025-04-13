@@ -35,7 +35,7 @@
 
 4. "make doc" create the project's documentation
 
-5. "make launch" launch the game
+5. "make laun.hpp" launch the game
 
 6. "make clean" delete doc, build and executable
 

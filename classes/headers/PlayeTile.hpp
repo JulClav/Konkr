@@ -1,7 +1,7 @@
 #ifndef PLAYERTILE_H
 #define PLAYERTILE_H
 
-#include "Tile.h"
+#include "Tile.hpp"
 
 class PlayerTile : Tile {
     private:
