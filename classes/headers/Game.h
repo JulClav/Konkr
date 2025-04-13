@@ -54,7 +54,7 @@ class Game
 
         std::shared_ptr<Tile> make_tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> numGrid);
 
-        /// @brief Temporary method. TO DO : link with the map loader
+        /// @brief Temporary method. TODO : link with the map loader
         void get_terrain(std::vector<std::shared_ptr<Tile>>& t, int* width, int* height);
 
     public:

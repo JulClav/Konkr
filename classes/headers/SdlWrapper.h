@@ -63,8 +63,9 @@ class SdlWrapper{
         /// @brief Init and create a window of the size (_widthScreen,_heightScreen) center at the viewport
         void init_window();
 
-        /// @brief Draw the ocean in the background
-        void draw_ocean();
+        /// @brief Clear the renderer with a color in parameter
+        /// @param color An enumeration of ColorEnum that refers to a RGB color
+        void clear_renderer(ColorEnum color);
 
         /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)
         /// @param xCenter X coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)

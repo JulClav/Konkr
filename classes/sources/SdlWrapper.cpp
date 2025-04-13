@@ -140,9 +140,9 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
 }
 
 
-void SdlWrapper::draw_ocean(){
+void SdlWrapper::clear_renderer(ColorEnum color){
     // Draw the ocean in the background
-    SDL_SetRenderDrawColor(_renderer,_colorsUtils[EMPTY][0],_colorsUtils[EMPTY][1],_colorsUtils[EMPTY][2],255);
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[color][0],_colorsUtils[color][1],_colorsUtils[color][2],255);
     SDL_RenderClear(_renderer);
 }
 

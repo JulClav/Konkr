@@ -107,7 +107,6 @@ void Game::get_terrain(std::vector<std::shared_ptr<Tile>>& t, int* width, int* h
     
     *width = 7;
     *height = 6;
-    compute_centroid(t,*width,*height);
 }
 
 
@@ -257,23 +256,33 @@ void Game::draw_terrain(std::vector<std::shared_ptr<Tile>>& terrain, int nbCol, 
 
 
 void Game::run_game_loop(){
+    // Get the terrain from the map loader
+    int width, height;
+    std::vector<std::shared_ptr<Tile>> terrain;
+    get_terrain(terrain, &width, &height);
+
     while(_gameLoop){
+        // Compute the centroid (dependency of the zoom from the SdlWrapper)
+        compute_centroid(terrain,width,height);
+            
+        // Process the inputs with the SDL wrapper
         RtnInputs rtn = _sdlWrapper->process_input();
         _gameLoop = rtn.gameLoopRun;
 
-        int witdh, height;
-        std::vector<std::shared_ptr<Tile>> terrain;
-        get_terrain(terrain, &witdh, &height);
-
-        int index = get_index_click(terrain, rtn.click, witdh, height);
+        // Process the click from a mouse
+        int index = get_index_click(terrain, rtn.click, width, height);
         if(index != NO_CLICK){
             _indexClicked = index;
         }
 
-        _sdlWrapper->draw_ocean();
-        draw_terrain(terrain, witdh, height, true, _indexClicked);
-        draw_terrain(terrain, witdh, height, false, _indexClicked);
+        // Clear the renderer with the color of the ocean
+        _sdlWrapper->clear_renderer(EMPTY);
 
+        // Draw the terrain
+        draw_terrain(terrain, width, height, true, _indexClicked);  // Background (Mud)
+        draw_terrain(terrain, width, height, false, _indexClicked); // Foreground (with colors from the players)
+        
+        // Update the renderer
         _sdlWrapper->update_renderer();
     }
 }
