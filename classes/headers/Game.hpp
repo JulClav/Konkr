@@ -52,6 +52,12 @@ class Game
         /// @param clickIndex Index of a click
         void draw_terrain(std::vector<std::shared_ptr<Tile>>& terrain, int nbCol, int nbLines, bool drawBackground, int clickIndex);
 
+        /// @brief Create a shared pointer a tile
+        /// @param centroid Centroid of the tile
+        /// @param color Color of the tile
+        /// @param strenght Strength of the tile
+        /// @param numGrid Numero of the tile in the 1 dimensional grid
+        /// @return 
         std::shared_ptr<Tile> make_tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> numGrid);
 
         /// @brief Temporary method. TODO : link with the map loader
