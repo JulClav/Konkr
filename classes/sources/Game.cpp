@@ -111,7 +111,7 @@ void Game::get_terrain(std::vector<std::shared_ptr<Tile>>& t, int* width, int* h
 
 
 int Game::get_index_click(std::vector<std::shared_ptr<Tile>>& terrain, Point<int> click, int nbCol, int nbLines){
-    if(!(click.x == click.y && click.x == -1)){
+    if(!(click.x == click.y && click.x == -1)){ // Test if the user has maded a click
         int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
 
         uint screenWidth = _sdlWrapper->get_screen_width();

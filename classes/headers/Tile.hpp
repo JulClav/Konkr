@@ -9,12 +9,22 @@ class Tile
 {
     private:
         Point<int16_t> _centroid;
+
         ColorEnum _color;
+
         int8_t _strength;
+
         int _numCol;
+
         int _numLines;
+
         Point<int16_t> _indexGrid;
+
         std::weak_ptr<Unit> _strongestAdj;
+
+        /// @brief Vector of pointers into connexe neighbours with the same color
+        std::vector<std::shared_ptr<Tile>> colored_neighbours;
+
 
     public:
         /// @brief Constructor for the Tile class
