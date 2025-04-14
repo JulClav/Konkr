@@ -6,7 +6,9 @@
 
 class Tile;
 
+/// @brief A "using" type for a shared pointer to a Tile object
 using shrTile = std::shared_ptr<Tile>;
+/// @brief A "using" type for a vector of shared pointers that point to Tile objects
 using vecShrTile = std::vector<shrTile>;
 
 
