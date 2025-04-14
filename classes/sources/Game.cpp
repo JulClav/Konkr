@@ -6,7 +6,7 @@ Game::Game(){
 }
 
 
-void Game::compute_centroid(std::vector<std::shared_ptr<Tile>>& t, int nbCol, int nbLines){
+void Game::compute_centroid(vecShrTile& t, int nbCol, int nbLines){
     int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
     uint screenWidth = _sdlWrapper->get_screen_width();
     uint screenHeight = _sdlWrapper->get_screen_height();
@@ -25,7 +25,7 @@ void Game::compute_centroid(std::vector<std::shared_ptr<Tile>>& t, int nbCol, in
     int col = 0;
     int lines = 0;
     std::for_each(t.begin(),t.end(),
-        [this, &col, &lines, nbLines, nbCol, xDisplacement, yTopVertex, yDisplacementHexa, offsetCenterWindow](std::shared_ptr<Tile> t){
+        [this, &col, &lines, nbLines, nbCol, xDisplacement, yTopVertex, yDisplacementHexa, offsetCenterWindow](shrTile t){
 
             int16_t offset = 0;
 
@@ -49,12 +49,12 @@ void Game::compute_centroid(std::vector<std::shared_ptr<Tile>>& t, int nbCol, in
 }
 
 
-std::shared_ptr<Tile> Game::make_tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> numGrid){
+shrTile Game::make_tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> numGrid){
     return std::make_shared<Tile>(centroid, color, strenght, numGrid);
 }
 
 
-void Game::get_terrain(std::vector<std::shared_ptr<Tile>>& t, int* width, int* height){
+void Game::get_terrain(vecShrTile& t, int* width, int* height){
     t = {
         make_tile({0,0}, EMPTY, -1, {0,0}),
         make_tile({0,0}, EMPTY, -1, {1,0}),
@@ -110,7 +110,7 @@ void Game::get_terrain(std::vector<std::shared_ptr<Tile>>& t, int* width, int* h
 }
 
 
-int Game::get_index_click(std::vector<std::shared_ptr<Tile>>& terrain, Point<int> click, int nbCol, int nbLines){
+int Game::get_index_click(vecShrTile& terrain, Point<int> click, int nbCol, int nbLines){
     if(!(click.x == click.y && click.x == -1)){ // Test if the user has maded a click
         int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
 
@@ -151,13 +151,13 @@ int Game::get_index_click(std::vector<std::shared_ptr<Tile>>& terrain, Point<int
             return EMPTY_CLICK;
 
         // Test what is the nearest centroid of the 6 neighbours and the one computed
-        std::vector<std::shared_ptr<Tile>> neighbors = get_6_neighbours(terrain,nbCol,nbLines,qDivX,qDivY);
+        vecShrTile neighbors = get_6_neighbours(terrain,nbCol,nbLines,qDivX,qDivY);
 
         Point<int16_t> centroid = terrain[qDivX + qDivY * nbCol]->get_centroid();
         float nearestCentroid = std::sqrt(std::pow(click.x-centroid.x,2)+std::pow(click.y - centroid.y,2));
         Point<int16_t> nearestIndex = terrain[qDivX + qDivY * nbCol]->get_index_grid();
 
-        for(std::vector<std::shared_ptr<Tile>>::iterator it = neighbors.begin(); it!=neighbors.end(); ++it){
+        for(vecShrTile::iterator it = neighbors.begin(); it!=neighbors.end(); ++it){
             Point<int16_t> centroid = (*it)->get_centroid();
             if(centroid.x != -1 && centroid.y != -1){
                 int16_t xCentroid = click.x-centroid.x;
@@ -182,10 +182,10 @@ int Game::get_index_click(std::vector<std::shared_ptr<Tile>>& terrain, Point<int
 }
 
 
-std::vector<std::shared_ptr<Tile>> Game::get_6_neighbours(std::vector<std::shared_ptr<Tile>>& terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
-    std::vector<std::shared_ptr<Tile>> neighbours; // Start the one at South East then anti clockwise
+vecShrTile Game::get_6_neighbours(vecShrTile& terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
+    vecShrTile neighbours; // Start the one at South East then anti clockwise
     neighbours.reserve(6);
-    std::shared_ptr<Tile> emptyTile = make_tile({-1,-1},EMPTY,-1,{-1,-1});
+    shrTile emptyTile = make_tile({-1,-1},EMPTY,-1,{-1,-1});
 
     if(numLines%2 == 1){
         neighbours.push_back((numCol >= nbColGrid-1 || numLines >= nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
@@ -210,16 +210,16 @@ std::vector<std::shared_ptr<Tile>> Game::get_6_neighbours(std::vector<std::share
 }
 
 
-void Game::draw_terrain(std::vector<std::shared_ptr<Tile>>& terrain, int nbCol, int nbLines, bool drawBackground, int clickIndex){
+void Game::draw_terrain(vecShrTile& terrain, int nbCol, int nbLines, bool drawBackground, int clickIndex){
     // Draw the terrain in argument
     int ite = -1;
 
     std::for_each(terrain.begin(),terrain.end(),
-        [this, nbLines, nbCol, &terrain, drawBackground, &ite, clickIndex](std::shared_ptr<Tile> t){
+        [this, nbLines, nbCol, &terrain, drawBackground, &ite, clickIndex](shrTile t){
             ++ite;
             if(t->get_color() != EMPTY){
                 // Check 6-neighbours
-                std::vector<std::shared_ptr<Tile>> neighbours = get_6_neighbours(terrain, nbCol, nbLines, t->get_num_col(), t->get_num_lines());
+                vecShrTile neighbours = get_6_neighbours(terrain, nbCol, nbLines, t->get_num_col(), t->get_num_lines());
                 
                 Point<int16_t> centroid = t->get_centroid();
                 ColorEnum color = (drawBackground)?MUD:t->get_color();
@@ -258,7 +258,7 @@ void Game::draw_terrain(std::vector<std::shared_ptr<Tile>>& terrain, int nbCol, 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
     int width, height;
-    std::vector<std::shared_ptr<Tile>> terrain;
+    vecShrTile terrain;
     get_terrain(terrain, &width, &height);
 
     while(_gameLoop){

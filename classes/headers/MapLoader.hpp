@@ -93,7 +93,7 @@ class MapLoader{
         /// @param x_size x_size of the map
         /// @param y_size y_size of the map
         /// @param nb_players number of players for this map
-        static void load_grid(std::shared_ptr<std::ifstream> map,std::vector<std::shared_ptr<Tile>> terrain, int x_size, int y_size, int nb_players);
+        static void load_grid(std::shared_ptr<std::ifstream> map,vecShrTile terrain, int x_size, int y_size, int nb_players);
 
         /// @brief Loads a tile from a line of tiles.
         /// 
@@ -112,12 +112,12 @@ class MapLoader{
         ///   a character encoding the @ref UnitEnum should follow.
         /// - If this character is @ref UnitEnum::U_CITY, a string of digits ending with a 'g' character is expected.
         /// - Either \\n or another tile.
-        static std::shared_ptr<Tile> load_tile(std::shared_ptr<std::string> line);
+        static shrTile load_tile(std::shared_ptr<std::string> line);
     
     public:
         /// @brief 
         /// @param path 
-        static std::vector<std::shared_ptr<Tile>> load_map(const std::string path);
+        static vecShrTile load_map(const std::string path);
     
 };
 

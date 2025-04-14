@@ -7,7 +7,7 @@
 #include <memory>
 
 #include <math.h>
-#include<algorithm>
+#include <algorithm>
 
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{

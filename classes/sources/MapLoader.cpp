@@ -81,10 +81,10 @@ int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
     }
 }
 
-std::vector<std::shared_ptr<Tile>> MapLoader::load_map(const std::string path)
+vecShrTile MapLoader::load_map(const std::string path)
 {
     try {
-        std::vector<std::shared_ptr<Tile>> terrain;
+        vecShrTile terrain;
         auto map = open_file(path);
 
         bool check = cookie_check(map);
@@ -122,7 +122,7 @@ std::vector<std::shared_ptr<Tile>> MapLoader::load_map(const std::string path)
 
 
 
-std::shared_ptr<Tile> MapLoader::load_tile(std::shared_ptr<std::string> line)
+shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
 {
     try {
         int sz = line->size();
@@ -167,7 +167,7 @@ std::shared_ptr<Tile> MapLoader::load_tile(std::shared_ptr<std::string> line)
     } 
 }
 
-void MapLoader::load_grid(std::shared_ptr<std::ifstream> map, std::vector<std::shared_ptr<Tile>> terrain, int x_size, int y_size, int nb_players)
+void MapLoader::load_grid(std::shared_ptr<std::ifstream> map, vecShrTile terrain, int x_size, int y_size, int nb_players)
 {
     terrain.reserve((x_size+2)*(y_size+2));
     int y,x;
