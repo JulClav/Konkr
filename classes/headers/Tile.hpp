@@ -26,8 +26,10 @@ class Tile
 
         std::weak_ptr<Unit> _strongestAdj;
 
-        /// @brief Vector of pointers into connexe neighbours with the same color
+        /// @brief Vector of pointers into related neighbours with the same color
         std::unique_ptr<vecShrTile> _colored_neighbours;
+        bool _alreadySeenGameLoop = false;
+        bool _highlight = false;
 
 
     public:
@@ -47,6 +49,10 @@ class Tile
 
         vecShrTile& get_colored_neighbours() const;
 
+        bool get_already_seen_gl() const;
+
+        bool get_highlight() const;
+
         void set_num_grid(int col, int lines);
  
         void set_index_grid(Point<int16_t> index);
@@ -54,6 +60,10 @@ class Tile
         void set_centroid(Point<int16_t> centroid);
 
         void set_colored_neighbours(std::unique_ptr<vecShrTile> colored_neighbours);
+
+        void set_already_seen_gl(bool alreadySeen);
+
+        void set_highlight(bool highlight);
 };
 
 #endif
