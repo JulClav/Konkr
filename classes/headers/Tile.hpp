@@ -16,13 +16,13 @@ using vecShrTile = std::vector<shrTile>;
 class Tile
 {
     private:
-        Point<int16_t> _centroid = {-1,-1};
+        i16Point _centroid = {-1,-1};
         ColorEnum _color;
         int8_t _strength = -1;
 
         int _numCol = 0;
         int _numLines = 0;
-        Point<int16_t> _indexGrid;
+        i16Point _indexGrid;
 
         std::weak_ptr<Unit> _strongestAdj;
 
@@ -33,7 +33,7 @@ class Tile
     public:
         /// @brief Constructor for the Tile class
         /// @param color Color of the tile
-        Tile(ColorEnum color, Point<int16_t> index);
+        Tile(ColorEnum color, i16Point index);
 
         /// @brief Destructor of the class
         ~Tile();
@@ -44,9 +44,9 @@ class Tile
  
         ColorEnum get_color() const;
 
-        Point<int16_t> get_index_grid() const;
+        i16Point get_index_grid() const;
 
-        Point<int16_t> get_centroid() const;
+        i16Point get_centroid() const;
 
         bool get_already_seen_gl() const;
 
@@ -54,9 +54,9 @@ class Tile
 
         void set_num_grid(int col, int lines);
  
-        void set_index_grid(Point<int16_t> index);
+        void set_index_grid(i16Point index);
 
-        void set_centroid(Point<int16_t> centroid);
+        void set_centroid(i16Point centroid);
 
         void set_already_seen_gl(bool alreadySeen);
 

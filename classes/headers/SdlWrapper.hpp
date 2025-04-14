@@ -11,7 +11,7 @@ typedef struct rtn_inputs{
     /// @brief If the game loop is stopped
     bool gameLoopRun;
     /// @brief Coordinates of a click
-    Point<int> click;
+    iPoint click;
 } RtnInputs;
 
 enum TileType{
@@ -49,14 +49,14 @@ class SdlWrapper{
         /// @param vertices A vector of vertex, shape of the hexagon
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
-        void draw_poly_vertices(std::vector<Point<int16_t>> vertices, std::vector<uint8_t> color, uint8_t alpha);
+        void draw_poly_vertices(std::vector<i16Point> vertices, std::vector<uint8_t> color, uint8_t alpha);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
-        /// @param p1 Point<int16_t>, origin
-        /// @param p2 Point<int16_t>, final
-        /// @param vertices The interpolated vertices are push back in this vector of Point<int16_t>.
+        /// @param p1 i16Point, origin
+        /// @param p2 i16Point, final
+        /// @param vertices The interpolated vertices are push back in this vector of i16Point.
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
-        void construct_interpolation(Point<int16_t> p1, Point<int16_t> p2, std::vector<Point<int16_t>>& vertices, float factorVect);
+        void construct_interpolation(i16Point p1, i16Point p2, std::vector<i16Point>& vertices, float factorVect);
 
     public:
         /// @brief Constructor of the class SdlWrapper
@@ -75,13 +75,12 @@ class SdlWrapper{
         void clear_renderer(ColorEnum color);
 
         /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)
-        /// @param xCenter X coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
-        /// @param yCenter Y coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
+        /// @param centroid XY coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
         /// @param color ColorEnum value that refer to a color in the game
         /// @param alpha Alpha [0,255]
         /// @param neighbours Vector of shared pointers to the 6-neighbourhoods
         /// @param tileType
-        void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType);
+        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType);
 
         /// @brief Update the renderer
         void update_renderer();

@@ -43,7 +43,7 @@ class Game
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @return Index for an 1D container, -1 if the click point nowhere
-        int get_index_click(vecShrTile& terrain, Point<int> click, int nbCol, int nbLines);
+        int get_index_click(vecShrTile& terrain, iPoint click, int nbCol, int nbLines);
 
         /// @brief Draw in _window the terrain that represent a grid of hexagons
         /// @param terrain Reference to a shared pointers vector of Tiles that represent the terrain of the game
@@ -56,7 +56,7 @@ class Game
         /// @param color Color of the tile
         /// @param numGrid Numero of the tile in the 1 dimensional grid
         /// @return A share pointer of the new object
-        shrTile make_tile(ColorEnum color, Point<int16_t> numGrid);
+        shrTile make_tile(ColorEnum color, i16Point numGrid);
 
         /// @brief Temporary method. TODO : link with the map loader
         void get_terrain(vecShrTile& t);
