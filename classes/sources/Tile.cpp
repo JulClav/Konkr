@@ -1,11 +1,7 @@
 #include "Tile.hpp"
 
-Tile::Tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> index){
-    _centroid = centroid;
+Tile::Tile(ColorEnum color, Point<int16_t> index){
     _color = color;
-    _strength = -1;
-    _numCol = 0;
-    _numLines = 0;
     _indexGrid = index;
 }
 

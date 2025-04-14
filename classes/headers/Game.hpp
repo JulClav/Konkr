@@ -53,12 +53,10 @@ class Game
         void draw_terrain(vecShrTile& terrain, int nbCol, int nbLines, bool drawBackground, int clickIndex);
 
         /// @brief Create a shared pointer a tile
-        /// @param centroid Centroid of the tile
         /// @param color Color of the tile
-        /// @param strenght Strength of the tile
         /// @param numGrid Numero of the tile in the 1 dimensional grid
-        /// @return 
-        shrTile make_tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> numGrid);
+        /// @return A share pointer of the new object
+        shrTile make_tile(ColorEnum color, Point<int16_t> numGrid);
 
         /// @brief Temporary method. TODO : link with the map loader
         void get_terrain(vecShrTile& t, int* width, int* height);

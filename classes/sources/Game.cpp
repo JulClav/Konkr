@@ -49,60 +49,60 @@ void Game::compute_centroid(vecShrTile& t, int nbCol, int nbLines){
 }
 
 
-shrTile Game::make_tile(Point<int16_t> centroid, ColorEnum color, int8_t strenght, Point<int16_t> numGrid){
-    return std::make_shared<Tile>(centroid, color, strenght, numGrid);
+shrTile Game::make_tile(ColorEnum color, Point<int16_t> numGrid){
+    return std::make_shared<Tile>(color, numGrid);
 }
 
 
 void Game::get_terrain(vecShrTile& t, int* width, int* height){
     t = {
-        make_tile({0,0}, EMPTY, -1, {0,0}),
-        make_tile({0,0}, EMPTY, -1, {1,0}),
-        make_tile({0,0}, EMPTY, -1, {2,0}),
-        make_tile({0,0}, EMPTY, -1, {3,0}),
-        make_tile({0,0}, EMPTY, -1, {4,0}),
-        make_tile({0,0}, EMPTY, -1, {5,0}),
-        make_tile({0,0}, EMPTY, -1, {6,0}),
+        make_tile(EMPTY, {0,0}),
+        make_tile(EMPTY, {1,0}),
+        make_tile(EMPTY, {2,0}),
+        make_tile(EMPTY, {3,0}),
+        make_tile(EMPTY, {4,0}),
+        make_tile(EMPTY, {5,0}),
+        make_tile(EMPTY, {6,0}),
         
-        make_tile({0,0}, EMPTY, -1, {0,1}),
-        make_tile({0,0}, PLAYER_NO_CONNECTED, -1, {1,1}),
-        make_tile({0,0}, PLAYER_NO_CONNECTED, -1, {2,1}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {3,1}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {4,1}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {5,1}),
-        make_tile({0,0}, EMPTY, -1, {6,1}),
+        make_tile(EMPTY, {0,1}),
+        make_tile(PLAYER_NO_CONNECTED, {1,1}),
+        make_tile(PLAYER_NO_CONNECTED, {2,1}),
+        make_tile(PLAYER_CONNECTED, {3,1}),
+        make_tile(PLAYER_CONNECTED, {4,1}),
+        make_tile(PLAYER_CONNECTED, {5,1}),
+        make_tile(EMPTY, {6,1}),
     
-        make_tile({0,0}, EMPTY, -1, {0,2}),
-        make_tile({0,0}, PLAYER_NO_CONNECTED, -1, {1,2}),
-        make_tile({0,0}, EMPTY, -1, {2,2}),
-        make_tile({0,0}, EMPTY, -1, {3,2}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {4,2}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {5,2}),
-        make_tile({0,0}, EMPTY, -1, {6,2}),
+        make_tile(EMPTY, {0,2}),
+        make_tile(PLAYER_NO_CONNECTED, {1,2}),
+        make_tile(EMPTY, {2,2}),
+        make_tile(EMPTY, {3,2}),
+        make_tile(PLAYER_CONNECTED, {4,2}),
+        make_tile(PLAYER_CONNECTED, {5,2}),
+        make_tile(EMPTY, {6,2}),
     
-        make_tile({0,0}, EMPTY, -1, {0,3}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {1,3}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {2,3}),
-        make_tile({0,0}, EMPTY, -1, {3,3}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {4,3}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {5,3}),
-        make_tile({0,0}, EMPTY, -1, {6,3}),
+        make_tile(EMPTY, {0,3}),
+        make_tile(PLAYER_CONNECTED, {1,3}),
+        make_tile(PLAYER_CONNECTED, {2,3}),
+        make_tile(EMPTY, {3,3}),
+        make_tile(PLAYER_CONNECTED, {4,3}),
+        make_tile(PLAYER_CONNECTED, {5,3}),
+        make_tile(EMPTY, {6,3}),
     
-        make_tile({0,0}, EMPTY, -1, {0,4}),
-        make_tile({0,0}, EMPTY, -1, {1,4}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {2,4}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {3,4}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {4,4}),
-        make_tile({0,0}, PLAYER_CONNECTED, -1, {5,4}),
-        make_tile({0,0}, EMPTY, -1, {6,4}),
+        make_tile(EMPTY, {0,4}),
+        make_tile(EMPTY, {1,4}),
+        make_tile(PLAYER_CONNECTED, {2,4}),
+        make_tile(PLAYER_CONNECTED, {3,4}),
+        make_tile(PLAYER_CONNECTED, {4,4}),
+        make_tile(PLAYER_CONNECTED, {5,4}),
+        make_tile(EMPTY, {6,4}),
     
-        make_tile({0,0}, EMPTY, -1, {0,5}),
-        make_tile({0,0}, EMPTY, -1, {1,5}),
-        make_tile({0,0}, EMPTY, -1, {2,5}),
-        make_tile({0,0}, EMPTY, -1, {3,5}),
-        make_tile({0,0}, EMPTY, -1, {4,5}),
-        make_tile({0,0}, EMPTY, -1, {5,5}),
-        make_tile({0,0}, EMPTY, -1, {6,5})
+        make_tile(EMPTY, {0,5}),
+        make_tile(EMPTY, {1,5}),
+        make_tile(EMPTY, {2,5}),
+        make_tile(EMPTY, {3,5}),
+        make_tile(EMPTY, {4,5}),
+        make_tile(EMPTY, {5,5}),
+        make_tile(EMPTY, {6,5})
     };
     
     *width = 7;
@@ -185,7 +185,7 @@ int Game::get_index_click(vecShrTile& terrain, Point<int> click, int nbCol, int 
 vecShrTile Game::get_6_neighbours(vecShrTile& terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines){
     vecShrTile neighbours; // Start the one at South East then anti clockwise
     neighbours.reserve(6);
-    shrTile emptyTile = make_tile({-1,-1},EMPTY,-1,{-1,-1});
+    shrTile emptyTile = make_tile(EMPTY, {-1,-1});
 
     if(numLines%2 == 1){
         neighbours.push_back((numCol >= nbColGrid-1 || numLines >= nbLinesGrid-1)?emptyTile:(terrain[numCol+1 + (numLines+1)*nbColGrid]));
