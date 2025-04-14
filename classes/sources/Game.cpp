@@ -230,10 +230,9 @@ void Game::draw_terrain(vecShrTile& terrain, int nbCol, int nbLines, bool drawBa
                     _sdlWrapper->draw_poly(
                         centroid.x,
                         centroid.y,
-                        HIGHLIGHT, 255,
+                        color, 255,
                         neighbours,
-                        drawBackground,
-                        false
+                        TILE_HIGHLIGHT
                     );
 
                     tile->set_highlight(false);
@@ -248,8 +247,7 @@ void Game::draw_terrain(vecShrTile& terrain, int nbCol, int nbLines, bool drawBa
                     centroid.y,
                     color, 255,
                     neighbours,
-                    drawBackground,
-                    tileClicked && !drawBackground
+                    drawBackground?TILE_BACKGROUND:(tileClicked?TILE_SHRINK:TILE_NORMAL)
                 );
             }
         }

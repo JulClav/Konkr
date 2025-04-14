@@ -14,6 +14,13 @@ typedef struct rtn_inputs{
     Point<int> click;
 } RtnInputs;
 
+enum TileType{
+    TILE_NORMAL,
+    TILE_HIGHLIGHT,
+    TILE_SHRINK,
+    TILE_BACKGROUND,
+};
+
 /// @brief A wrapper of a SDL2 application
 class SdlWrapper{
     private:
@@ -27,9 +34,9 @@ class SdlWrapper{
         std::map<enum ColorEnum,std::vector<uint8_t>> _colorsUtils;
 
         /// @brief Max ray of a hexagon (in width, height is √3/2)
-        int16_t _maxZoomRayHexagon = 100.f;
+        int16_t _maxZoomRayHexagon = 60.f;
         /// @brief Min ray of a hexagon (in width, height is √3/2)
-        int16_t _minZoomRayHexagon = 20.f;
+        int16_t _minZoomRayHexagon = 15.f;
         /// @brief Current ray of a hexagon (in width, height is √3/2)
         int16_t _rayHexagon = 50.f;
         /// @brief Step of incrementation of the zoom
@@ -73,9 +80,8 @@ class SdlWrapper{
         /// @param color ColorEnum value that refer to a color in the game
         /// @param alpha Alpha [0,255]
         /// @param neighbours Vector of shared pointers to the 6-neighbourhoods
-        /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        /// @param isClicked Boolean : true if the tile is part of a region clicked by the user, false otherwise
-        void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, vecShrTile neighbours, bool drawBackground, bool isClicked);
+        /// @param tileType
+        void draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType);
 
         /// @brief Update the renderer
         void update_renderer();

@@ -63,9 +63,10 @@ void SdlWrapper::construct_interpolation(Point<int16_t> p1, Point<int16_t> p2, s
 }
 
 
-void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, vecShrTile neighbours, bool drawBackground, bool isClicked){
+void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType){
+    bool drawBackground = (tileType == TILE_BACKGROUND);
     // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*((isClicked)?0.15f:0.1f);
+    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.15f:0.1f);
     int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
     int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
     int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
@@ -106,12 +107,12 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
                 construct_interpolation(p1,p2,verticesHalfSphere,/*(i==1 || i==4)?0.5f:((i==0 || i==3)?0.33f:0.66f)*/0.5f);
 
         // Add points to the hexagon to fill space between same neighbours
-        if(typeNeighbourI == color || (typeNeighbourI != EMPTY && drawBackground)){
+        /*if(typeNeighbourI == color || (typeNeighbourI != EMPTY && drawBackground)){
             // Compute vector for point to the centroid
             int16_t vectCentroidNeighbourX = centroidNeighbourI.x - p1.x;
             int16_t vectCentroidNeighbourY = centroidNeighbourI.y - p1.y;
             Point<int16_t> p;
-            float connectingFactor = 0.25f; //0.25f
+            float connectingFactor = (tileType == TILE_SHRINK)?0.3f:0.25f; //0.25f
             p.x = p1.x + connectingFactor*vectCentroidNeighbourX;
             p.y = p1.y + connectingFactor*vectCentroidNeighbourY;
 
@@ -130,13 +131,13 @@ void SdlWrapper::draw_poly(int16_t xCenter, int16_t yCenter, ColorEnum color, ui
             }
 
             verticesHalfSphere.push_back(p);
-        }
+        }*/
 
         verticesHalfSphere.push_back(p2);
     } 
     
     // Draw the hexagon
-    draw_poly_vertices(verticesHalfSphere,_colorsUtils[color],alpha);   
+    draw_poly_vertices(verticesHalfSphere,_colorsUtils[(tileType == TILE_HIGHLIGHT)?HIGHLIGHT:color],alpha);   
 }
 
 
