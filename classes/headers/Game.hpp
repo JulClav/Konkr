@@ -69,6 +69,9 @@ class Game
         /// @brief Constructor of the class
         Game();
 
+        /// @brief Destructor of the class
+        ~Game();
+
         /// @brief Game loop of the game
         void run_game_loop();
 };

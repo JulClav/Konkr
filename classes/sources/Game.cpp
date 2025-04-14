@@ -272,12 +272,14 @@ vecShrTile Game::compute_related_neighbours(vecShrTile& terrain, int target){
             Point<int16_t> vIndex = relatedTile->get_index_grid();
             vecShrTile neighbours = get_6_neighbours(terrain, vIndex.x, vIndex.y);
 
-            for(vecShrTile::iterator it = neighbours.begin(); it != neighbours.end(); ++it){
-                shrTile neighbour = *it;
-                
-                if(!neighbour->get_already_seen_gl()){
-                    neighbour->set_already_seen_gl(true);
-                    candidates.push_back(neighbour);
+            if(neighbours.size() != 0){
+                for(vecShrTile::iterator it = neighbours.begin(); it != neighbours.end(); ++it){
+                    shrTile neighbour = *it;
+                    
+                    if(!neighbour->get_already_seen_gl()){
+                        neighbour->set_already_seen_gl(true);
+                        candidates.push_back(neighbour);
+                    }
                 }
             }
 
@@ -328,7 +330,7 @@ void Game::run_game_loop(){
             _indexClicked = index;
 
         // Launch the compute of related neighbours on the clicked tile
-        if(_indexClicked >= 0){
+        if(_indexClicked >= 0 && terrain[_indexClicked]->get_color() != EMPTY){
             vecShrTile relatedNeighbours = compute_related_neighbours(terrain, _indexClicked);
             make_highlight(relatedNeighbours);
         }
@@ -344,3 +346,5 @@ void Game::run_game_loop(){
         _sdlWrapper->update_renderer();
     }
 }
+
+Game::~Game(){}
