@@ -5,6 +5,7 @@
 #include <globalInclude.hpp>
 
 using Turn = i16Point;
+class Player;
 
 class PlayerHandler{
     public:
@@ -32,7 +33,27 @@ class PlayerHandler{
         long int _numTurn = 1;
 
         std::unique_ptr<std::vector<Turn>> _rewindMemory;
+        std::unique_ptr<std::vector<std::shared_ptr<Player>>> _players;
 
+};
+
+class Player{
+    public:
+        Player(ColorEnum color, std::weak_ptr<Player> ptrNextPlayer);
+
+        ~Player();
+
+        ColorEnum get_color();
+        std::weak_ptr<Player> get_next_player();
+
+        void is_conquered();
+
+        bool get_is_conquered();
+    
+    private:
+        ColorEnum _color;
+        bool _isKonkr = false;
+        std::weak_ptr<Player> _nextPlayer;
 };
 
 #endif
