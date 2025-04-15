@@ -49,14 +49,14 @@ class SdlWrapper{
         /// @param vertices A vector of vertex, shape of the hexagon
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
-        void draw_poly_vertices(std::vector<i16Point> vertices, std::vector<uint8_t> color, uint8_t alpha);
+        void draw_poly_vertices(std::unique_ptr<vectori16Point> vertices, std::vector<uint8_t> color, uint8_t alpha);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 i16Point, origin
         /// @param p2 i16Point, final
         /// @param vertices The interpolated vertices are push back in this vector of i16Point.
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
-        void construct_interpolation(i16Point p1, i16Point p2, std::vector<i16Point>& vertices, float factorVect);
+        void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
 
     public:
         /// @brief Constructor of the class SdlWrapper

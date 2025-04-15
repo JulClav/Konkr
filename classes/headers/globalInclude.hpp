@@ -49,6 +49,7 @@ struct vec2_t {
 
 using iPoint = vec2_t<int>;
 using i16Point = vec2_t<int16_t>;
-using Vect = vec2_t<int16_t>;
+using vect = vec2_t<int16_t>;
+using vectori16Point = std::vector<i16Point>;
 
 #endif
