@@ -9,6 +9,7 @@
 #define MAX_COINS 10000 
 
 #define STARTING_LINE_GRID 5
+#define MAP_COOKIE "3?08d:%2@U0~%M["
 
 #include "globalInclude.hpp"
 #include "Tile.hpp"
@@ -21,15 +22,6 @@
 
 class MapLoader{
     private:
-        /// @brief marker indicating this file is a map file
-        static const std::string _cookie;
-        /// @brief column number of the map grid
-        static int _x_size;
-        /// @brief row number of the map grid
-        static int _y_size;
-        /// @brief number of players supported on this map (TODO  maybe if 2/3 players want to play on 4 players map remove city hall and units from player 3-4/4 )
-        static int nb_players;
-
         /// @enum TileEnum
         /// @brief represent all basic type of tiles
         enum TileEnum {
@@ -55,6 +47,36 @@ class MapLoader{
                 case T_P3:      return "Player 3";
                 case T_P4:      return "Player 4";
                 default:        return "Unknown Tile";
+            }
+        }
+
+                /// @enum UnitEnum
+        /// @brief represent units which can wander the tiles
+        enum UnitEnum {
+            U_EMPTY = 'E',
+            U_PEASANT = 'F',
+            U_PIKEMAN = 'P',
+            U_KNIGHT = 'K',
+            U_HERO = 'H',
+            U_CITY = 'C',
+            U_TOWER = 'T',
+            U_BANDIT = 'B'
+        };
+
+        /// @brief turn a char into string correspondign to TileEnum debug only
+        /// @param tile a char correspondign to a TileEnum type
+        /// @return a strong indicating tile nature
+        static inline const char* UnitEnumToString(char unit) {
+            switch (unit) {
+                case U_EMPTY:    return "Empty";
+                case U_PEASANT:  return "Peasant";
+                case U_PIKEMAN:  return "Pikeman";
+                case U_KNIGHT:   return "Knight";
+                case U_HERO:     return "Hero";
+                case U_CITY:     return "City";
+                case U_TOWER:    return "Tower";
+                case U_BANDIT:   return "Bandit";
+                default:         return "Unknown Unit";
             }
         }
 

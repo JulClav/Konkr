@@ -4,7 +4,7 @@
 
 
 // Define and initialize static constants
-const std::string MapLoader::_cookie{"3?08d:%2@U0~%M["};
+
 
 std::shared_ptr<std::ifstream> MapLoader::open_file(const std::string path)
 {
@@ -20,7 +20,7 @@ const bool MapLoader::cookie_check(std::shared_ptr<std::ifstream> map)
 {
     std::string first_line;
     std::getline(*map,first_line);
-    if(first_line == MapLoader::_cookie)
+    if(first_line == MAP_COOKIE)
         return true;
     return false;
 }
@@ -32,17 +32,16 @@ std::tuple<int, int, int> MapLoader::init_infos(std::shared_ptr<std::ifstream> m
     try {
         // reading the first line : x size of the map
         read_line(map,curr_line);
-        int x_sz = read_number(*curr_line,MAP_SIZE_LOWER,MAP_SIZE_UPPER);
+        int x_sz{read_number(*curr_line,MAP_SIZE_LOWER,MAP_SIZE_UPPER)};
         // reading the second line : y size of the map
         read_line(map,curr_line);
-        int y_sz = read_number(*curr_line,MAP_SIZE_LOWER,MAP_SIZE_UPPER);
+        int y_sz{read_number(*curr_line,MAP_SIZE_LOWER,MAP_SIZE_UPPER)};
         // reading the thirs line : nb of players
         read_line(map,curr_line);
-        int nb_players = read_number(*curr_line,1,4);
+        int nb_players{read_number(*curr_line,1,4)};
         #ifdef DEBUG
         std::cout << "Map size " << x_sz << ":" << y_sz << " for " << nb_players << " players" << std::endl;
         #endif
-        // TODO replace print by initialization of whatever will be initialized
         std::tuple<int,int,int> ret(x_sz,y_sz,nb_players);
         return ret;
     } catch (const ReadNumberException& e) {
@@ -64,7 +63,7 @@ int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
 {
     try {
         size_t idx;
-        int ret = std::stoi(num,&idx);
+        int ret {std::stoi(num,&idx)};
         if(idx != num.size())
             throw ReadNumberException("Parasites characters from the character at index " + std::to_string(idx) + " should be removed from : " + num);
         if(ret < lower_limit)
@@ -85,10 +84,9 @@ vecShrTile MapLoader::load_map(const std::string path)
 {
     try {
         vecShrTile terrain;
-        auto map = open_file(path);
+        auto map {open_file(path)};
 
-        bool check = cookie_check(map);
-        if(!check)
+        if(!cookie_check(map))
         {
             throw LoadMapException("Failed to load the map: The first line isn't the cookie, this file must not be a map");
             // TODO exit smoothly the mapLoading or give an error telling to do so
@@ -97,7 +95,7 @@ vecShrTile MapLoader::load_map(const std::string path)
         std::cout << "the starting cookie is valid" << std::endl;
         #endif
 
-        std::tuple<int,int,int> infos = init_infos(map);
+        std::tuple<int,int,int> infos {init_infos(map)};
         #ifdef DEBUG
         std::cout << "init infos is valid" << std::endl;
         #endif
@@ -125,20 +123,20 @@ vecShrTile MapLoader::load_map(const std::string path)
 shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
 {
     try {
-        int sz = line->size();
-        int nb_r = 0;
+        auto sz{line->size()};
+        int nb_r{0};
         if (sz == 0)
             throw LoadTileException("the string is empty.");
         
         char tile=(*line)[nb_r++];
-        char unit = ' ';
-        int  coins = -1;
+        char unit{' '};
+        int  coins{-1};
         if (tile != T_OCEAN && tile != T_FOREST && sz >= 1) 
         {
             unit = (*line)[nb_r++];
         }
-        std::string coins_str = "";
-        if (unit == Unit::U_CITY) // Assuming U_CITY is defined in the current scope or included headers
+        std::string coins_str{""};
+        if (unit == U_CITY) // Assuming U_CITY is defined in the current scope or included headers
         {
             while (nb_r < sz && std::isdigit(static_cast<unsigned char>((*line)[nb_r])))
             {
@@ -158,7 +156,7 @@ shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
         line->erase(0,nb_r);
 
         #ifdef DEBUG
-        std::cout << TileEnumToString(tile) << ":" << Unit::UnitEnumToString(unit) << ":" << coins << ";" <<std::endl;
+        std::cout << TileEnumToString(tile) << ":" << UnitEnumToString(unit) << ":" << coins << ";" <<std::endl;
         #endif
         // call to the factory with all these paramters, the factory will build the Tile accordingly of return an exception if some parameters are wrong
         return nullptr ;// TileFactory(param) not yet implemented
@@ -169,16 +167,18 @@ shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
 
 void MapLoader::load_grid(std::shared_ptr<std::ifstream> map, vecShrTile terrain, int x_size, int y_size, int nb_players)
 {
-    terrain.reserve((x_size+2)*(y_size+2));
+    terrain.resize((x_size+2)*(y_size+2));
     int y,x;
+    auto curr_line = std::make_shared<std::string>();
     try{
+        // TODO must fill the outer border with ocean:
+        
         for(y = 1 ; y < y_size+1 ; y++)
         {
-            auto curr_line = std::make_shared<std::string>();
+            
             read_line(map,curr_line);
             for(x = 1 ; x < x_size+1 ; x++)
             {
-                // TOREMOVE TEST PURPOSE
                 #ifdef DEBUG
                 std::cout << "[" << y << "," << x << "]" << " : ";
                 #endif

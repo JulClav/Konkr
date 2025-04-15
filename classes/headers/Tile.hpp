@@ -24,8 +24,6 @@ class Tile
         int _numLines = 0;
         Point<int16_t> _indexGrid;
 
-        std::weak_ptr<Unit> _strongestAdj;
-
         /// @brief Vector of pointers into connexe neighbours with the same color
         std::unique_ptr<vecShrTile> _colored_neighbours;
 
@@ -55,5 +53,6 @@ class Tile
 
         void set_colored_neighbours(std::unique_ptr<vecShrTile> colored_neighbours);
 };
+
 
 #endif
