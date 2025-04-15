@@ -21,6 +21,9 @@ class Game
         /// @brief Index of the hexagone clicked in the grid of tiles
         int _indexClicked = NO_CLICK;
 
+        int _widthGrid = 0;
+        int _heightGrid = 0;
+
         /// @brief Compute the centroid for a given grid of hexagons in the screen space
         /// @param t  Reference to a shared pointers vector of Tiles that represent the terrain of the game
         /// @param nbCol Number of columns of the grid
@@ -29,12 +32,10 @@ class Game
 
         /// @brief Compute and return the 6 neighbours of a hexagon
         /// @param terrain Reference to a shared pointers vector of Tiles that represent the terrain of the game
-        /// @param nbColGrid Number of columns of the grid
-        /// @param nbLinesGrid Number of lines of the grid
-        /// @param numCol Index of the hexagone in the grid
-        /// @param numLines Index of the hexagon in the grid
+        /// @param numCol X index of the hexagon in the grid
+        /// @param numLines Y index of the hexagon in the grid
         /// @return A shared pointer vector of the 6-neighbourhoods
-        vecShrTile get_6_neighbours(vecShrTile& terrain, int nbColGrid, int nbLinesGrid, int numCol, int numLines);
+        vecShrTile get_6_neighbours(vecShrTile& terrain, int numCol, int numLines);
 
         /// @brief Compute an index from a click position for a visual 2D array of hexagones
         /// @param terrain Reference to a shared pointers vector of Tiles that represent the terrain of the game
@@ -42,28 +43,34 @@ class Game
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @return Index for an 1D container, -1 if the click point nowhere
-        int get_index_click(vecShrTile& terrain, Point<int> click, int nbCol, int nbLines);
+        int get_index_click(vecShrTile& terrain, iPoint click, int nbCol, int nbLines);
 
         /// @brief Draw in _window the terrain that represent a grid of hexagons
         /// @param terrain Reference to a shared pointers vector of Tiles that represent the terrain of the game
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        /// @param clickIndex Index of a click
-        void draw_terrain(vecShrTile& terrain, int nbCol, int nbLines, bool drawBackground, int clickIndex);
+        void draw_terrain(vecShrTile& terrain, int nbCol, int nbLines, bool drawBackground);
 
         /// @brief Create a shared pointer a tile
         /// @param color Color of the tile
         /// @param numGrid Numero of the tile in the 1 dimensional grid
         /// @return A share pointer of the new object
-        shrTile make_tile(ColorEnum color, Point<int16_t> numGrid);
+        shrTile make_tile(ColorEnum color, i16Point numGrid);
 
         /// @brief Temporary method. TODO : link with the map loader
-        void get_terrain(vecShrTile& t, int* width, int* height);
+        void get_terrain(vecShrTile& t);
+
+        vecShrTile compute_related_neighbours(vecShrTile& terrain, int target);
+
+        void make_highlight(vecShrTile relatedNeighbours);
 
     public:
         /// @brief Constructor of the class
         Game();
+
+        /// @brief Destructor of the class
+        ~Game();
 
         /// @brief Game loop of the game
         void run_game_loop();

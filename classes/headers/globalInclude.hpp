@@ -21,11 +21,34 @@ enum ColorEnum{
 /// @brief A template for a vec2 implementation
 /// @tparam T Name of the template 
 template <typename T>
-struct Point {
+struct vec2_t {
     T x, y;
 
-    Point(T x = 0, T y = 0) : x(x), y(y) {}
+    vec2_t(T x = 0, T y = 0) : x(x), y(y) {}
+
+    vec2_t operator+(T scalar) const {return vec2_t(x+scalar, y+scalar);}
+    vec2_t operator-(T scalar) const {return vec2_t(x-scalar, y-scalar);}
+    vec2_t operator/(T scalar) const {return vec2_t(x/scalar, y/scalar);}
+    vec2_t operator*(T scalar) const {return vec2_t(x*scalar, y*scalar);}
+
+    vec2_t operator+(vec2_t vect) const {return vec2_t(x+vect.x, y+vect.y);}
+    vec2_t operator-(vec2_t vect) const {return vec2_t(x-vect.x, y-vect.y);}
+    vec2_t operator/(vec2_t vect) const {return vec2_t(x/vect.x, y/vect.y);}
+    vec2_t operator*(vec2_t vect) const {return vec2_t(x*vect.x, y*vect.y);}
+
+    vec2_t& operator+=(T scalar) {x += scalar; y += scalar; return *this;}
+    vec2_t& operator-=(T scalar) {x -= scalar; y -= scalar; return *this;}
+    vec2_t& operator/=(T scalar) {x /= scalar; y /= scalar; return *this;}
+    vec2_t& operator*=(T scalar) {x *= scalar; y *= scalar; return *this;}
+
+    vec2_t& operator+=(vec2_t vect) {x += vect.x; y += vect.y; return *this;}
+    vec2_t& operator-=(vec2_t vect) {x -= vect.x; y -= vect.y; return *this;}
+    vec2_t& operator/=(vec2_t vect) {x /= vect.x; y /= vect.y; return *this;}
+    vec2_t& operator*=(vec2_t vect) {x *= vect.x; y *= vect.y; return *this;}
 };
 
+using iPoint = vec2_t<int>;
+using i16Point = vec2_t<int16_t>;
+using Vect = vec2_t<int16_t>;
 
 #endif
