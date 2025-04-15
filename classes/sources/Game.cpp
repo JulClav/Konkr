@@ -1,9 +1,13 @@
 #include "Game.hpp"
 
-Game::Game(){
+Game::Game(int nbOfPlayers){
     _sdlWrapper = std::make_unique<SdlWrapper>(1024,728);
     _sdlWrapper->init_window();   
+
+    _playerHandler = std::make_unique<PlayerHandler>(nbOfPlayers);
 }
+
+Game::~Game(){}
 
 
 void Game::compute_centroid(){
@@ -334,5 +338,3 @@ void Game::run_game_loop(){
         _sdlWrapper->update_renderer();
     }
 }
-
-Game::~Game(){}

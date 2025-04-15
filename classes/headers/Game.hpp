@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include "SdlWrapper.hpp"
+#include "PlayerHandler.hpp"
 #include "Tile.hpp"
 #include <limits.h>
 
@@ -16,7 +17,9 @@ class Game
         bool _gameLoop = true;
         
         /// @brief Wrapper that contain methods to draw the game with SDL2
-        std::unique_ptr<SdlWrapper> _sdlWrapper = nullptr;
+        std::unique_ptr<SdlWrapper> _sdlWrapper;
+
+        std::unique_ptr<PlayerHandler> _playerHandler;
 
         /// @brief 1 dimensional vector of shared pointer of tiles that represent a 2D grid of hexagons
         std::unique_ptr<vecShrTile> _terrain;
@@ -72,7 +75,7 @@ class Game
 
     public:
         /// @brief Constructor of the class
-        Game();
+        Game(int nbOfPlayer);
 
         /// @brief Destructor of the class
         ~Game();
