@@ -36,7 +36,7 @@ class SdlWrapper{
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60.f;
         /// @brief Min ray of a hexagon (in width, height is √3/2)
-        int16_t _minZoomRayHexagon = 15.f;
+        int16_t _minZoomRayHexagon = 23.f;
         /// @brief Current ray of a hexagon (in width, height is √3/2)
         int16_t _rayHexagon = 50.f;
         /// @brief Step of incrementation of the zoom

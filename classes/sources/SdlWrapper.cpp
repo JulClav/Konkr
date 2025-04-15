@@ -66,7 +66,7 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::vector<i
 void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType){
     bool drawBackground = (tileType == TILE_BACKGROUND);
     // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.15f:0.1f);
+    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?(0.17f):0.12f);
     int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
     int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
     int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
@@ -100,25 +100,27 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, ve
         i16Point centroidNeighbourII = neighbours[(i+1)%6]->get_centroid();
         ColorEnum typeNeighbourII = neighbours[(i+1)%6]->get_color();
         
-        // Interpolation to make borders more round
+        // Interpolation to make borders more round if the neighbour next to the edge p1p2 is transparent
         if(typeNeighbourI == EMPTY || (typeNeighbourI != color && !drawBackground)){
             construct_interpolation(p1, p2, verticesHalfSphere, 0.5f);
             verticesHalfSphere.push_back(p2);
         }
 
-        // Need to connect the vertex to the neighbour
-        /*if(typeNeighbourII == color || (typeNeighbourII != EMPTY && drawBackground)){
+        // Need to connect the vertex to the neighbours if same colors
+        if(typeNeighbourII == color || (typeNeighbourII != EMPTY && drawBackground)){
 
             // The vertex is surrounded by related neighbours
             if(typeNeighbourI == color){
-                Vect vectToCentroidI = (centroidNeighbourI - centroid)/17;
-                Vect vectToCentroidII = (centroidNeighbourII - centroid)/17;
+                Vect vectToCentroidI = (centroidNeighbourI - centroid)/5;
+                Vect vectToCentroidII = (centroidNeighbourII - centroid)/5;
 
                 i16Point p = p2 + vectToCentroidI + vectToCentroidII;
                 verticesHalfSphere.push_back(p);
             } 
+
+            // The vertex is surrounded by a unrelated neighhbour and a related neighbour (anticlockwise)
             else{
-                Vect vectToCentroidII = (centroidNeighbourII - p2)/5;
+                Vect vectToCentroidII = (centroidNeighbourII - p2)/4;
 
                 i16Point p = p2 + vectToCentroidII;
                 verticesHalfSphere.push_back(p);
@@ -126,44 +128,18 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, ve
 
         }
 
+        // The vertex is surrounded by a related neighhbour and a unrelated neighbour (anticlockwise)
         if((typeNeighbourI == color && typeNeighbourII != color) || (typeNeighbourI != EMPTY && drawBackground)){
-            Vect vectToCentroidI = (centroidNeighbourI - p2)/5;
+            Vect vectToCentroidI = (centroidNeighbourI - p2)/4;
 
             i16Point p = p2 + vectToCentroidI;
             verticesHalfSphere.push_back(p);
             verticesHalfSphere.push_back(p2);
-        }*/
-        /*if(typeNeighbourI == color || (typeNeighbourI != EMPTY && drawBackground)){
-            // Compute vector for point to the centroid
-            Vect vectCentroidNeighbourX = centroidNeighbourI.x - p1.x;
-            Vect vectCentroidNeighbourY = centroidNeighbourI.y - p1.y;
-            i16Point p;
-            float connectingFactor = (tileType == TILE_SHRINK)?0.3f:0.25f; //0.25f
-            p.x = p1.x + connectingFactor*vectCentroidNeighbourX;
-            p.y = p1.y + connectingFactor*vectCentroidNeighbourY;
-
-            verticesHalfSphere.push_back(p);
-
-            vectCentroidNeighbourX = centroidNeighbourI.x - p2.x;
-            vectCentroidNeighbourY = centroidNeighbourI.y - p2.y;
-            p.x = p2.x + connectingFactor*vectCentroidNeighbourX;
-            p.y = p2.y + connectingFactor*vectCentroidNeighbourY;
-
-            if(typeNeighbourII == color || (typeNeighbourII != EMPTY && drawBackground)){
-                vectCentroidNeighbourX = centroidNeighbourII.x - p.x;
-                vectCentroidNeighbourY = centroidNeighbourII.y - p.y;
-                p.x = p.x + connectingFactor*vectCentroidNeighbourX;
-                p.y = p.y + connectingFactor*vectCentroidNeighbourY;
-            }
-
-            verticesHalfSphere.push_back(p);
-        }*/
-
-        verticesHalfSphere.push_back(p2);
+        }
     } 
     
     // Draw the hexagon
-    draw_poly_vertices(verticesHalfSphere,_colorsUtils[(tileType == TILE_HIGHLIGHT)?HIGHLIGHT:color],alpha);   
+    draw_poly_vertices(verticesHalfSphere,_colorsUtils[(tileType == TILE_HIGHLIGHT)?HIGHLIGHT:color],alpha);
 }
 
 

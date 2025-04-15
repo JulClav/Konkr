@@ -17,6 +17,7 @@ class Game
         
         /// @brief Wrapper that contain methods to draw the game with SDL2
         std::unique_ptr<SdlWrapper> _sdlWrapper = nullptr;
+        vecShrTile _terrain;
 
         /// @brief Index of the hexagone clicked in the grid of tiles
         int _indexClicked = NO_CLICK;
@@ -24,33 +25,27 @@ class Game
         int _widthGrid = 0;
         int _heightGrid = 0;
 
-        /// @brief Compute the centroid for a given grid of hexagons in the screen space
-        /// @param t  Reference to a shared pointers vector of Tiles that represent the terrain of the game
-        /// @param nbCol Number of columns of the grid
-        /// @param nbLines Number of lines of the grid
-        void compute_centroid(vecShrTile& t, int nbCol, int nbLines);
+        /// @brief Compute the centroid for _terrain of hexagons in the screen space
+        void compute_centroid();
 
         /// @brief Compute and return the 6 neighbours of a hexagon
-        /// @param terrain Reference to a shared pointers vector of Tiles that represent the terrain of the game
         /// @param numCol X index of the hexagon in the grid
         /// @param numLines Y index of the hexagon in the grid
         /// @return A shared pointer vector of the 6-neighbourhoods
-        vecShrTile get_6_neighbours(vecShrTile& terrain, int numCol, int numLines);
+        vecShrTile get_6_neighbours(int numCol, int numLines);
 
         /// @brief Compute an index from a click position for a visual 2D array of hexagones
-        /// @param terrain Reference to a shared pointers vector of Tiles that represent the terrain of the game
         /// @param click position of the click
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @return Index for an 1D container, -1 if the click point nowhere
-        int get_index_click(vecShrTile& terrain, iPoint click, int nbCol, int nbLines);
+        int get_index_click(iPoint click, int nbCol, int nbLines);
 
-        /// @brief Draw in _window the terrain that represent a grid of hexagons
-        /// @param terrain Reference to a shared pointers vector of Tiles that represent the terrain of the game
-        /// @param nbCol Number of columns of the grid
-        /// @param nbLines Number of lines of the grid
-        /// @param drawBackground Boolean : true if we drawing the background for the hexagon, false otherwise
-        void draw_terrain(vecShrTile& terrain, int nbCol, int nbLines, bool drawBackground);
+        /// @brief Draw with the SDLWrapper a grid of hexagons
+        /// @param terrainToDraw Reference to a shared pointers vector of Tiles that represent a part or all the terrain of the game in 1 dimension
+        /// @param drawBackground If set to true, draws the same terrain as if the argument is false, but with the Mud color and with a y offset.
+        /// @param drawHighlight 
+        void draw_terrain(vecShrTile& terrainToDraw, bool drawBackground, bool drawHighlight);
 
         /// @brief Create a shared pointer a tile
         /// @param color Color of the tile
@@ -61,7 +56,7 @@ class Game
         /// @brief Temporary method. TODO : link with the map loader
         void get_terrain(vecShrTile& t);
 
-        vecShrTile compute_related_neighbours(vecShrTile& terrain, int target);
+        void compute_related_neighbours(vecShrTile& relatedNeighbours, int target);
 
         void make_highlight(vecShrTile relatedNeighbours);
 
