@@ -78,9 +78,9 @@ class SdlWrapper{
         /// @param centroid XY coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
         /// @param color ColorEnum value that refer to a color in the game
         /// @param alpha Alpha [0,255]
-        /// @param neighbours Vector of shared pointers to the 6-neighbourhoods
+        /// @param neighbours Pointer to a vector of shared pointers to the 6-neighbourhoods
         /// @param tileType
-        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType);
+        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType);
 
         /// @brief Update the renderer
         void update_renderer();

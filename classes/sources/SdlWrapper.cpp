@@ -63,7 +63,7 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::vector<i
 }
 
 
-void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType){
+void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType){
     bool drawBackground = (tileType == TILE_BACKGROUND);
     // Compute vertices of the hexagon
     int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?(0.17f):0.12f);
@@ -83,8 +83,8 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, ve
         {static_cast<int16_t>(centroid.x-adj) , static_cast<int16_t>(yCenter+opp)}
     };
 
-    if(neighbours.size() != verticesConstruct.size()){
-        std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours.size() << "." << std::endl;
+    if(neighbours->size() != verticesConstruct.size()){
+        std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours->size() << "." << std::endl;
         exit(1);
     }
 
@@ -95,10 +95,10 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, ve
     for(std::vector<i16Point>::iterator it = verticesConstruct.begin(); it!=verticesConstruct.end(); ++it,i++){
         i16Point p1 = *it; i16Point p2 = *(std::next(it) == verticesConstruct.end() ? verticesConstruct.begin() : std::next(it));
 
-        i16Point centroidNeighbourI = neighbours[i]->get_centroid();
-        ColorEnum typeNeighbourI = neighbours[i]->get_color();
-        i16Point centroidNeighbourII = neighbours[(i+1)%6]->get_centroid();
-        ColorEnum typeNeighbourII = neighbours[(i+1)%6]->get_color();
+        i16Point centroidNeighbourI = (*neighbours)[i]->get_centroid();
+        ColorEnum typeNeighbourI = (*neighbours)[i]->get_color();
+        i16Point centroidNeighbourII = (*neighbours)[(i+1)%6]->get_centroid();
+        ColorEnum typeNeighbourII = (*neighbours)[(i+1)%6]->get_color();
         
         // Interpolation to make borders more round if the neighbour next to the edge p1p2 is transparent
         if(typeNeighbourI == EMPTY || (typeNeighbourI != color && !drawBackground)){

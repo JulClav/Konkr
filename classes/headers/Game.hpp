@@ -17,12 +17,17 @@ class Game
         
         /// @brief Wrapper that contain methods to draw the game with SDL2
         std::unique_ptr<SdlWrapper> _sdlWrapper = nullptr;
-        vecShrTile _terrain;
+
+        /// @brief 1 dimensional vector of shared pointer of tiles that represent a 2D grid of hexagons
+        std::unique_ptr<vecShrTile> _terrain;
 
         /// @brief Index of the hexagone clicked in the grid of tiles
         int _indexClicked = NO_CLICK;
 
+        /// @brief Width of the 2D grid : _terrain
         int _widthGrid = 0;
+
+        /// @brief Height of the 2D grid : _terrain
         int _heightGrid = 0;
 
         /// @brief Compute the centroid for _terrain of hexagons in the screen space
@@ -32,7 +37,7 @@ class Game
         /// @param numCol X index of the hexagon in the grid
         /// @param numLines Y index of the hexagon in the grid
         /// @return A shared pointer vector of the 6-neighbourhoods
-        vecShrTile get_6_neighbours(int numCol, int numLines);
+        std::unique_ptr<vecShrTile> get_6_neighbours(int numCol, int numLines);
 
         /// @brief Compute an index from a click position for a visual 2D array of hexagones
         /// @param click position of the click
@@ -43,9 +48,9 @@ class Game
 
         /// @brief Draw with the SDLWrapper a grid of hexagons
         /// @param terrainToDraw Reference to a shared pointers vector of Tiles that represent a part or all the terrain of the game in 1 dimension
-        /// @param drawBackground If set to true, draws the same terrain as if the argument is false, but with the Mud color and with a y offset.
-        /// @param drawHighlight 
-        void draw_terrain(vecShrTile& terrainToDraw, bool drawBackground, bool drawHighlight);
+        /// @param drawBackground If set to true, draws the same terrain as if the argument is false, but with the Mud color and with a y offset
+        /// @param drawHighlight If set to true, the terrain will have the highlight color if the _highlight Tile attribut is set to true 
+        void draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight);
 
         /// @brief Create a shared pointer a tile
         /// @param color Color of the tile
@@ -54,11 +59,16 @@ class Game
         shrTile make_tile(ColorEnum color, i16Point numGrid);
 
         /// @brief Temporary method. TODO : link with the map loader
-        void get_terrain(vecShrTile& t);
+        void get_terrain(std::unique_ptr<vecShrTile>& t);
 
-        void compute_related_neighbours(vecShrTile& relatedNeighbours, int target);
+        /// @brief Compute the related neighbours of a target tile
+        /// @param relatedNeighbours Reference to a vector of shared tiles to which the related tiles will be added.
+        /// @param target Target index of the hexagon in _terrain
+        void compute_related_neighbours(std::unique_ptr<vecShrTile>& relatedNeighbours, int target);
 
-        void make_highlight(vecShrTile relatedNeighbours);
+        /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
+        /// @param vectorOfTiles 
+        void make_highlight(std::unique_ptr<vecShrTile>& vectorOfTiles);
 
     public:
         /// @brief Constructor of the class

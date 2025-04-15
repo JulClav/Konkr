@@ -24,7 +24,7 @@ void Game::compute_centroid(){
     // Draw the terrain in argument
     int col = 0;
     int lines = 0;
-    std::for_each(_terrain.begin(),_terrain.end(),
+    std::for_each(_terrain->begin(),_terrain->end(),
         [this, &col, &lines, xDisplacement, yTopVertex, yDisplacementHexa, offsetCenterWindow](shrTile tile){
 
             int16_t offset = 0;
@@ -54,8 +54,8 @@ shrTile Game::make_tile(ColorEnum color, i16Point numGrid){
 }
 
 
-void Game::get_terrain(vecShrTile& t){
-    t = {
+void Game::get_terrain(std::unique_ptr<vecShrTile>& t){
+    t = std::make_unique<vecShrTile>(vecShrTile{
         make_tile(EMPTY, {0,0}),
         make_tile(EMPTY, {1,0}),
         make_tile(EMPTY, {2,0}),
@@ -103,7 +103,7 @@ void Game::get_terrain(vecShrTile& t){
         make_tile(EMPTY, {4,5}),
         make_tile(EMPTY, {5,5}),
         make_tile(EMPTY, {6,5})
-    };
+    });
     
     _widthGrid = 7;
     _heightGrid = 6;
@@ -151,13 +151,13 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
             return EMPTY_CLICK;
 
         // Test what is the nearest centroid of the 6 neighbours and the one computed
-        vecShrTile neighbors = get_6_neighbours(qDivX, qDivY);
+        std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(qDivX, qDivY);
 
-        i16Point centroid = _terrain[qDivX + qDivY * nbCol]->get_centroid();
+        i16Point centroid = (*_terrain)[qDivX + qDivY * nbCol]->get_centroid();
         float nearestCentroid = std::sqrt(std::pow(click.x-centroid.x,2)+std::pow(click.y - centroid.y,2));
-        i16Point nearestIndex = _terrain[qDivX + qDivY * nbCol]->get_index_grid();
+        i16Point nearestIndex = (*_terrain)[qDivX + qDivY * nbCol]->get_index_grid();
 
-        for(vecShrTile::iterator it = neighbors.begin(); it!=neighbors.end(); ++it){
+        for(vecShrTile::iterator it = neighbours->begin(); it!=neighbours->end(); ++it){
             i16Point centroid = (*it)->get_centroid();
             if(centroid.x != -1 && centroid.y != -1){
                 int16_t xCentroid = click.x-centroid.x;
@@ -182,41 +182,41 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
 }
 
 
-vecShrTile Game::get_6_neighbours(int numCol, int numLines){
-    vecShrTile neighbours; // Start the one at South East then anti clockwise
-    neighbours.reserve(6);
+std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
+    std::unique_ptr<vecShrTile> neighbours = std::make_unique<vecShrTile>(); // Start the one at South East then anti clockwise
+    neighbours->reserve(6);
     shrTile emptyTile = make_tile(EMPTY, {-1,-1});
 
     if(numLines%2 == 1){
-        neighbours.push_back((numCol >= _widthGrid-1 || numLines >= _heightGrid-1)?emptyTile:(_terrain[numCol+1 + (numLines+1)*_widthGrid]));
-        neighbours.push_back((numCol >= _widthGrid-1)?emptyTile:(_terrain[numCol+1 + numLines*_widthGrid]));
-        neighbours.push_back((numCol >= _widthGrid-1 || numLines <= 0)?emptyTile:(_terrain[numCol+1 + (numLines-1)*_widthGrid]));
-        neighbours.push_back((numLines <= 0)?emptyTile:(_terrain[numCol + (numLines-1)*_widthGrid]));
-        neighbours.push_back((numCol <= 0)?emptyTile:(_terrain[numCol-1 + numLines*_widthGrid]));
-        neighbours.push_back((numLines >= _heightGrid-1)?emptyTile:(_terrain[numCol + (numLines+1)*_widthGrid]));
+        neighbours->push_back((numCol >= _widthGrid-1 || numLines >= _heightGrid-1)  ? emptyTile : ((*_terrain)[numCol+1 + (numLines+1)*_widthGrid]));
+        neighbours->push_back((numCol >= _widthGrid-1)                               ? emptyTile : ((*_terrain)[numCol+1 + numLines*_widthGrid]));
+        neighbours->push_back((numCol >= _widthGrid-1 || numLines <= 0)              ? emptyTile : ((*_terrain)[numCol+1 + (numLines-1)*_widthGrid]));
+        neighbours->push_back((numLines <= 0)                                        ? emptyTile : ((*_terrain)[numCol + (numLines-1)*_widthGrid]));
+        neighbours->push_back((numCol <= 0)                                          ? emptyTile : ((*_terrain)[numCol-1 + numLines*_widthGrid]));
+        neighbours->push_back((numLines >= _heightGrid-1)                            ? emptyTile : ((*_terrain)[numCol + (numLines+1)*_widthGrid]));
     } else {
-        neighbours.push_back((numLines >= _heightGrid-1)?emptyTile:(_terrain[numCol + (numLines+1)*_widthGrid]));
-        neighbours.push_back((numCol >= _widthGrid-1)?emptyTile:(_terrain[numCol+1 + numLines*_widthGrid]));
-        neighbours.push_back((numLines <= 0)?emptyTile:(_terrain[numCol + (numLines-1)*_widthGrid]));
-        neighbours.push_back((numCol <= 0 || numLines <= 0)?emptyTile:(_terrain[numCol-1 + (numLines-1)*_widthGrid]));
-        neighbours.push_back((numCol <= 0)?emptyTile:(_terrain[numCol-1 + numLines*_widthGrid]));
-        neighbours.push_back((numLines >= _heightGrid-1 || numCol <= 0)?emptyTile:(_terrain[numCol-1 + (numLines+1)*_widthGrid]));
+        neighbours->push_back((numLines >= _heightGrid-1)                            ? emptyTile : ((*_terrain)[numCol + (numLines+1)*_widthGrid]));
+        neighbours->push_back((numCol >= _widthGrid-1)                               ? emptyTile : ((*_terrain)[numCol+1 + numLines*_widthGrid]));
+        neighbours->push_back((numLines <= 0)                                        ? emptyTile : ((*_terrain)[numCol + (numLines-1)*_widthGrid]));
+        neighbours->push_back((numCol <= 0 || numLines <= 0)                         ? emptyTile : ((*_terrain)[numCol-1 + (numLines-1)*_widthGrid]));
+        neighbours->push_back((numCol <= 0)                                          ? emptyTile : ((*_terrain)[numCol-1 + numLines*_widthGrid]));
+        neighbours->push_back((numLines >= _heightGrid-1 || numCol <= 0)             ? emptyTile : ((*_terrain)[numCol-1 + (numLines+1)*_widthGrid]));
     }
 
-    if(neighbours.size() != 6)
+    if(neighbours->size() != 6)
         std::cerr << "SdlWrapper::get_6_neighbours : The number of neighbours isn't equal to 6" << std::endl;
     
-    return neighbours;
+    return std::move(neighbours);
 }
 
 
-void Game::draw_terrain(vecShrTile& terrainToDraw, bool drawBackground, bool drawHighlight){
+void Game::draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight){
     // Draw the terrain in argument
-    std::for_each(terrainToDraw.begin(), terrainToDraw.end(),
+    std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
         [this, drawBackground, drawHighlight](shrTile tile){
             if(tile->get_color() != EMPTY){
                 // Check 6-neighbours
-                vecShrTile neighbours = get_6_neighbours(tile->get_num_col(), tile->get_num_lines());
+                std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(tile->get_num_col(), tile->get_num_lines());
                 
                 i16Point centroid = tile->get_centroid();
                 ColorEnum color = (drawBackground)?MUD:tile->get_color();
@@ -224,40 +224,17 @@ void Game::draw_terrain(vecShrTile& terrainToDraw, bool drawBackground, bool dra
                 // If tile clicked -> highlight
                 bool tileClicked = tile->get_highlight();
                 if(tileClicked && !drawBackground && !drawHighlight){
-                    // _sdlWrapper->draw_poly(
-                    //     centroid,
-                    //     color, 255,
-                    //     neighbours,
-                    //     TILE_HIGHLIGHT
-                    // );
-
                     tile->set_highlight(false);
                 }
                 
                 // Clear click memory for the next game loop occurrence
                 tile->set_already_seen_gl(false);
 
-                // if(drawBackground){
-                //     std::cout << "TILE_BACKGROUND" << std::endl;
-                // } else{
-                //     if(tileClicked){
-                //         if(drawHighlight){
-                //             std::cout << "TILE_HIGHLIGHT" << std::endl;
-                //         }
-                //         else{
-                //             std::cout << "TILE_SHRINK" << std::endl;
-                //         }
-                //     }
-                //     else{
-                //         std::cout << "TILE_NORMAL" << std::endl;
-                //     }
-                // }
-                
                 // Draw the tile
                 _sdlWrapper->draw_poly(
                     centroid,
                     color, 255,
-                    neighbours,
+                    std::move(neighbours),
                     drawBackground?TILE_BACKGROUND:(tileClicked?(drawHighlight?TILE_HIGHLIGHT:TILE_SHRINK):TILE_NORMAL)
                 );
             }
@@ -266,50 +243,50 @@ void Game::draw_terrain(vecShrTile& terrainToDraw, bool drawBackground, bool dra
 }
 
 
-void Game::compute_related_neighbours(vecShrTile& relatedNeighbours, int target){
-    vecShrTile candidates;
-    vecShrTile validated;
+void Game::compute_related_neighbours(std::unique_ptr<vecShrTile>& relatedNeighbours, int target){
+    std::unique_ptr<vecShrTile> candidates = std::make_unique<vecShrTile>();
+    std::unique_ptr<vecShrTile> validated = std::make_unique<vecShrTile>();
 
-    validated.push_back(_terrain[target]);
-    ColorEnum targetColor = _terrain[target]->get_color();
-    _terrain[target]->set_already_seen_gl(true);
+    validated->push_back((*_terrain)[target]);
+    ColorEnum targetColor = (*_terrain)[target]->get_color();
+    (*_terrain)[target]->set_already_seen_gl(true);
 
-    while(validated.size() != 0){
-        while(validated.size() != 0){
-            shrTile relatedTile = validated.back();
-            validated.pop_back();
+    while(validated->size() != 0){
+        while(validated->size() != 0){
+            shrTile relatedTile = validated->back();
+            validated->pop_back();
             
             i16Point vIndex = relatedTile->get_index_grid();
-            vecShrTile neighbours = get_6_neighbours(vIndex.x, vIndex.y);
+            std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(vIndex.x, vIndex.y);
 
-            if(neighbours.size() != 0){
-                for(vecShrTile::iterator it = neighbours.begin(); it != neighbours.end(); ++it){
+            if(neighbours->size() != 0){
+                for(vecShrTile::iterator it = neighbours->begin(); it != neighbours->end(); ++it){
                     shrTile neighbour = *it;
                     
                     if(!neighbour->get_already_seen_gl()){
                         neighbour->set_already_seen_gl(true);
-                        candidates.push_back(neighbour);
+                        candidates->push_back(neighbour);
                     }
                 }
             }
 
-            relatedNeighbours.push_back(relatedTile);
+            relatedNeighbours->push_back(relatedTile);
         }
 
-        while(candidates.size() != 0){
-            shrTile candidatesTile = candidates.back();
-            candidates.pop_back();
+        while(candidates->size() != 0){
+            shrTile candidatesTile = candidates->back();
+            candidates->pop_back();
 
             if(candidatesTile->get_color() == targetColor){
-                validated.push_back(candidatesTile);
+                validated->push_back(candidatesTile);
             }
         }
     }
 }
 
 
-void Game::make_highlight(vecShrTile relatedNeighbours){
-    std::for_each(relatedNeighbours.begin(), relatedNeighbours.end(),
+void Game::make_highlight(std::unique_ptr<vecShrTile>& vectorOfTiles){
+    std::for_each(vectorOfTiles->begin(), vectorOfTiles->end(),
         [](shrTile tile){
             tile->set_highlight(true);
         }
@@ -337,8 +314,8 @@ void Game::run_game_loop(){
             _indexClicked = index;
 
         // Launch the compute of related neighbours on the clicked tile
-        vecShrTile relatedNeighbours;
-        if(_indexClicked >= 0 && _terrain[_indexClicked]->get_color() != EMPTY){
+        std::unique_ptr<vecShrTile> relatedNeighbours = std::make_unique<vecShrTile>();
+        if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_color() != EMPTY){
             compute_related_neighbours(relatedNeighbours, _indexClicked);
             make_highlight(relatedNeighbours);
             
@@ -349,7 +326,7 @@ void Game::run_game_loop(){
 
         // Draw the terrain
         draw_terrain(_terrain, true, false);  // Background (Mud)
-        if(relatedNeighbours.size() != 0)
+        if(relatedNeighbours->size() != 0)
             draw_terrain(relatedNeighbours, false, true); // Highlight (with highlight color)
         draw_terrain(_terrain, false, false); // Foreground (with colors)
         
