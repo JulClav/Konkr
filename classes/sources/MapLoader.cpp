@@ -79,7 +79,7 @@ int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
     }
 }
 
-shrTerrain MapLoader::load_map(const std::string path)
+uniTerrain MapLoader::load_map(const std::string path)
 {
     try {
         
@@ -99,7 +99,7 @@ shrTerrain MapLoader::load_map(const std::string path)
         std::cout << "init infos is valid" << std::endl;
         #endif
 
-        shrTerrain terrain = load_grid(map, std::get<0>(infos), std::get<1>(infos), std::get<2>(infos));
+        uniTerrain terrain = load_grid(map, std::get<0>(infos), std::get<1>(infos), std::get<2>(infos));
         #ifdef DEBUG
         std::cout << "grid is valid : " << std::endl;
         /// uncomment to print each elt of the vector
@@ -110,7 +110,7 @@ shrTerrain MapLoader::load_map(const std::string path)
         #endif
         
         
-        return terrain;
+        return std::move(terrain);
     } catch (const FilePathException& e) {
         // TODO handle file path exception
         throw LoadMapException(std::string("Failed to load the map: ") + e.what());
@@ -172,9 +172,9 @@ shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
     }
 }
 
-shrTerrain MapLoader::load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players)
+uniTerrain MapLoader::load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players)
 {
-    shrTerrain terrain = std::make_shared<vecShrTile>();
+    uniTerrain terrain = std::make_unique<vecShrTile>();
     terrain->resize((x_size+2)*(y_size+2));
     short y,x;
     auto curr_line = std::make_shared<std::string>();
@@ -202,7 +202,7 @@ shrTerrain MapLoader::load_grid(std::shared_ptr<std::ifstream> map, int x_size, 
             if( !curr_line->empty())
                 throw LoadGridException(std::string("Line: ") + std::to_string(y+STARTING_LINE_GRID-1) + std::string(" got more characters than it should : " + *curr_line));
         }
-        return terrain;
+        return std::move(terrain);
     }catch (const LoadTileException& e) {
         std::string err_msg = "error on tile [" + std::to_string(y) + "," + std::to_string(x) + "] " + e.what();
         throw LoadGridException(err_msg);

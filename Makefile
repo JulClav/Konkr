@@ -1,4 +1,4 @@
-INSTALL_PACKAGES = libsdl2-dev libsdl2-gfx-dev doxygen
+INSTALL_PACKAGES = libsdl2-dev libsdl2-gfx-dev doxygen libsdl2-image-dev
 
 .PHONY: all install doc clean
 

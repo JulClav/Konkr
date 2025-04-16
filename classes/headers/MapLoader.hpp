@@ -120,7 +120,7 @@ class MapLoader{
         /// @param x_size x_size of the map
         /// @param y_size y_size of the map
         /// @param nb_players number of players for this map
-        static shrTerrain load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players);
+        static uniTerrain load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players);
 
         /// @brief Loads a tile from a line of tiles.
         /// 
@@ -144,7 +144,7 @@ class MapLoader{
     public:
         /// @brief 
         /// @param path 
-        static shrTerrain load_map(const std::string path);
+        static uniTerrain load_map(const std::string path);
     
 };
 

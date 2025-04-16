@@ -14,7 +14,7 @@ class TilePlayer: public Tile {
                     std::shared_ptr<Unit> unit = nullptr) : 
                     _player{player},
                     _unit{unit},
-                    Tile{ColorEnum::PLAYER_CONNECTED,{0,0}}
+                    Tile{static_cast<ColorEnum>(ColorEnum::COLOR1 + player),{0,0}}
         {}
 
         inline TT get_type() const { return TT::PLAYER; };
@@ -48,7 +48,8 @@ class TileUnowned : public Tile {
     public:
         TileUnowned(std::shared_ptr<Unit> unit = nullptr) :
         _unit{unit},
-        Tile{ColorEnum::PLAYER_NO_CONNECTED,{0,0}}
+        // until i know the fucking colorenum i should use
+        Tile{ColorEnum::MUD,{0,0}}
         {}
 
         inline TT getType() const { return TT::NPC; };

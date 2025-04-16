@@ -21,6 +21,12 @@ include_directories(${SDL2_GFX_INCLUDE_DIR})
 
 add_executable(${PROJECT_NAME} "")
 
+# Find SDL2_image
+find_package(SDL2 REQUIRED)
+find_package(SDL2_image REQUIRED)
+
+include_directories(${SDL2_INCLUDE_DIRS} ${SDL2_IMAGE_INCLUDE_DIRS})
+
 # Find and config doxygen
 option(BUILD_DOC "Doxygen documentation" ON)
 if(BUILD_DOC)
@@ -58,6 +64,9 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tile.cpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/PlayerHandler.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/PlayerHandler.cpp)
+
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/MapLoader.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/MapLoader.cpp)
 
@@ -69,7 +78,15 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/Units.cpp)
 # Configure includes
 target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS} ${SDL2_GFX_INCLUDE_DIR})
 target_compile_definitions(${PROJECT_NAME} PRIVATE "SDL_MAIN_HANDLED")
-target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2_LIBRARIES} ${SDL2_GFX_LIBRARY})
+
+if(NOT SDL2_IMAGE_LIBRARIES)
+    set(SDL2_IMAGE_LIBRARIES SDL2_image)
+endif()
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${SDL2_LIBRARIES}
+    ${SDL2_GFX_LIBRARY}
+    ${SDL2_IMAGE_LIBRARIES}
+)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/classes/headers)
 

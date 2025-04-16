@@ -19,7 +19,7 @@ using shrTile = std::shared_ptr<Tile>;
 /// @brief A "using" type for a vector of shared pointers that point to Tile objects
 using vecShrTile = std::vector<shrTile>;
 /// @brief A "using" type for a shared pointer on vecShrTile (vector of shared pointers pointing at Tile objects)
-using shrTerrain = std::shared_ptr<vecShrTile>;
+using uniTerrain = std::unique_ptr<vecShrTile>;
 
 
 /// @brief A class that represent a tile

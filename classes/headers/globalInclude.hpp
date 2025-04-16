@@ -15,10 +15,16 @@
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
     EMPTY,
-    PLAYER_CONNECTED,
-    PLAYER_NO_CONNECTED,
     MUD,
-    HIGHLIGHT
+    HIGHLIGHT, 
+    HUD_BLACK,
+    HUD_BORDER,
+    HUD_BACK_BRIGHT,
+    HUD_BACK_DARK,
+    COLOR1, // <-- START_PLAYER_COLOR
+    COLOR2,
+    COLOR3,
+    COLOR4
 };
 
 /// @brief A template for a vec2 implementation
@@ -53,7 +59,8 @@ struct vec2_t {
 
 using iPoint = vec2_t<int>;
 using i16Point = vec2_t<int16_t>;
-using Vect = vec2_t<int16_t>;
+using vect = vec2_t<int16_t>;
+using vectori16Point = std::vector<i16Point>;
 
 #ifdef DEBUG
 

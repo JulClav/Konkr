@@ -3,8 +3,11 @@
 
 #include <SDL.h>
 #include <SDL2_gfxPrimitives.h>
+#include <SDL2/SDL_image.h>
+#include <unordered_map>
 #include "globalInclude.hpp"
 #include "Tile.hpp"
+#include "PlayerHandler.hpp"
 
 /// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
 typedef struct rtn_inputs{
@@ -36,27 +39,40 @@ class SdlWrapper{
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60.f;
         /// @brief Min ray of a hexagon (in width, height is √3/2)
-        int16_t _minZoomRayHexagon = 15.f;
+        int16_t _minZoomRayHexagon = 23.f;
         /// @brief Current ray of a hexagon (in width, height is √3/2)
         int16_t _rayHexagon = 50.f;
         /// @brief Step of incrementation of the zoom
         int16_t _rayStep = 5.f;
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
         float _radiusHalfCircle = 0.35f;
+        
+        vect _blackBorder = {2,2};
+        vect _brownBorder = {3,3};
+        vect _sizeHud = {200,100};
+        vect _sizeButton = {30,28};
+        uint8_t _radiusRoundedRect = 5;
+        i16Point _posHuds = {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
 
+        std::string _assetsPath = "assets/";
+        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
+
+        void load_texture(std::string id, std::string filename);
+        
+        SDL_Texture* get_texture(std::string id);
 
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
-        void draw_poly_vertices(std::vector<i16Point> vertices, std::vector<uint8_t> color, uint8_t alpha);
+        void draw_poly_vertices(std::unique_ptr<vectori16Point> vertices, std::vector<uint8_t> color, uint8_t alpha);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 i16Point, origin
         /// @param p2 i16Point, final
         /// @param vertices The interpolated vertices are push back in this vector of i16Point.
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
-        void construct_interpolation(i16Point p1, i16Point p2, std::vector<i16Point>& vertices, float factorVect);
+        void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
 
     public:
         /// @brief Constructor of the class SdlWrapper
@@ -78,9 +94,13 @@ class SdlWrapper{
         /// @param centroid XY coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
         /// @param color ColorEnum value that refer to a color in the game
         /// @param alpha Alpha [0,255]
-        /// @param neighbours Vector of shared pointers to the 6-neighbourhoods
+        /// @param neighbours Pointer to a vector of shared pointers to the 6-neighbourhoods
         /// @param tileType
-        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, vecShrTile neighbours, TileType tileType);
+        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType);
+
+        void draw_hud_border(int8_t nbOfPlayer);
+
+        void draw_hud_player_status(int8_t id, std::shared_ptr<Player> player);
 
         /// @brief Update the renderer
         void update_renderer();
@@ -88,6 +108,8 @@ class SdlWrapper{
         /// @brief Processing user inputs
         /// @return A RtnInputs structure
         RtnInputs process_input();
+
+
 
         /// @brief Getter of the _rayHexagon attribut
         /// @return The ray of an hexagon draw in the SDL2 window
