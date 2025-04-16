@@ -23,7 +23,9 @@ class Unit {
     public:
     Unit(int8_t strength):
         _strength{strength}
-        {}
+    {};
+    
+    ~Unit() = default;
     
     /// @brief return the unit's strength
     /// @return int8_t strength
@@ -74,6 +76,7 @@ class UnitVault : public Unit {
 
     public:
         UnitVault(uint16_t vault) : _vault{vault} , Unit(1) {};
+        ~UnitVault() = default;
 
         inline void set_gold(uint16_t golds) { _vault = golds; };
 
@@ -88,6 +91,7 @@ class UnitVault : public Unit {
 class UnitBandit : public Unit {
     public:
         UnitBandit() : Unit(0) {};
+        ~UnitBandit() = default;
 
         inline UT get_type() const { return UT::BANDIT; };
 };
@@ -97,6 +101,7 @@ class UnitBandit : public Unit {
 class UnitCamp : public UnitVault {
     public:
         UnitCamp(uint16_t vault) : UnitVault(vault) {};
+        ~UnitCamp() = default;
 
         inline UT get_type() const { return UT::CAMP; };
 };
@@ -110,6 +115,7 @@ class UnitCamp : public UnitVault {
 class UnitCity : public UnitVault {
     public:
         UnitCity(uint16_t vault) : UnitVault(vault) {};
+        ~UnitCity() = default;
 
         inline UT get_type() const { return UT::CITY; };
 };
@@ -118,6 +124,7 @@ class UnitCity : public UnitVault {
 class UnitTower : public UnitUpkeep {
     public:
         UnitTower() : UnitUpkeep(2,2) {};
+        ~UnitTower() = default;
 
         inline UT get_type() const { return UT::TOWER; };
 };
@@ -134,7 +141,8 @@ class UnitSubjects : public UnitUpkeep {
         ):  
             _moveAvailable{false},
             UnitUpkeep{strength,upkeep}
-        {}
+        {};
+        ~UnitSubjects() = default;
 
         inline bool can_move() const { return _moveAvailable; };
 

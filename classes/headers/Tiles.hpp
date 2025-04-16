@@ -17,6 +17,8 @@ class TilePlayer: public Tile {
                     Tile{static_cast<ColorEnum>(ColorEnum::COLOR1 + player),{0,0}}
         {}
 
+        ~TilePlayer() = default;
+
         inline TT get_type() const { return TT::PLAYER; };
 
         inline bool unit_on_tile() const { return _unit != nullptr; };
@@ -39,6 +41,7 @@ class TileScenery : public Tile {
             //TODO change this so it's not necessary to set the index here
             Tile(ColorEnum::EMPTY,{0,0})
         {}
+        ~TileScenery() = default;
 };
 
 /// @brief Tile unowned by players, bandit can set their camp in these
@@ -51,6 +54,7 @@ class TileUnowned : public Tile {
         // until i know the fucking colorenum i should use
         Tile{ColorEnum::NO_LAND,{0,0}}
         {}
+        ~TileUnowned() = default;
 
         inline TT getType() const { return TT::NPC; };
 

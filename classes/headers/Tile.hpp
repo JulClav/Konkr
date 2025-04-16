@@ -78,12 +78,20 @@ class Tile
 
         void set_highlight(bool highlight);
 
+        /// @brief return the Type of the tile should be overloaded in inherited tiles
+        /// @return No tile should be just a Tile hence is why we return an ERR in TIle
         virtual TT get_type() const { return TT::ERR; };
 
+        /// @brief check if a unit is on the Tile
+        /// @return False if a Unit is on the Tile True if there is a unit
         virtual bool unit_on_tile() const { return false; };
 
+        /// @brief set a unit on this tile
+        /// @param unit the unit we want to affect to the Tile
         virtual void set_unit(std::shared_ptr<Unit> unit) {};
 
+        /// @brief get the unit currently on the tile
+        /// @return shared_ptr to the unit on the tile
         virtual std::shared_ptr<Unit> get_unit() const { return nullptr; };
 };
 

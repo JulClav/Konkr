@@ -18,6 +18,12 @@ class TFactory {
     TFactory() = default;
     ~TFactory() = default;
 
+    /// @brief Create and inita Tile based on given infos 
+    /// @param tile_code argument encoding which type should the Tile be
+    /// @param unit_code argument encoding which type should the Unit on the Tile be
+    /// @param coins argument encoding how much gold a gold stocking unit should have
+    /// @param nb_players argument passing the number of players on the map to ensure the map has no Tile belonging to players above the limit
+    /// @return a Tile shared pointer containing initialized Tile
     static std::shared_ptr<Tile> create_tile(char tile_code ,char unit_code, uint16_t coins, int8_t nb_players);
 };
 

@@ -147,8 +147,12 @@ class MapLoader{
         static shrTile load_tile(std::shared_ptr<std::string> line, int8_t nb_players);
     
     public:
-        /// @brief 
-        /// @param path 
+        MapLoader();
+
+        ~MapLoader();
+        /// @brief load a the map stocked in the file at path location
+        /// @param path location of the file used to initialize the map
+        /// @return a tuple containing the  pointer to map vector, a tuple of infos on the map (size, nb of players)
         static std::tuple<uniTerrain,IniInf> load_map(const std::string path);
     
 };
