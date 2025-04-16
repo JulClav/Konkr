@@ -5,7 +5,7 @@
 // Define and initialize static constants
 
 
-std::shared_ptr<std::ifstream> MapLoader::open_file(const std::string path)
+ShrFile MapLoader::open_file(const std::string path)
 {
     auto map = std::make_shared<std::ifstream>(path);
     if (!map->is_open()) {
@@ -15,7 +15,7 @@ std::shared_ptr<std::ifstream> MapLoader::open_file(const std::string path)
     return std::move(map);
 }
 
-const bool MapLoader::cookie_check(std::shared_ptr<std::ifstream> map)
+const bool MapLoader::cookie_check(ShrFile map)
 {
     std::string first_line;
     std::getline(*map,first_line);
@@ -25,7 +25,7 @@ const bool MapLoader::cookie_check(std::shared_ptr<std::ifstream> map)
 }
 
 
-std::tuple<int, int, int> MapLoader::init_infos(std::shared_ptr<std::ifstream> map)
+IniInf MapLoader::init_infos(ShrFile map)
 {
     auto curr_line = std::make_shared<std::string>();
     try {
@@ -37,7 +37,7 @@ std::tuple<int, int, int> MapLoader::init_infos(std::shared_ptr<std::ifstream> m
         int y_sz{read_number(*curr_line,MAP_SIZE_LOWER,MAP_SIZE_UPPER)};
         // reading the thirs line : nb of players
         read_line(map,curr_line);
-        int nb_players{read_number(*curr_line,1,4)};
+        int nb_players{read_number(*curr_line,2,4)};
         #ifdef DEBUG
         std::cout << "Map size " << x_sz << ":" << y_sz << " for " << nb_players << " players" << std::endl;
         #endif
@@ -49,7 +49,7 @@ std::tuple<int, int, int> MapLoader::init_infos(std::shared_ptr<std::ifstream> m
     
 }
 
-void MapLoader::read_line(std::shared_ptr<std::ifstream> map,std::shared_ptr<std::string> line)
+void MapLoader::read_line(ShrFile map,std::shared_ptr<std::string> line)
 {
     std::getline(*map,*line);
     // format the line to remove all spaces
@@ -79,7 +79,7 @@ int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
     }
 }
 
-uniTerrain MapLoader::load_map(const std::string path)
+std::tuple<uniTerrain,IniInf> MapLoader::load_map(const std::string path)
 {
     try {
         
@@ -110,7 +110,7 @@ uniTerrain MapLoader::load_map(const std::string path)
         #endif
         
         
-        return std::move(terrain);
+        return std::make_tuple(std::move(terrain),infos);
     } catch (const FilePathException& e) {
         // TODO handle file path exception
         throw LoadMapException(std::string("Failed to load the map: ") + e.what());
@@ -125,7 +125,7 @@ uniTerrain MapLoader::load_map(const std::string path)
 
 
 
-shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
+shrTile MapLoader::load_tile(std::shared_ptr<std::string> line, int8_t nb_players)
 {
     try {
 
@@ -160,11 +160,12 @@ shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
                 coins = read_number(coins_str,0,MAX_COINS);
             
         }
-        
+        // erase all read characters
         line->erase(0,nb_r);
 
         // call to the factory with all these paramters, the factory will build the Tile accordingly of return an exception if some parameters are wrong
-        return TFactory::create_tile(tile,unit,coins);
+        return TFactory::create_tile(tile,unit,coins,nb_players);
+
     } catch (const ReadNumberException& e) {
         throw LoadTileException(e.what());
     } catch( const FactoryException& e) {
@@ -172,7 +173,7 @@ shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
     }
 }
 
-uniTerrain MapLoader::load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players)
+uniTerrain MapLoader::load_grid(ShrFile map, int x_size, int y_size, int8_t nb_players)
 {
     uniTerrain terrain = std::make_unique<vecShrTile>();
     terrain->resize((x_size+2)*(y_size+2));
@@ -191,7 +192,7 @@ uniTerrain MapLoader::load_grid(std::shared_ptr<std::ifstream> map, int x_size, 
                 if(y == 0 || y == y_size+1 || x == 0 || x == x_size+1) {
                     (*terrain)[y*(x_size+2)+x] = std::make_shared<TileScenery>(0);
                 } else {
-                    (*terrain)[y*(x_size+2)+x] = load_tile(curr_line);
+                    (*terrain)[y*(x_size+2)+x] = load_tile(curr_line, nb_players);
                 }
                 
                 // TODO resolve so this isn't necessary anymore

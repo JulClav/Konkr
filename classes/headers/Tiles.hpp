@@ -49,7 +49,7 @@ class TileUnowned : public Tile {
         TileUnowned(std::shared_ptr<Unit> unit = nullptr) :
         _unit{unit},
         // until i know the fucking colorenum i should use
-        Tile{ColorEnum::MUD,{0,0}}
+        Tile{ColorEnum::NO_LAND,{0,0}}
         {}
 
         inline TT getType() const { return TT::NPC; };

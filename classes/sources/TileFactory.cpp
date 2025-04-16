@@ -1,5 +1,5 @@
 #include "TileFactory.hpp"
-std::shared_ptr<Tile> TFactory::create_tile(char tile_code, char unit_code, uint16_t coins) {
+std::shared_ptr<Tile> TFactory::create_tile(char tile_code, char unit_code, uint16_t coins,int8_t nb_players) {
 
     if(tile_code == TileEnum::T_NOOWN && (unit_code != UnitEnum::U_BANDIT && unit_code != UnitEnum::U_CITY && unit_code != UnitEnum::U_EMPTY))
     {
@@ -63,9 +63,13 @@ std::shared_ptr<Tile> TFactory::create_tile(char tile_code, char unit_code, uint
             tile = std::make_shared<TilePlayer>(1, unit);
             break;
         case TileEnum::T_P3:
+            if(nb_players < 3)
+                throw FactoryException("less than 3 players for this map no Tile should belong to player 3");
             tile = std::make_shared<TilePlayer>(2, unit);
             break;
         case TileEnum::T_P4:
+            if(nb_players < 4)
+                throw FactoryException("less than 4 players for this map no Tile should belong to player 4");
             tile = std::make_shared<TilePlayer>(3, unit);
             break;
         default:

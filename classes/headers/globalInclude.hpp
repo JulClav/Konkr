@@ -21,6 +21,7 @@ enum ColorEnum{
     HUD_BORDER,
     HUD_BACK_BRIGHT,
     HUD_BACK_DARK,
+    NO_LAND,
     COLOR1, // <-- START_PLAYER_COLOR
     COLOR2,
     COLOR3,

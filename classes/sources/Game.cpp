@@ -1,10 +1,8 @@
 #include "Game.hpp"
 
-Game::Game(int nbOfPlayers){
+Game::Game(){
     _sdlWrapper = std::make_unique<SdlWrapper>(1024,728);
     _sdlWrapper->init_window();   
-
-    _playerHandler = std::make_unique<PlayerHandler>(nbOfPlayers);
 }
 
 Game::~Game(){}
@@ -300,10 +298,13 @@ void Game::make_highlight(std::unique_ptr<vecShrTile>& vectorOfTiles){
 void Game::run_game_loop(){
     // Get the terrain from the map loader
     // get_terrain(_terrain);
-    _terrain = MapLoader::load_map("./maps/test_map_0.txt");
+    auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_0.txt");
+    _terrain = std::move(loaded_terrain);
     // TOD think about changing the way this is done
-    _widthGrid = _terrain->front()->get_num_col();
-    _heightGrid = _terrain->front()->get_num_lines();
+    std::cout << std::get<0>(map_infos) << std::get<1>(map_infos) << std::get<2>(map_infos) << std::endl;
+    _widthGrid = std::get<0>(map_infos)+2;
+    _heightGrid = std::get<1>(map_infos)+2;
+    _playerHandler = std::make_unique<PlayerHandler>(std::get<2>(map_infos));
 
     while(_gameLoop){
         // Compute the centroid (dependency of the zoom from the SdlWrapper)

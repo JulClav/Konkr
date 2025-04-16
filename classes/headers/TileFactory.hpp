@@ -18,7 +18,7 @@ class TFactory {
     TFactory() = default;
     ~TFactory() = default;
 
-    static std::shared_ptr<Tile> create_tile(char tile_code ,char unit_code, uint16_t coins);
+    static std::shared_ptr<Tile> create_tile(char tile_code ,char unit_code, uint16_t coins, int8_t nb_players);
 };
 
 

@@ -21,6 +21,7 @@ SdlWrapper::SdlWrapper(uint width, uint height){
         {HUD_BORDER, {221,186,127}},
         {HUD_BACK_BRIGHT, {244,228,212}},
         {HUD_BACK_DARK, {143,121,83}},
+        {NO_LAND, {128,128,128}},
         {COLOR1, {0,142,0}},
         {COLOR2, {226,110,75}},
         {COLOR3, {244,188,81}},

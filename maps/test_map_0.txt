@@ -4,5 +4,5 @@
 4
 nE    nE    nE    aE    aE
 nE    o     o     nE    aE
-aE    aE    o     aE    aE
-o     aE    aE    aE    aE
+cE    cE    o     bE    bE
+o     cE    cE    bE    dE

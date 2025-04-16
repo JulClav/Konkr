@@ -20,6 +20,11 @@
 #include <string>
 #include <stdexcept>
 
+/// @brief IniInf is a tuple of map basic infos : width, height, nb of players
+using IniInf = std::tuple<int, int, int>;
+/// @brief ShrFile refer to shared pointer on a std::ifstream
+using ShrFile = std::shared_ptr<std::ifstream>;
+
 /// @enum UnitEnum
 /// @brief represent units which can wander the tiles
 enum UnitEnum {
@@ -89,22 +94,22 @@ class MapLoader{
         /// @param path path to a given file, should me a map file
         /// @throws FilePathException When failing to open the file indicated by path
         /// @return stream to read the file opened
-        static std::shared_ptr<std::ifstream> open_file(const std::string path);
+        static ShrFile open_file(const std::string path);
         
         /// @brief check whether the filestream first line is the magic cookie or not
         /// @param map filestream containing infos to load a map
         /// @return true if the magic cookie is at the first line false in any other case
-        const static bool cookie_check(std::shared_ptr<std::ifstream> map);
+        const static bool cookie_check(ShrFile map);
 
         /// @brief read the initial infos of the map
         /// @param map filestream containing infos to load a map
         /// @throws InitInfosException when failed to read the infos of the map
-        static std::tuple<int, int, int> init_infos(std::shared_ptr<std::ifstream> map);
+        static IniInf init_infos(ShrFile map);
 
         /// @brief read a line from the filestream
         /// @param map filestream containing infos to load a map
         /// @return return the line read as a std::string
-        static void read_line(std::shared_ptr<std::ifstream> map,std::shared_ptr<std::string> line);
+        static void read_line(ShrFile map,std::shared_ptr<std::string> line);
 
         /// @brief try to turn the String in a number
         /// @param num the string to convert
@@ -120,7 +125,7 @@ class MapLoader{
         /// @param x_size x_size of the map
         /// @param y_size y_size of the map
         /// @param nb_players number of players for this map
-        static uniTerrain load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players);
+        static uniTerrain load_grid(ShrFile map, int x_size, int y_size, int8_t nb_players);
 
         /// @brief Loads a tile from a line of tiles.
         /// 
@@ -139,12 +144,12 @@ class MapLoader{
         ///   a character encoding the @ref UnitEnum should follow.
         /// - If this character is @ref UnitEnum::U_CITY, a string of digits ending with a 'g' character is expected.
         /// - Either \\n or another tile.
-        static shrTile load_tile(std::shared_ptr<std::string> line);
+        static shrTile load_tile(std::shared_ptr<std::string> line, int8_t nb_players);
     
     public:
         /// @brief 
         /// @param path 
-        static uniTerrain load_map(const std::string path);
+        static std::tuple<uniTerrain,IniInf> load_map(const std::string path);
     
 };
 

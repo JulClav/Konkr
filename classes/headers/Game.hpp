@@ -76,7 +76,7 @@ class Game
 
     public:
         /// @brief Constructor of the class
-        Game(int nbOfPlayer);
+        Game();
 
         /// @brief Destructor of the class
         ~Game();
