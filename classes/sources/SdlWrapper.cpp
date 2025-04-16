@@ -11,10 +11,15 @@ SdlWrapper::SdlWrapper(uint width, uint height){
 
     _colorsUtils = {
         {EMPTY, {51,125,160}},
-        {PLAYER_CONNECTED, {0,142,0}},
-        {PLAYER_NO_CONNECTED, {0,113,0}},
         {MUD, {83,60,62}},
-        {HIGHLIGHT, {242,255,0}}
+        {HIGHLIGHT, {242,255,0}},
+        {HUD_BLACK, {0,0,1}},
+        {HUD_BORDER, {221,186,127}},
+        {HUD_BACKGROUND, {244,228,212}},
+        {COLOR1, {0,142,0}},
+        {COLOR2, {226,110,75}},
+        {COLOR3, {244,188,81}},
+        {COLOR4, {90,218,39}}
     };
     return;
 }
@@ -60,6 +65,55 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
         i16Point p123 = {static_cast<int16_t>((1-t)*p12.x + t*p23.x) , static_cast<int16_t>((1-t)*p12.y + t*p23.y)};
         vertices->push_back(p123);
     }
+}
+
+void SdlWrapper::draw_hud_border(int8_t nbOfPlayer){
+    /*int16_t width = _sizeHudPlayer.x + (_sizeBorderBrown)*2+_sizeBorderBlack;
+    int16_t height = (_sizeHudPlayer.y + _sizeBorderBrown)*nbOfPlayer + _sizeBorderBlack*2 + _sizeBorderBrown;
+
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[HUD_BLACK][0],_colorsUtils[HUD_BLACK][1],_colorsUtils[HUD_BLACK][2],255);
+    const SDL_Rect rect1 = {_posHudPStatus.x, _posHudPStatus.y, width, height};
+    SDL_RenderFillRect(_renderer, &rect1);
+
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[HUD_BORDER][0],_colorsUtils[HUD_BORDER][1],_colorsUtils[HUD_BORDER][2],255);
+    const SDL_Rect rect2 = {_posHudPStatus.x, _posHudPStatus.y+_sizeBorderBlack, width-_sizeBorderBlack*2, _sizeBorderBrown*2+(_sizeHudPlayer.y + _sizeBorderBrown)*nbOfPlayer};
+    SDL_RenderFillRect(_renderer, &rect2);*/
+
+    int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHud.x;
+    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer;
+    int16_t pxB1 = _posHuds.x;
+    int16_t pyB1 = _posHuds.y;
+
+    int16_t widthB2  = widthB1 - _blackBorder.x;
+    int16_t heightB2 = heightB1- _blackBorder.y*2;
+    int16_t pxB2 = pxB1;
+    int16_t pyB2 = pyB1 + _blackBorder.y;
+
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[HUD_BLACK][0],_colorsUtils[HUD_BLACK][1],_colorsUtils[HUD_BLACK][2],255);
+    const SDL_Rect rect1 = {pxB1, pyB1, widthB1, heightB1};
+    SDL_RenderFillRect(_renderer, &rect1);
+
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[HUD_BORDER][0],_colorsUtils[HUD_BORDER][1],_colorsUtils[HUD_BORDER][2],255);
+    const SDL_Rect rect2 = {pxB2, pyB2, widthB2, heightB2};
+    SDL_RenderFillRect(_renderer, &rect2);
+}
+
+
+void SdlWrapper::draw_hud_player_status(int8_t id, std::shared_ptr<Player> player){
+    /*int16_t width = _sizeHudPlayer.x + (_sizeBorderBrown)*2;
+    int16_t height = (_sizeHudPlayer.y + _sizeBorderBrown)*nbOfPlayer + _sizeBorderBlack*2 + _sizeBorderBrown;
+    int16_t posYTopLeft = _posHudPStatus.y+_sizeBorderBlack+_sizeBorderBrown+(_sizeHudPlayer.y+_sizeBorderBrown)*id;
+
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[HUD_BORDER][0],_colorsUtils[HUD_BORDER][1],_colorsUtils[HUD_BORDER][2],255);
+    const SDL_Rect rect1 = {_posHudPStatus.x, posYTopLeft, width, height};
+    SDL_RenderFillRect(_renderer, &rect1);*/
+
+    int16_t pxHud = _posHuds.x + _brownBorder.x;
+    int16_t pyHud = _posHuds.y + _blackBorder.y + id*(_sizeHud.y+_brownBorder.y) + _brownBorder.y;
+
+    SDL_SetRenderDrawColor(_renderer,_colorsUtils[HUD_BACKGROUND][0],_colorsUtils[HUD_BACKGROUND][1],_colorsUtils[HUD_BACKGROUND][2],255);
+    const SDL_Rect rect = {pxHud, pyHud, _sizeHud.x, _sizeHud.y};
+    SDL_RenderFillRect(_renderer, &rect);
 }
 
 

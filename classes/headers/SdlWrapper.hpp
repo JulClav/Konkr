@@ -5,6 +5,7 @@
 #include <SDL2_gfxPrimitives.h>
 #include "globalInclude.hpp"
 #include "Tile.hpp"
+#include "PlayerHandler.hpp"
 
 /// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
 typedef struct rtn_inputs{
@@ -43,7 +44,11 @@ class SdlWrapper{
         int16_t _rayStep = 5.f;
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
         float _radiusHalfCircle = 0.35f;
-
+        
+        vect _blackBorder = {2,2};
+        vect _brownBorder = {4,4};
+        vect _sizeHud = {200,100};
+        i16Point _posHuds = {0,100};
 
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
@@ -82,12 +87,18 @@ class SdlWrapper{
         /// @param tileType
         void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType);
 
+        void draw_hud_border(int8_t nbOfPlayer);
+
+        void draw_hud_player_status(int8_t id, std::shared_ptr<Player> player);
+
         /// @brief Update the renderer
         void update_renderer();
 
         /// @brief Processing user inputs
         /// @return A RtnInputs structure
         RtnInputs process_input();
+
+
 
         /// @brief Getter of the _rayHexagon attribut
         /// @return The ray of an hexagon draw in the SDL2 window

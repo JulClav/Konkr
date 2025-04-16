@@ -12,10 +12,15 @@
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
     EMPTY,
-    PLAYER_CONNECTED,
-    PLAYER_NO_CONNECTED,
     MUD,
-    HIGHLIGHT
+    HIGHLIGHT, 
+    HUD_BLACK,
+    HUD_BORDER,
+    HUD_BACKGROUND, 
+    COLOR1, // <-- START_PLAYER_COLOR
+    COLOR2,
+    COLOR3,
+    COLOR4
 };
 
 /// @brief A template for a vec2 implementation

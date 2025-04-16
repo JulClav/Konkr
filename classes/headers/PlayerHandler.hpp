@@ -2,6 +2,7 @@
 #define PLAYERHANDLER_HPP
 
 #include <cstdint>
+#include <string>
 #include <globalInclude.hpp>
 
 using Turn = i16Point;
@@ -18,6 +19,7 @@ class PlayerHandler{
 
         void new_turn();
 
+        std::shared_ptr<Player> get_player(int8_t id);
 
         int8_t get_nb_players();
 
@@ -40,17 +42,24 @@ class PlayerHandler{
 class Player{
     public:
         Player(ColorEnum color, std::weak_ptr<Player> ptrNextPlayer);
+        Player();
 
         ~Player();
 
-        ColorEnum get_color();
-        std::weak_ptr<Player> get_next_player();
-
         void is_conquered();
 
+
+        ColorEnum get_color();
+        std::weak_ptr<Player> get_next_player();
         bool get_is_conquered();
+        std::string get_name();
+        
+        void set_name(std::string name);
+        void set_color(ColorEnum color);
+        void set_next_player(std::weak_ptr<Player> nextPlayer);
     
     private:
+        std::string _name;
         ColorEnum _color;
         bool _isKonkr = false;
         std::weak_ptr<Player> _nextPlayer;

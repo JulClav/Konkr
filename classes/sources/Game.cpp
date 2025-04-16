@@ -69,35 +69,35 @@ void Game::get_terrain(std::unique_ptr<vecShrTile>& t){
         make_tile(EMPTY, {6,0}),
         
         make_tile(EMPTY, {0,1}),
-        make_tile(PLAYER_NO_CONNECTED, {1,1}),
-        make_tile(PLAYER_NO_CONNECTED, {2,1}),
-        make_tile(PLAYER_CONNECTED, {3,1}),
-        make_tile(PLAYER_CONNECTED, {4,1}),
-        make_tile(PLAYER_CONNECTED, {5,1}),
+        make_tile(COLOR1, {1,1}),
+        make_tile(COLOR1, {2,1}),
+        make_tile(COLOR2, {3,1}),
+        make_tile(COLOR2, {4,1}),
+        make_tile(COLOR2, {5,1}),
         make_tile(EMPTY, {6,1}),
     
         make_tile(EMPTY, {0,2}),
-        make_tile(PLAYER_NO_CONNECTED, {1,2}),
+        make_tile(COLOR1, {1,2}),
         make_tile(EMPTY, {2,2}),
         make_tile(EMPTY, {3,2}),
-        make_tile(PLAYER_CONNECTED, {4,2}),
-        make_tile(PLAYER_CONNECTED, {5,2}),
+        make_tile(COLOR2, {4,2}),
+        make_tile(COLOR2, {5,2}),
         make_tile(EMPTY, {6,2}),
     
         make_tile(EMPTY, {0,3}),
-        make_tile(PLAYER_CONNECTED, {1,3}),
-        make_tile(PLAYER_CONNECTED, {2,3}),
+        make_tile(COLOR2, {1,3}),
+        make_tile(COLOR2, {2,3}),
         make_tile(EMPTY, {3,3}),
-        make_tile(PLAYER_CONNECTED, {4,3}),
-        make_tile(PLAYER_CONNECTED, {5,3}),
+        make_tile(COLOR2, {4,3}),
+        make_tile(COLOR2, {5,3}),
         make_tile(EMPTY, {6,3}),
     
         make_tile(EMPTY, {0,4}),
         make_tile(EMPTY, {1,4}),
-        make_tile(PLAYER_CONNECTED, {2,4}),
-        make_tile(PLAYER_CONNECTED, {3,4}),
-        make_tile(PLAYER_CONNECTED, {4,4}),
-        make_tile(PLAYER_CONNECTED, {5,4}),
+        make_tile(COLOR2, {2,4}),
+        make_tile(COLOR2, {3,4}),
+        make_tile(COLOR2, {4,4}),
+        make_tile(COLOR2, {5,4}),
         make_tile(EMPTY, {6,4}),
     
         make_tile(EMPTY, {0,5}),
@@ -333,6 +333,14 @@ void Game::run_game_loop(){
         if(relatedNeighbours->size() != 0)
             draw_terrain(relatedNeighbours, false, true); // Highlight (with highlight color)
         draw_terrain(_terrain, false, false); // Foreground (with colors)
+
+        // Draw HUDs
+        _sdlWrapper->draw_hud_border(_playerHandler->get_nb_players());
+
+        for(int8_t i=0; i < _playerHandler->get_nb_players(); ++i) {
+            _sdlWrapper->draw_hud_player_status(i,_playerHandler->get_player(i));
+        }
+            
         
         // Update the renderer
         _sdlWrapper->update_renderer();
