@@ -340,7 +340,6 @@ void Game::run_game_loop(){
         for(int8_t i=0; i < _playerHandler->get_nb_players(); ++i) {
             _sdlWrapper->draw_hud_player_status(i,_playerHandler->get_player(i));
         }
-            
         
         // Update the renderer
         _sdlWrapper->update_renderer();

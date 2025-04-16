@@ -9,7 +9,8 @@
 
 1. SDL2 -> `sudo apt-get install libsdl2-2.0-0`
 2. SDL2_gfx -> `sudo apt install libsdl2-gfx-dev`
-3. Doxigen -> `sudo apt install doxygen`
+3. SDL2_image -> `sudo apt-get install libsdl2-image-dev`
+4. Doxigen -> `sudo apt install doxygen`
 
 ## Links
 

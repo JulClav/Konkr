@@ -3,6 +3,8 @@
 
 #include <SDL.h>
 #include <SDL2_gfxPrimitives.h>
+#include <SDL2/SDL_image.h>
+#include <unordered_map>
 #include "globalInclude.hpp"
 #include "Tile.hpp"
 #include "PlayerHandler.hpp"
@@ -46,9 +48,18 @@ class SdlWrapper{
         float _radiusHalfCircle = 0.35f;
         
         vect _blackBorder = {2,2};
-        vect _brownBorder = {4,4};
+        vect _brownBorder = {3,3};
         vect _sizeHud = {200,100};
-        i16Point _posHuds = {0,100};
+        vect _sizeButton = {30,28};
+        uint8_t _radiusRoundedRect = 5;
+        i16Point _posHuds = {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
+
+        std::string _assetsPath = "assets/";
+        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
+
+        void load_texture(std::string id, std::string filename);
+        
+        SDL_Texture* get_texture(std::string id);
 
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
