@@ -201,11 +201,11 @@ uniTerrain MapLoader::load_grid(ShrFile map, int x_size, int y_size, int8_t nb_p
                 
             }
             if( !curr_line->empty())
-                throw LoadGridException(std::string("Line: ") + std::to_string(y+STARTING_LINE_GRID-1) + std::string(" got more characters than it should : " + *curr_line));
+                throw LoadGridException(std::string("Line: ") + std::to_string(y+STARTING_LINE_GRID-2) + std::string(" got more characters than it should : " + *curr_line));
         }
         return std::move(terrain);
     }catch (const LoadTileException& e) {
-        std::string err_msg = "error on tile [" + std::to_string(y) + "," + std::to_string(x) + "] " + e.what();
+        std::string err_msg = "error on tile [" + std::to_string(y-1) + "," + std::to_string(x-1) + "] " + e.what();
         throw LoadGridException(err_msg);
     }
 }
