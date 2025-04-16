@@ -1,5 +1,4 @@
 #include "MapLoader.hpp"
-#include "Unit.hpp"
 #include <stdexcept>
 
 
@@ -80,10 +79,10 @@ int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
     }
 }
 
-vecShrTile MapLoader::load_map(const std::string path)
+shrTerrain MapLoader::load_map(const std::string path)
 {
     try {
-        vecShrTile terrain;
+        
         auto map {open_file(path)};
 
         if(!cookie_check(map))
@@ -100,10 +99,16 @@ vecShrTile MapLoader::load_map(const std::string path)
         std::cout << "init infos is valid" << std::endl;
         #endif
 
-        load_grid(map, terrain, std::get<0>(infos), std::get<1>(infos), std::get<2>(infos));
+        shrTerrain terrain = load_grid(map, std::get<0>(infos), std::get<1>(infos), std::get<2>(infos));
         #ifdef DEBUG
-        std::cout << "grid is valid" << std::endl;
+        std::cout << "grid is valid : " << std::endl;
+        /// uncomment to print each elt of the vector
+        // for (const auto& elt : *terrain)
+        // {
+        //     std::cout << *elt << std::endl;
+        // }
         #endif
+        
         
         return terrain;
     } catch (const FilePathException& e) {
@@ -123,21 +128,24 @@ vecShrTile MapLoader::load_map(const std::string path)
 shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
 {
     try {
+
         auto sz{line->size()};
         int nb_r{0};
         if (sz == 0)
             throw LoadTileException("the string is empty.");
         
         char tile=(*line)[nb_r++];
-        char unit{' '};
+        char unit{'E'};
         int  coins{-1};
+
         if (tile != T_OCEAN && tile != T_FOREST && sz >= 1) 
         {
             unit = (*line)[nb_r++];
         }
+
         std::string coins_str{""};
-        if (unit == U_CITY) // Assuming U_CITY is defined in the current scope or included headers
-        {
+        if (unit == U_CITY) {
+
             while (nb_r < sz && std::isdigit(static_cast<unsigned char>((*line)[nb_r])))
             {
                 coins_str += (*line)[nb_r++];
@@ -155,39 +163,46 @@ shrTile MapLoader::load_tile(std::shared_ptr<std::string> line)
         
         line->erase(0,nb_r);
 
-        #ifdef DEBUG
-        std::cout << TileEnumToString(tile) << ":" << UnitEnumToString(unit) << ":" << coins << ";" <<std::endl;
-        #endif
         // call to the factory with all these paramters, the factory will build the Tile accordingly of return an exception if some parameters are wrong
-        return nullptr ;// TileFactory(param) not yet implemented
+        return TFactory::create_tile(tile,unit,coins);
     } catch (const ReadNumberException& e) {
         throw LoadTileException(e.what());
-    } 
+    } catch( const FactoryException& e) {
+        throw LoadTileException(e.what());
+    }
 }
 
-void MapLoader::load_grid(std::shared_ptr<std::ifstream> map, vecShrTile terrain, int x_size, int y_size, int nb_players)
+shrTerrain MapLoader::load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players)
 {
-    terrain.resize((x_size+2)*(y_size+2));
-    int y,x;
+    shrTerrain terrain = std::make_shared<vecShrTile>();
+    terrain->resize((x_size+2)*(y_size+2));
+    short y,x;
     auto curr_line = std::make_shared<std::string>();
     try{
         // TODO must fill the outer border with ocean:
         
-        for(y = 1 ; y < y_size+1 ; y++)
+        for(y = 0 ; y < y_size+2 ; y++)
         {
-            
-            read_line(map,curr_line);
-            for(x = 1 ; x < x_size+1 ; x++)
+            if(y!= 0 && y != y_size+1)
+                read_line(map,curr_line);
+
+            for(x = 0 ; x < x_size+2 ; x++)
             {
-                #ifdef DEBUG
-                std::cout << "[" << y << "," << x << "]" << " : ";
-                #endif
-                terrain[y*(x_size+2)+x] = load_tile(curr_line);
+                if(y == 0 || y == y_size+1 || x == 0 || x == x_size+1) {
+                    (*terrain)[y*(x_size+2)+x] = std::make_shared<TileScenery>(0);
+                } else {
+                    (*terrain)[y*(x_size+2)+x] = load_tile(curr_line);
+                }
+                
+                // TODO resolve so this isn't necessary anymore
+                (*terrain)[y*(x_size+2)+x]->set_index_grid({x,y});
+                (*terrain)[y*(x_size+2)+x]->set_num_grid(x_size+2,y_size+2);
+                
             }
             if( !curr_line->empty())
                 throw LoadGridException(std::string("Line: ") + std::to_string(y+STARTING_LINE_GRID-1) + std::string(" got more characters than it should : " + *curr_line));
-
         }
+        return terrain;
     }catch (const LoadTileException& e) {
         std::string err_msg = "error on tile [" + std::to_string(y) + "," + std::to_string(x) + "] " + e.what();
         throw LoadGridException(err_msg);

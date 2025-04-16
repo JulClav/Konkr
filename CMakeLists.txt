@@ -44,6 +44,10 @@ endif()
 # Add sources files
 target_sources(${PROJECT_NAME} PRIVATE konkr.cpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/globalInclude.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tiles.hpp)
+
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/TileFactory.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/TileFactory.cpp)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/Game.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
@@ -57,8 +61,10 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/MapLoader.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/MapLoader.cpp)
 
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/Unit.hpp)
-target_sources(${PROJECT_NAME} PRIVATE classes/sources/Unit.cpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Units.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/Units.cpp)
+
+
 
 # Configure includes
 target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS} ${SDL2_GFX_INCLUDE_DIR})

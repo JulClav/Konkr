@@ -13,26 +13,42 @@
 
 #include "globalInclude.hpp"
 #include "Tile.hpp"
+#include "Tiles.hpp"
+#include "Units.hpp"
+#include "TileFactory.hpp"
 #include <fstream>
 #include <string>
 #include <stdexcept>
 
+/// @enum UnitEnum
+/// @brief represent units which can wander the tiles
+enum UnitEnum {
+    U_EMPTY = 'E',
+    U_PEASANT = 'F',
+    U_PIKEMAN = 'P',
+    U_KNIGHT = 'K',
+    U_HERO = 'H',
+    U_CITY = 'C',
+    U_TOWER = 'T',
+    U_BANDIT = 'B'
+};
 
+/// @enum TileEnum
+/// @brief represent all basic type of tiles
+enum TileEnum {
+    T_OCEAN = 'o',
+    T_FOREST = 'f',
+    T_NOOWN = 'n',
+    T_P1 = 'a',
+    T_P2 = 'b',
+    T_P3 = 'c',
+    T_P4 = 'd'
+};
 
 
 class MapLoader{
     private:
-        /// @enum TileEnum
-        /// @brief represent all basic type of tiles
-        enum TileEnum {
-            T_OCEAN = 'o',
-            T_FOREST = 'f',
-            T_NOOWN = 'n',
-            T_P1 = 'a',
-            T_P2 = 'b',
-            T_P3 = 'c',
-            T_P4 = 'd'
-        };
+
 
         /// @brief turn a char into string correspondign to TileEnum debug only
         /// @param tile a char correspondign to a TileEnum type
@@ -50,20 +66,9 @@ class MapLoader{
             }
         }
 
-                /// @enum UnitEnum
-        /// @brief represent units which can wander the tiles
-        enum UnitEnum {
-            U_EMPTY = 'E',
-            U_PEASANT = 'F',
-            U_PIKEMAN = 'P',
-            U_KNIGHT = 'K',
-            U_HERO = 'H',
-            U_CITY = 'C',
-            U_TOWER = 'T',
-            U_BANDIT = 'B'
-        };
 
-        /// @brief turn a char into string correspondign to TileEnum debug only
+
+        /// @brief turn a char into string correspondign to TileEnum debug purpose only
         /// @param tile a char correspondign to a TileEnum type
         /// @return a strong indicating tile nature
         static inline const char* UnitEnumToString(char unit) {
@@ -115,7 +120,7 @@ class MapLoader{
         /// @param x_size x_size of the map
         /// @param y_size y_size of the map
         /// @param nb_players number of players for this map
-        static void load_grid(std::shared_ptr<std::ifstream> map,vecShrTile terrain, int x_size, int y_size, int nb_players);
+        static shrTerrain load_grid(std::shared_ptr<std::ifstream> map, int x_size, int y_size, int nb_players);
 
         /// @brief Loads a tile from a line of tiles.
         /// 
@@ -139,7 +144,7 @@ class MapLoader{
     public:
         /// @brief 
         /// @param path 
-        static vecShrTile load_map(const std::string path);
+        static shrTerrain load_map(const std::string path);
     
 };
 

@@ -3,6 +3,7 @@
 
 #include "SdlWrapper.hpp"
 #include "Tile.hpp"
+#include "MapLoader.hpp"
 #include <limits.h>
 
 #define NO_CLICK INT_MIN
@@ -23,6 +24,7 @@ class Game
 
         int _widthGrid = 0;
         int _heightGrid = 0;
+
 
         /// @brief Compute the centroid for a given grid of hexagons in the screen space
         /// @param t  Reference to a shared pointers vector of Tiles that represent the terrain of the game

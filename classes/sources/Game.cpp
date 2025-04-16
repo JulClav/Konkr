@@ -53,7 +53,6 @@ shrTile Game::make_tile(ColorEnum color, i16Point numGrid){
     return std::make_shared<Tile>(color, numGrid);
 }
 
-
 void Game::get_terrain(vecShrTile& t){
     t = {
         make_tile(EMPTY, {0,0}),
@@ -309,27 +308,31 @@ void Game::make_highlight(vecShrTile relatedNeighbours){
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    vecShrTile terrain;
-    get_terrain(terrain);
+    shrTerrain terrain;
+    // get_terrain(terrain);
+    terrain = MapLoader::load_map("./maps/test_map_0.txt");
+    // TOD think about changing the way this is done
+    _widthGrid = terrain->front()->get_num_col();
+    _heightGrid = terrain->front()->get_num_lines();
 
     while(_gameLoop){
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
-        compute_centroid(terrain, _widthGrid, _heightGrid);
+        compute_centroid(*terrain, _widthGrid, _heightGrid);
             
         // Process the inputs with the SDL wrapper
         RtnInputs rtn = _sdlWrapper->process_input();
         _gameLoop = rtn.gameLoopRun;
 
         // Process the click from a mouse
-        int index = get_index_click(terrain, rtn.click, _widthGrid, _heightGrid);
+        int index = get_index_click(*terrain, rtn.click, _widthGrid, _heightGrid);
 
         // If a click has happend => update click memory
         if(index != NO_CLICK)
             _indexClicked = index;
 
         // Launch the compute of related neighbours on the clicked tile
-        if(_indexClicked >= 0 && terrain[_indexClicked]->get_color() != EMPTY){
-            vecShrTile relatedNeighbours = compute_related_neighbours(terrain, _indexClicked);
+        if(_indexClicked >= 0 && (*terrain)[_indexClicked]->get_color() != EMPTY){
+            vecShrTile relatedNeighbours = compute_related_neighbours(*terrain, _indexClicked);
             make_highlight(relatedNeighbours);
         }
 
@@ -338,7 +341,7 @@ void Game::run_game_loop(){
 
         // Draw the terrain
         //draw_terrain(terrain, _widthGrid, _heightGrid, true);  // Background (Mud)
-        draw_terrain(terrain, _widthGrid, _heightGrid, false); // Foreground (with colors)
+        draw_terrain(*terrain, _widthGrid, _heightGrid, false); // Foreground (with colors)
         
         // Update the renderer
         _sdlWrapper->update_renderer();

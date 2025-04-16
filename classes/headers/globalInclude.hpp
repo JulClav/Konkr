@@ -2,12 +2,15 @@
 #define GLOBAL_INCLUDE_H
 
 #include <iostream>
+#include <ostream>
 #include <map>
 #include <vector>
 #include <memory>
 
 #include <math.h>
 #include <algorithm>
+
+// #define DEBUG
 
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
@@ -47,8 +50,19 @@ struct vec2_t {
     vec2_t& operator*=(vec2_t vect) {x *= vect.x; y *= vect.y; return *this;}
 };
 
+
 using iPoint = vec2_t<int>;
 using i16Point = vec2_t<int16_t>;
 using Vect = vec2_t<int16_t>;
+
+#ifdef DEBUG
+
+template <typename T>
+std::ostream& operator<<(std::ostream& os, const vec2_t<T>& point) {
+    os << "(" << point.x << ", " << point.y << ")";
+    return os;
+}
+
+#endif
 
 #endif
