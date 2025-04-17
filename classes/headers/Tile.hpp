@@ -11,6 +11,14 @@ enum class TType {
     NPC
 };
 
+enum Players {
+    PLAYER1,
+    PLAYER2,
+    PLAYER3,
+    PLAYER4,
+    NPC,
+};
+
 using TT = TType;
 class Tile;
 
@@ -86,6 +94,8 @@ class Tile
         /// @return False if a Unit is on the Tile True if there is a unit
         virtual UT get_unit_type() const { return UT::EMPTY; };
 
+        virtual int8_t get_strength() const { return 0;}
+
         /// @brief set a unit on this tile
         /// @param unit the unit we want to affect to the Tile
         virtual void set_unit(std::shared_ptr<Unit> unit) {};
@@ -93,6 +103,8 @@ class Tile
         /// @brief get the unit currently on the tile
         /// @return shared_ptr to the unit on the tile
         virtual std::shared_ptr<Unit> get_unit() const { return nullptr; };
+
+        virtual Players get_player() const { return Players::NPC; };
 
 };
 

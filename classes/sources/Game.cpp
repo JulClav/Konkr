@@ -307,6 +307,37 @@ void Game::make_highlight(std::shared_ptr<vecShrTile> vectorOfTiles){
     );
 }
 
+int8_t Game::strongest_neighbour(int target)
+{
+    shrTile currTile = (*_terrain)[target];
+    if(!currTile)
+        return std::numeric_limits<int8_t>::max();
+        // no tile math target
+    
+    int8_t selfStrength = currTile->get_strength();
+    std::cout << "self strength : " << static_cast<int>(selfStrength) ;
+
+
+    i16Point index = currTile->get_index_grid();
+    auto neighbours_ptr = get_6_neighbours(index.x,index.y);
+    auto neighbours = *neighbours_ptr;
+    neighbours.insert(neighbours.begin(),currTile);
+
+    auto strongest_tile_it = 
+        std::max_element(neighbours.begin(), neighbours.end(),
+            [](const shrTile a, const shrTile b) {
+                
+                return (b->get_player() == a->get_player()) && a->get_strength() < b->get_strength();
+            }
+        );
+
+    if(strongest_tile_it == neighbours.end())
+        return selfStrength;
+
+    int8_t strongestNeighbour = (*strongest_tile_it)->get_strength();
+    std::cout << " , strongest neighbour : " << static_cast<int>(strongestNeighbour) << std::endl;
+    return std::max(strongestNeighbour,selfStrength);
+}
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader

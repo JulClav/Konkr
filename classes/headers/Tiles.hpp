@@ -8,21 +8,19 @@ enum Biome {
     FOREST,
 };
 
-/// @brief Tile owned by players even though no city might be connected to them
-class TilePlayer: public Tile {
+class TileUnit: public Tile {
     private:
-        std::shared_ptr<Unit> _unit;
-        int8_t _player;
-    
+    std::shared_ptr<Unit> _unit;
+
+
     public:
-        TilePlayer( int8_t player , 
+        TileUnit(   ColorEnum color,
                     std::shared_ptr<Unit> unit = nullptr) : 
-                    _player{player},
                     _unit{unit},
-                    Tile{static_cast<ColorEnum>(ColorEnum::COLOR1 + player),{0,0}}
+                    Tile{color,{0,0}}
         {}
 
-        ~TilePlayer() = default;
+        ~TileUnit() = default;
 
         TT get_type() const override { return TT::PLAYER; };
 
@@ -30,9 +28,28 @@ class TilePlayer: public Tile {
 
         void set_unit(std::shared_ptr<Unit> unit) override { _unit = unit; };
 
+        int8_t get_strength() const override { return (_unit)?_unit->get_strength():0;}
+
         std::shared_ptr<Unit> get_unit() const override { return _unit; };
+};
+
+/// @brief Tile owned by players even though no city might be connected to them
+class TilePlayer: public TileUnit {
+    private:
+        Players _player;
+    
+    public:
+        TilePlayer( int8_t player , 
+                    std::shared_ptr<Unit> unit = nullptr) : 
+                    _player{static_cast<Players>(player)},
+                    TileUnit{static_cast<ColorEnum>(ColorEnum::COLOR1 + player),unit}
+        {}
+
+        Players get_player() const override {return _player;};
+
 
 };
+
 
 /// @brief Tile which cannot hold units nor be interacted with only deserve decoration purposes
 class TileScenery : public Tile {
@@ -50,24 +67,13 @@ class TileScenery : public Tile {
 };
 
 /// @brief Tile unowned by players, bandit can set their camp in these
-class TileUnowned : public Tile {
-    private:
-        std::shared_ptr<Unit> _unit;
+class TileUnowned : public TileUnit {
     public:
-        TileUnowned(std::shared_ptr<Unit> unit = nullptr) :
-        _unit{unit},
-        // until i know the fucking colorenum i should use
-        Tile{ColorEnum::NO_LAND,{0,0}}
+        TileUnowned(std::shared_ptr<Unit> unit = nullptr) : 
+            TileUnit{ColorEnum::NO_LAND,unit}
         {}
+
         ~TileUnowned() = default;
-
-        TT get_type() const override { return TT::NPC; };
-
-        void set_unit(std::shared_ptr<Unit> unit) override { _unit = unit; };
-
-        UT get_unit_type() const override { return (_unit)?_unit->get_type():UT::EMPTY; };
-
-        std::shared_ptr<Unit> get_unit() const override { return _unit; };
 };
 
 

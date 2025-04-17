@@ -30,7 +30,7 @@ class Unit {
     
     /// @brief return the unit's strength
     /// @return int8_t strength
-    inline int8_t get_stregth() const { return _strength; };
+    inline int8_t get_strength() const { return _strength; };
 
     virtual bool can_move() const {return false;};
 

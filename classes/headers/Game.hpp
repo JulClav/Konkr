@@ -80,6 +80,10 @@ class Game
         /// @return if no city return nullptr, else return the shrTile of the city
         std::shared_ptr<Tile> closest_city(std::shared_ptr<vecShrTile> relatedNeighbours);
 
+        int8_t strongest_neighbour(int target);
+
+        void move_unit(int source, int destination);
+
     public:
         /// @brief Constructor of the class
         Game();
