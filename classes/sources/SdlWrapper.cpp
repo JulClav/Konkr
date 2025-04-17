@@ -309,6 +309,28 @@ void HudDrawer::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py
 
 void TextureHelper::load_all(SDL_Renderer* renderer){
     load_texture(renderer, "cross", "cross.png");
+    load_texture(renderer, "bandit", "bandit.png");
+    load_texture(renderer, "bandit_camp", "bandit_camp.png");
+    load_texture(renderer, "button_next_turn", "button_next_turn.png");
+    load_texture(renderer, "button_skip", "button_skip.png");
+    load_texture(renderer, "button_undo_clickable", "button_undo_clickable.png");
+    load_texture(renderer, "button_undo_unclickable", "button_undo_unclickable.png");
+    load_texture(renderer, "city_hall_lvl1", "city_hall_lvl1.png");
+    load_texture(renderer, "city_hall_lvl2", "city_hall_lvl2.png");
+    load_texture(renderer, "city_hall_lvl3", "city_hall_lvl3.png");
+    load_texture(renderer, "city_hall_lvl4", "city_hall_lvl4.png");
+    load_texture(renderer, "face_angry", "face_angry.png");
+    load_texture(renderer, "face_chockbart", "face_chockbart.png");
+    load_texture(renderer, "face_mischievous", "face_mischievous.png");
+    load_texture(renderer, "face_mischievous_all_time", "face_mischievous_all_time.png");
+    load_texture(renderer, "face_smile", "face_smile.png");
+    load_texture(renderer, "face_worried", "face_worried.png");
+    load_texture(renderer, "hero", "hero.png");
+    load_texture(renderer, "knight", "knight.png");
+    load_texture(renderer, "nail", "nail.png");
+    load_texture(renderer, "pikemen", "pikemen.png");
+    load_texture(renderer, "villager", "villager.png");
+    load_texture(renderer, "wtf", "wtf.png");
 }
 
 void TextureHelper::free_all(){
