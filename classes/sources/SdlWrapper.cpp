@@ -89,7 +89,44 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 }
 
 
-void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType){
+void SdlWrapper::display_texture(std::string tex_key, i16Point center, int16_t width, int16_t height){
+    i16Point size = {width, height};
+    i16Point topLeft = center - (size/2);
+
+    SDL_Rect pos = {topLeft.x, topLeft.y, width, height};
+    _texHelper->display_texture(_renderer, tex_key, pos);
+}
+
+
+void SdlWrapper::draw_tile_object(UT object, i16Point centroid){
+    switch(object){
+        case UT::EMPTY:
+            break;
+        case UT::ERR:
+            break;
+        case UT::BANDIT:
+            display_texture("bandit", centroid, 30, 30);
+            break;
+        case UT::CAMP:
+            display_texture("bandit_camp", centroid, 30, 30);
+            break;
+        case UT::CITY:
+            display_texture("city_hall_lvl1", centroid, 30, 30);
+            break;
+        case UT::TOWER:
+            display_texture("tower", centroid, 30, 30);
+            break;
+        case UT::SUBJECTS:
+            display_texture("villager", centroid, 30, 30);
+            break;
+        default:
+            break;
+    };
+    
+}
+
+
+void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, UT object){
     bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
     // Compute vertices of the hexagon
     int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.28f:0.12f);
@@ -175,6 +212,10 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
         (*_colorsUtils)[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))]
         ,alpha
     );
+
+    // Draw assets on the hexagon
+    if(tileType == TILE_NORMAL || tileType == TILE_SHRINK)
+        draw_tile_object(object, centroid);
 }
 
 
@@ -276,7 +317,7 @@ void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::
 
 
     SDL_Rect dstRect = {pxButton+_brownBorder.x+12, pyB2+_brownBorder.y+15/2, 15, 15};
-    SDL_RenderCopy(renderer, _texHelper->get_texture("cross"), nullptr, &dstRect);
+    _texHelper->display_texture(renderer,"cross", dstRect);
 
     // Hud background
     draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, 5, (*_colorsUtils)[HUD_BLACK], 255);
@@ -329,6 +370,7 @@ void TextureHelper::load_all(SDL_Renderer* renderer){
     load_texture(renderer, "knight", "knight.png");
     load_texture(renderer, "nail", "nail.png");
     load_texture(renderer, "pikemen", "pikemen.png");
+    load_texture(renderer, "tower", "tower.png");
     load_texture(renderer, "villager", "villager.png");
     load_texture(renderer, "wtf", "wtf.png");
 }
@@ -355,6 +397,10 @@ void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::st
     }
         
     _texturesLoader.insert({id, tex});
+}
+
+void TextureHelper::display_texture(SDL_Renderer* renderer, std::string key, SDL_Rect dstRect){
+    SDL_RenderCopy(renderer, get_texture(key), nullptr, &dstRect);
 }
 
 SDL_Texture* TextureHelper::get_texture(std::string id){return _texturesLoader[id];}

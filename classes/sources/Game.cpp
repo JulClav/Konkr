@@ -190,7 +190,8 @@ void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBack
                     centroid,
                     color, 255,
                     std::move(neighbours),
-                    typeOfDrawingTile
+                    typeOfDrawingTile,
+                    tile->get_unit_type()
                 );
             }
         }
@@ -343,7 +344,7 @@ void Game::run_game_loop(){
 
         // Draw HUDs
         _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
-        
+
         // Update the renderer
         _sdlWrapper->update_renderer();
     }

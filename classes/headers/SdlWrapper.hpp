@@ -33,13 +33,14 @@ class TextureHelper{
         
         void load_all(SDL_Renderer* renderer);
         void free_all();
-        SDL_Texture* get_texture(std::string id);
+        void display_texture(SDL_Renderer* renderer, std::string key, SDL_Rect dstRect);
 
     private:
         std::string _assetsPath = "assets/";
         std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
 
         void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
+        SDL_Texture* get_texture(std::string id);
 };
 
 class HudDrawer{
@@ -104,6 +105,10 @@ class SdlWrapper{
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
 
+        void display_texture(std::string tex_key, i16Point center, int16_t width, int16_t height);
+
+        void draw_tile_object(UT object, i16Point centroid);
+
     public:
         /// @brief Constructor of the class SdlWrapper
         /// @param width Width of the window that will be create by the wrapper
@@ -126,7 +131,8 @@ class SdlWrapper{
         /// @param alpha Alpha [0,255]
         /// @param neighbours Pointer to a vector of shared pointers to the 6-neighbourhoods
         /// @param tileType
-        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType);
+        /// @param object
+        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, UT object);
 
         void draw_turn_status_bar(int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
             _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
