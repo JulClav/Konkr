@@ -157,7 +157,7 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
 }
 
 
-void Game::draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
+void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
     // Draw the terrain in argument
     std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
         [this, drawBackground, drawHighlight, drawBorder](shrTile tile){
