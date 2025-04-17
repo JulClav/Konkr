@@ -5,4 +5,4 @@
 nE    nE    nE    aE    aE
 nE    o     o     nE    aE
 cE    cE    o     bE    bE
-o     cE    cE    bE    dE
+o     cC4G    cE    bE    dE

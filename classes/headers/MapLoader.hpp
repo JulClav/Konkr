@@ -125,7 +125,7 @@ class MapLoader{
         /// @param x_size x_size of the map
         /// @param y_size y_size of the map
         /// @param nb_players number of players for this map
-        static uniTerrain load_grid(ShrFile map, int x_size, int y_size, int8_t nb_players);
+        static shrTerrain load_grid(ShrFile map, int x_size, int y_size, int8_t nb_players);
 
         /// @brief Loads a tile from a line of tiles.
         /// 
@@ -153,7 +153,7 @@ class MapLoader{
         /// @brief load a the map stocked in the file at path location
         /// @param path location of the file used to initialize the map
         /// @return a tuple containing the  pointer to map vector, a tuple of infos on the map (size, nb of players)
-        static std::tuple<uniTerrain,IniInf> load_map(const std::string path);
+        static std::tuple<shrTerrain,IniInf> load_map(const std::string path);
     
 };
 

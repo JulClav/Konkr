@@ -4,6 +4,7 @@
 #include <cstdint>
 
 enum class UnitType {
+    EMPTY,
     ERR,
     BANDIT,
     CAMP,
@@ -41,9 +42,9 @@ class Unit {
 
     virtual UT get_type() const { return UT::ERR; };
 
-    virtual void set_gold() {};
+    virtual void set_gold(uint16_t golds) {};
 
-    virtual uint16_t get_gold() { return 0; };
+    virtual uint16_t get_gold() const { return 0; };
 
     /// @brief give a unit's upkeep amount
     /// @return  int16_t upkeep
@@ -65,7 +66,7 @@ class UnitUpkeep: public Unit {
         
         /// @brief give a unit's upkeep amount
         /// @return  int16_t upkeep
-        inline int16_t get_upkeep() const { return _upkeep; };
+        int16_t get_upkeep() const { return _upkeep; };
 
 };
 
@@ -78,9 +79,9 @@ class UnitVault : public Unit {
         UnitVault(uint16_t vault) : _vault{vault} , Unit(1) {};
         ~UnitVault() = default;
 
-        inline void set_gold(uint16_t golds) { _vault = golds; };
+        void set_gold(uint16_t golds) override  { _vault = golds; };
 
-        inline uint16_t get_gold() const { return _vault; };
+        uint16_t get_gold() const override { return _vault; };
 };
 
 /////////////////////////////////////////////////////////////////////////
@@ -93,7 +94,7 @@ class UnitBandit : public Unit {
         UnitBandit() : Unit(0) {};
         ~UnitBandit() = default;
 
-        inline UT get_type() const { return UT::BANDIT; };
+        UT get_type() const override  { return UT::BANDIT; };
 };
 
 
@@ -103,7 +104,7 @@ class UnitCamp : public UnitVault {
         UnitCamp(uint16_t vault) : UnitVault(vault) {};
         ~UnitCamp() = default;
 
-        inline UT get_type() const { return UT::CAMP; };
+        UT get_type() const override { return UT::CAMP; };
 };
 
 
@@ -117,7 +118,7 @@ class UnitCity : public UnitVault {
         UnitCity(uint16_t vault) : UnitVault(vault) {};
         ~UnitCity() = default;
 
-        inline UT get_type() const { return UT::CITY; };
+        UT get_type() const override { return UT::CITY; };
 };
 
 /// @brief Tower protecting adjacent tiles
@@ -126,7 +127,7 @@ class UnitTower : public UnitUpkeep {
         UnitTower() : UnitUpkeep(2,2) {};
         ~UnitTower() = default;
 
-        inline UT get_type() const { return UT::TOWER; };
+        UT get_type() const override { return UT::TOWER; };
 };
 
 /// @brief all units subject to a player : peasant pikeman knigh and hero
@@ -144,15 +145,15 @@ class UnitSubjects : public UnitUpkeep {
         {};
         ~UnitSubjects() = default;
 
-        inline bool can_move() const { return _moveAvailable; };
+        bool can_move() const override { return _moveAvailable; };
 
         /// @brief restore the unit's move
-        inline void enable_move() { _moveAvailable = true; };
+        void enable_move() override { _moveAvailable = true; };
 
         /// @brief use the unit's move
-        inline void disable_move() { _moveAvailable = false; };
+        void disable_move() override { _moveAvailable = false; };
 
-        inline UT get_type() const { return UT::SUBJECTS; };
+        UT get_type() const override { return UT::SUBJECTS; };
 
 };
 

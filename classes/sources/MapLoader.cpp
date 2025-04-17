@@ -79,7 +79,7 @@ int MapLoader::read_number(std::string num,int lower_limit, int upper_limit)
     }
 }
 
-std::tuple<uniTerrain,IniInf> MapLoader::load_map(const std::string path)
+std::tuple<shrTerrain,IniInf> MapLoader::load_map(const std::string path)
 {
     try {
         
@@ -99,7 +99,7 @@ std::tuple<uniTerrain,IniInf> MapLoader::load_map(const std::string path)
         std::cout << "init infos is valid" << std::endl;
         #endif
 
-        uniTerrain terrain = load_grid(map, std::get<0>(infos), std::get<1>(infos), std::get<2>(infos));
+        shrTerrain terrain = load_grid(map, std::get<0>(infos), std::get<1>(infos), std::get<2>(infos));
         #ifdef DEBUG
         std::cout << "grid is valid : " << std::endl;
         /// uncomment to print each elt of the vector
@@ -110,7 +110,7 @@ std::tuple<uniTerrain,IniInf> MapLoader::load_map(const std::string path)
         #endif
         
         
-        return std::make_tuple(std::move(terrain),infos);
+        return std::make_tuple(terrain,infos);
     } catch (const FilePathException& e) {
         // TODO handle file path exception
         throw LoadMapException(std::string("Failed to load the map: ") + e.what());
@@ -173,9 +173,9 @@ shrTile MapLoader::load_tile(std::shared_ptr<std::string> line, int8_t nb_player
     }
 }
 
-uniTerrain MapLoader::load_grid(ShrFile map, int x_size, int y_size, int8_t nb_players)
+shrTerrain MapLoader::load_grid(ShrFile map, int x_size, int y_size, int8_t nb_players)
 {
-    uniTerrain terrain = std::make_unique<vecShrTile>();
+    shrTerrain terrain = std::make_shared<vecShrTile>();
     terrain->resize((x_size+2)*(y_size+2));
     short y,x;
     auto curr_line = std::make_shared<std::string>();
@@ -190,20 +190,19 @@ uniTerrain MapLoader::load_grid(ShrFile map, int x_size, int y_size, int8_t nb_p
             for(x = 0 ; x < x_size+2 ; x++)
             {
                 if(y == 0 || y == y_size+1 || x == 0 || x == x_size+1) {
-                    (*terrain)[y*(x_size+2)+x] = std::make_shared<TileScenery>(0);
+                    (*terrain)[y*(x_size+2)+x] = std::make_shared<TileScenery>(Biome::OCEAN);
                 } else {
                     (*terrain)[y*(x_size+2)+x] = load_tile(curr_line, nb_players);
                 }
                 
                 // TODO resolve so this isn't necessary anymore
-                (*terrain)[y*(x_size+2)+x]->set_index_grid({x,y});
-                (*terrain)[y*(x_size+2)+x]->set_num_grid(x_size+2,y_size+2);
+                TFactory::set_tile_pos((*terrain)[y*(x_size+2)+x],x,y,x_size+2,y_size+2);
                 
             }
             if( !curr_line->empty())
                 throw LoadGridException(std::string("Line: ") + std::to_string(y+STARTING_LINE_GRID-1) + std::string(" got more characters than it should : " + *curr_line));
         }
-        return std::move(terrain);
+        return terrain;
     }catch (const LoadTileException& e) {
         std::string err_msg = "error on tile [" + std::to_string(x) + "," + std::to_string(y) + "] " + e.what();
         throw LoadGridException(err_msg);

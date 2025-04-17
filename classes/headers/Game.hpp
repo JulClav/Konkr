@@ -5,6 +5,7 @@
 #include "PlayerHandler.hpp"
 #include "Tile.hpp"
 #include "MapLoader.hpp"
+#include "TileFactory.hpp"
 #include <limits.h>
 
 #define NO_CLICK INT_MIN
@@ -23,7 +24,7 @@ class Game
         std::unique_ptr<PlayerHandler> _playerHandler;
 
         /// @brief 1 dimensional vector of shared pointer of tiles that represent a 2D grid of hexagons
-        std::unique_ptr<vecShrTile> _terrain;
+        std::shared_ptr<vecShrTile> _terrain;
 
         /// @brief Index of the hexagone clicked in the grid of tiles
         int _indexClicked = NO_CLICK;
@@ -54,7 +55,7 @@ class Game
         /// @param terrainToDraw Reference to a shared pointers vector of Tiles that represent a part or all the terrain of the game in 1 dimension
         /// @param drawBackground If set to true, draws the same terrain as if the argument is false, but with the Mud color and with a y offset
         /// @param drawHighlight If set to true, the terrain will have the highlight color if the _highlight Tile attribut is set to true 
-        void draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight);
+        void draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight);
 
         /// @brief Create a shared pointer a tile
         /// @param color Color of the tile
@@ -68,11 +69,16 @@ class Game
         /// @brief Compute the related neighbours of a target tile
         /// @param relatedNeighbours Reference to a vector of shared tiles to which the related tiles will be added.
         /// @param target Target index of the hexagon in _terrain
-        void compute_related_neighbours(std::unique_ptr<vecShrTile>& relatedNeighbours, int target);
+        void compute_related_neighbours(std::shared_ptr<vecShrTile> compoConnexe, int target);
 
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
         /// @param vectorOfTiles 
-        void make_highlight(std::unique_ptr<vecShrTile>& vectorOfTiles);
+        void make_highlight(std::shared_ptr<vecShrTile> vectorOfTiles);
+
+        /// @brief return the closest city if the tile is connected to one
+        /// @param target tile we want the closest city from
+        /// @return if no city return nullptr, else return the shrTile of the city
+        std::shared_ptr<Tile> closest_city(std::shared_ptr<vecShrTile> relatedNeighbours);
 
     public:
         /// @brief Constructor of the class

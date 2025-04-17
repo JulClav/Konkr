@@ -48,10 +48,10 @@ std::shared_ptr<Tile> TFactory::create_tile(char tile_code, char unit_code, uint
     // Create the Tile
     switch (tile_code) {
         case TileEnum::T_OCEAN:
-            tile = std::make_shared<TileScenery>(0);
+            tile = std::make_shared<TileScenery>(Biome::OCEAN);
             break;
         case TileEnum::T_FOREST:
-            tile = std::make_shared<TileScenery>(1);
+            tile = std::make_shared<TileScenery>(Biome::FOREST);
             break;
         case TileEnum::T_NOOWN:
             tile = std::make_shared<TileUnowned>(unit);
@@ -77,4 +77,9 @@ std::shared_ptr<Tile> TFactory::create_tile(char tile_code, char unit_code, uint
     }
     return tile;
 
+}
+
+void TFactory::set_tile_pos(shrTile tile, short x, short y, int numCol, int numLines){
+    tile->set_index_grid({x,y});
+    tile->set_num_grid(numCol,numLines);
 }

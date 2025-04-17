@@ -186,7 +186,8 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
 std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
     std::unique_ptr<vecShrTile> neighbours = std::make_unique<vecShrTile>(); // Start the one at South East then anti clockwise
     neighbours->reserve(6);
-    shrTile emptyTile = make_tile(EMPTY, {-1,-1});
+    shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_playerHandler->get_nb_players());
+    TFactory::set_tile_pos(emptyTile,-1,-1,0,0);
 
     if(numLines%2 == 1){
         neighbours->push_back((numCol >= _widthGrid-1 || numLines >= _heightGrid-1)  ? emptyTile : ((*_terrain)[numCol+1 + (numLines+1)*_widthGrid]));
@@ -211,7 +212,7 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
 }
 
 
-void Game::draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight){
+void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight){
     // Draw the terrain in argument
     std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
         [this, drawBackground, drawHighlight](shrTile tile){
@@ -244,7 +245,7 @@ void Game::draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBac
 }
 
 
-void Game::compute_related_neighbours(std::unique_ptr<vecShrTile>& relatedNeighbours, int target){
+void Game::compute_related_neighbours(std::shared_ptr<vecShrTile> relatedNeighbours, int target){
     std::unique_ptr<vecShrTile> candidates = std::make_unique<vecShrTile>();
     std::unique_ptr<vecShrTile> validated = std::make_unique<vecShrTile>();
 
@@ -285,8 +286,20 @@ void Game::compute_related_neighbours(std::unique_ptr<vecShrTile>& relatedNeighb
     }
 }
 
+std::shared_ptr<Tile> Game::closest_city(std::shared_ptr<vecShrTile> compoConnexe) {
+    auto tile_c = 
+    std::find_if(compoConnexe->begin(), compoConnexe->end(),
+        [](const std::shared_ptr<Tile>& tile_ptr) {
+            return tile_ptr && tile_ptr->get_unit_type() == UT::CITY;
+        });
 
-void Game::make_highlight(std::unique_ptr<vecShrTile>& vectorOfTiles){
+    if(tile_c != compoConnexe->end())
+        return *tile_c;
+    return nullptr;
+}
+
+
+void Game::make_highlight(std::shared_ptr<vecShrTile> vectorOfTiles){
     std::for_each(vectorOfTiles->begin(), vectorOfTiles->end(),
         [](shrTile tile){
             tile->set_highlight(true);
@@ -298,13 +311,18 @@ void Game::make_highlight(std::unique_ptr<vecShrTile>& vectorOfTiles){
 void Game::run_game_loop(){
     // Get the terrain from the map loader
     // get_terrain(_terrain);
-    auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_0.txt");
-    _terrain = std::move(loaded_terrain);
-    // TOD think about changing the way this is done
-    std::cout << std::get<0>(map_infos) << std::get<1>(map_infos) << std::get<2>(map_infos) << std::endl;
-    _widthGrid = std::get<0>(map_infos)+2;
-    _heightGrid = std::get<1>(map_infos)+2;
-    _playerHandler = std::make_unique<PlayerHandler>(std::get<2>(map_infos));
+
+    // scope so loaded_terrain and map_nfos are automatically dismissed after being used
+    {
+        auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_0.txt");
+        _terrain = loaded_terrain;
+        // TOD think about changing the way this is done
+        std::cout << std::get<0>(map_infos) << std::get<1>(map_infos) << std::get<2>(map_infos) << std::endl;
+        _widthGrid = std::get<0>(map_infos)+2;
+        _heightGrid = std::get<1>(map_infos)+2;
+        _playerHandler = std::make_unique<PlayerHandler>(std::get<2>(map_infos));
+    }
+    
 
     while(_gameLoop){
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
@@ -322,11 +340,11 @@ void Game::run_game_loop(){
             _indexClicked = index;
 
         // Launch the compute of related neighbours on the clicked tile
-        std::unique_ptr<vecShrTile> relatedNeighbours = std::make_unique<vecShrTile>();
-        if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_color() != EMPTY){
+        std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
+        if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_type() == TT::PLAYER){
             compute_related_neighbours(relatedNeighbours, _indexClicked);
-            make_highlight(relatedNeighbours);
-            
+            if(closest_city(relatedNeighbours))
+                make_highlight(relatedNeighbours);
         }
 
         // Clear the renderer with the color of the ocean

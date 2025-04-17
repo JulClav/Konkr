@@ -5,7 +5,7 @@
 #include "Units.hpp"
 
 enum class TType {
-    ERR,
+    EMPTY,
     SCENERY,
     PLAYER,
     NPC
@@ -19,7 +19,7 @@ using shrTile = std::shared_ptr<Tile>;
 /// @brief A "using" type for a vector of shared pointers that point to Tile objects
 using vecShrTile = std::vector<shrTile>;
 /// @brief A "using" type for a shared pointer on vecShrTile (vector of shared pointers pointing at Tile objects)
-using uniTerrain = std::unique_ptr<vecShrTile>;
+using shrTerrain = std::shared_ptr<vecShrTile>;
 
 
 /// @brief A class that represent a tile
@@ -80,11 +80,11 @@ class Tile
 
         /// @brief return the Type of the tile should be overloaded in inherited tiles
         /// @return No tile should be just a Tile hence is why we return an ERR in TIle
-        virtual TT get_type() const { return TT::ERR; };
+        virtual TT get_type() const { return TT::EMPTY; };
 
         /// @brief check if a unit is on the Tile
         /// @return False if a Unit is on the Tile True if there is a unit
-        virtual bool unit_on_tile() const { return false; };
+        virtual UT get_unit_type() const { return UT::EMPTY; };
 
         /// @brief set a unit on this tile
         /// @param unit the unit we want to affect to the Tile
@@ -93,6 +93,7 @@ class Tile
         /// @brief get the unit currently on the tile
         /// @return shared_ptr to the unit on the tile
         virtual std::shared_ptr<Unit> get_unit() const { return nullptr; };
+
 };
 
 #ifdef DEBUG
