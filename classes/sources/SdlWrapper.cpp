@@ -15,6 +15,8 @@ SdlWrapper::SdlWrapper(uint width, uint height){
 
     _colorsUtils = {
         {EMPTY, {51,125,160}},
+        {BLACK_BORDER_TILE, {20,20,20}},
+        {WAWE_BORDER_TILE, {195,205,210}},
         {MUD, {88,64,66}},
         {HIGHLIGHT, {242,255,0}},
         {HUD_BLACK, {0,0,1}},
@@ -27,8 +29,6 @@ SdlWrapper::SdlWrapper(uint width, uint height){
         {COLOR3, {244,188,81}},
         {COLOR4, {90,218,39}}
     };
-
-    return;
 }
 
 SdlWrapper::~SdlWrapper(){
@@ -146,14 +146,17 @@ void SdlWrapper::draw_hud_player_status(int8_t id, std::shared_ptr<Player> playe
 
 
 void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType){
-    bool drawBackground = (tileType == TILE_BACKGROUND);
+    bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
     // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?(0.17f):0.12f);
+    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.17f:0.12f);
+    if(tileType == TILE_BACK_BORDER){
+        shrinkNb = _rayHexagon*0.11f;
+    }
     int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
     int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
     int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
 
-    int16_t yBackgroundOffset = (drawBackground)?yRay/5.f:0;
+    int16_t yBackgroundOffset = (drawBackground)?((tileType == TILE_BACK_BORDER)?(yRay/5.f+2):(yRay/5.f)):((tileType == TILE_BORDER)?2:0);
     int16_t yCenter = centroid.y + yBackgroundOffset;
 
     std::unique_ptr<vectori16Point> verticesConstruct = std::make_unique<vectori16Point>(
@@ -223,7 +226,11 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
     } 
     
     // Draw the hexagon
-    draw_poly_vertices(std::move(verticesHalfSphere),_colorsUtils[(tileType == TILE_HIGHLIGHT)?HIGHLIGHT:color],alpha);
+    draw_poly_vertices(
+        std::move(verticesHalfSphere),
+        _colorsUtils[(tileType == TILE_HIGHLIGHT)?HIGHLIGHT:((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))]
+        ,alpha
+    );
 }
 
 

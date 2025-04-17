@@ -15,6 +15,8 @@
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
     EMPTY,
+    BLACK_BORDER_TILE,
+    WAWE_BORDER_TILE,
     MUD,
     HIGHLIGHT, 
     HUD_BLACK,

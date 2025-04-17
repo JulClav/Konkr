@@ -22,6 +22,8 @@ enum TileType{
     TILE_HIGHLIGHT,
     TILE_SHRINK,
     TILE_BACKGROUND,
+    TILE_BORDER,
+    TILE_BACK_BORDER
 };
 
 /// @brief A wrapper of a SDL2 application

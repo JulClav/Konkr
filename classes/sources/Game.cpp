@@ -212,32 +212,44 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
 }
 
 
+<<<<<<< HEAD
 void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight){
+=======
+void Game::draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
+>>>>>>> 0f84506 (Add some details on the border of the tiles for a better understanding of the game landscape)
     // Draw the terrain in argument
     std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
-        [this, drawBackground, drawHighlight](shrTile tile){
+        [this, drawBackground, drawHighlight, drawBorder](shrTile tile){
             if(tile->get_color() != EMPTY){
                 // Check 6-neighbours
                 std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(tile->get_num_col(), tile->get_num_lines());
                 
                 i16Point centroid = tile->get_centroid();
-                ColorEnum color = (drawBackground)?MUD:tile->get_color();
+                ColorEnum color = (drawBackground)?(drawBorder?BLACK_BORDER_TILE:MUD):(tile->get_color());
 
                 // If tile clicked -> highlight
                 bool tileClicked = tile->get_highlight();
-                if(tileClicked && !drawBackground && !drawHighlight){
+                if(tileClicked && !drawBackground && !drawHighlight && !drawBorder){
                     tile->set_highlight(false);
                 }
                 
                 // Clear click memory for the next game loop occurrence
                 tile->set_already_seen_gl(false);
-
+                    
                 // Draw the tile
+                TileType typeOfDrawingTile = (drawBackground && drawBorder) ? 
+                                                TILE_BACK_BORDER : drawBackground ? 
+                                                        TILE_BACKGROUND : (drawBorder ?
+                                                            TILE_BORDER : (tileClicked ? 
+                                                                ( drawHighlight ? 
+                                                                    TILE_HIGHLIGHT : TILE_SHRINK
+                                                                ) 
+                                                                : TILE_NORMAL));
                 _sdlWrapper->draw_poly(
                     centroid,
                     color, 255,
                     std::move(neighbours),
-                    drawBackground?TILE_BACKGROUND:(tileClicked?(drawHighlight?TILE_HIGHLIGHT:TILE_SHRINK):TILE_NORMAL)
+                    typeOfDrawingTile
                 );
             }
         }
@@ -382,10 +394,12 @@ void Game::run_game_loop(){
         _sdlWrapper->clear_renderer(EMPTY);
 
         // Draw the terrain
-        draw_terrain(_terrain, true, false);  // Background (Mud)
+        draw_terrain(_terrain, true, false, true);   // Border background (Black)
+        draw_terrain(_terrain, true, false, false);  // Background (Mud)
+        draw_terrain(_terrain, false, false, true);  // Border (White)
         if(relatedNeighbours->size() != 0)
-            draw_terrain(relatedNeighbours, false, true); // Highlight (with highlight color)
-        draw_terrain(_terrain, false, false); // Foreground (with colors)
+            draw_terrain(relatedNeighbours, false, true, false); // Highlight (with highlight color)
+        draw_terrain(_terrain, false, false, false); // Foreground (with colors)
 
         // Draw HUDs
         _sdlWrapper->draw_hud_border(_playerHandler->get_nb_players());
