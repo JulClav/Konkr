@@ -92,7 +92,7 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType){
     bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
     // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.17f:0.12f);
+    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.28f:0.12f);
     if(tileType == TILE_BACK_BORDER){
         shrinkNb = _rayHexagon*0.11f;
     }
@@ -151,7 +151,7 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
 
             // The vertex is surrounded by a unrelated neighhbour and a related neighbour (anticlockwise)
             else{
-                vect vectToCentroidII = (centroidNeighbourII - p2)/4;
+                vect vectToCentroidII = (centroidNeighbourII - p2)/3;
 
                 i16Point p = p2 + vectToCentroidII;
                 verticesHalfSphere->push_back(p);
@@ -161,7 +161,7 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
 
         // The vertex is surrounded by a related neighhbour and a unrelated neighbour (anticlockwise)
         if((typeNeighbourI == color && typeNeighbourII != color) || (typeNeighbourI != EMPTY && typeNeighbourII == EMPTY && drawBackground)){
-            vect vectToCentroidI = (centroidNeighbourI - p2)/4;
+            vect vectToCentroidI = (centroidNeighbourI - p2)/3;
 
             i16Point p = p2 + vectToCentroidI;
             verticesHalfSphere->push_back(p);
@@ -268,7 +268,7 @@ void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::
     int16_t widthButton2 = widthButton1 - _blackBorder.x;
     int16_t heightButton2 = heightButton1 - _blackBorder.y*2;
     int16_t widthButton3 = widthButton1 - _blackBorder.x - _brownBorder.x*2;
-    int16_t heightButton3 = heightButton1 - _blackBorder.y*2 - _brownBorder.y;
+    int16_t heightButton3 = heightButton1 - _blackBorder.y*2 - _brownBorder.y*2;
 
     draw_rounded_rect(renderer, pxButton, pyB1, widthButton1, heightButton1, 5, (*_colorsUtils)[HUD_BLACK], 255);
     draw_rounded_rect(renderer ,pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
