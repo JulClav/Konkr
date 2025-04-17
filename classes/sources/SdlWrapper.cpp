@@ -18,16 +18,20 @@ SdlWrapper::SdlWrapper(uint width, uint height){
         {BLACK_BORDER_TILE, {20,20,20}},
         {WAWE_BORDER_TILE, {195,205,210}},
         {MUD, {88,64,66}},
-        {HIGHLIGHT, {242,255,0}},
         {HUD_BLACK, {0,0,1}},
         {HUD_BORDER, {221,186,127}},
         {HUD_BACK_BRIGHT, {244,228,212}},
         {HUD_BACK_DARK, {143,121,83}},
         {NO_LAND, {75,50,52}},
-        {COLOR1, {0,142,0}},
-        {COLOR2, {226,110,75}},
-        {COLOR3, {244,188,81}},
-        {COLOR4, {90,218,39}}
+        {NO_LAND_HIGHLIGHT, {75,50,52}},
+        {COLOR1, {0,142,0}}, // GREEN
+        {COLOR1_HIGHLIGHT, {242,255,0}},
+        {COLOR2, {226,110,75}}, // RED
+        {COLOR2_HIGHLIGHT, {255,179,137}},
+        {COLOR3, {244,188,81}}, // YELLOW
+        {COLOR3_HIGHLIGHT, {251,243,136}},
+        {COLOR4, {90,218,39}},  // LIGHT_GREEN
+        {COLOR4_HIGHLIGHT, {144,255,97}}
     };
 }
 
@@ -223,12 +227,12 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
             verticesHalfSphere->push_back(p);
             verticesHalfSphere->push_back(p2);
         }
-    } 
-    
+    }
+
     // Draw the hexagon
     draw_poly_vertices(
         std::move(verticesHalfSphere),
-        _colorsUtils[(tileType == TILE_HIGHLIGHT)?HIGHLIGHT:((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))]
+        _colorsUtils[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))]
         ,alpha
     );
 }

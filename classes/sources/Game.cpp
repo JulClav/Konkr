@@ -55,61 +55,6 @@ shrTile Game::make_tile(ColorEnum color, i16Point numGrid){
     return std::make_shared<Tile>(color, numGrid);
 }
 
-void Game::get_terrain(std::unique_ptr<vecShrTile>& t){
-    t = std::make_unique<vecShrTile>(vecShrTile{
-        make_tile(EMPTY, {0,0}),
-        make_tile(EMPTY, {1,0}),
-        make_tile(EMPTY, {2,0}),
-        make_tile(EMPTY, {3,0}),
-        make_tile(EMPTY, {4,0}),
-        make_tile(EMPTY, {5,0}),
-        make_tile(EMPTY, {6,0}),
-        
-        make_tile(EMPTY, {0,1}),
-        make_tile(COLOR1, {1,1}),
-        make_tile(COLOR1, {2,1}),
-        make_tile(COLOR2, {3,1}),
-        make_tile(COLOR2, {4,1}),
-        make_tile(COLOR2, {5,1}),
-        make_tile(EMPTY, {6,1}),
-    
-        make_tile(EMPTY, {0,2}),
-        make_tile(COLOR1, {1,2}),
-        make_tile(EMPTY, {2,2}),
-        make_tile(EMPTY, {3,2}),
-        make_tile(COLOR2, {4,2}),
-        make_tile(COLOR2, {5,2}),
-        make_tile(EMPTY, {6,2}),
-    
-        make_tile(EMPTY, {0,3}),
-        make_tile(COLOR2, {1,3}),
-        make_tile(COLOR2, {2,3}),
-        make_tile(EMPTY, {3,3}),
-        make_tile(COLOR2, {4,3}),
-        make_tile(COLOR2, {5,3}),
-        make_tile(EMPTY, {6,3}),
-    
-        make_tile(EMPTY, {0,4}),
-        make_tile(EMPTY, {1,4}),
-        make_tile(COLOR2, {2,4}),
-        make_tile(COLOR2, {3,4}),
-        make_tile(COLOR2, {4,4}),
-        make_tile(COLOR2, {5,4}),
-        make_tile(EMPTY, {6,4}),
-    
-        make_tile(EMPTY, {0,5}),
-        make_tile(EMPTY, {1,5}),
-        make_tile(EMPTY, {2,5}),
-        make_tile(EMPTY, {3,5}),
-        make_tile(EMPTY, {4,5}),
-        make_tile(EMPTY, {5,5}),
-        make_tile(EMPTY, {6,5})
-    });
-    
-    _widthGrid = 7;
-    _heightGrid = 6;
-}
-
 
 int Game::get_index_click(iPoint click, int nbCol, int nbLines){
     if(!(click.x == click.y && click.x == -1)){ // Test if the user has maded a click
@@ -212,11 +157,7 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
 }
 
 
-<<<<<<< HEAD
-void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight){
-=======
 void Game::draw_terrain(std::unique_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
->>>>>>> 0f84506 (Add some details on the border of the tiles for a better understanding of the game landscape)
     // Draw the terrain in argument
     std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
         [this, drawBackground, drawHighlight, drawBorder](shrTile tile){
@@ -353,15 +294,14 @@ int8_t Game::strongest_neighbour(int target)
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    // get_terrain(_terrain);
 
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used
     {
         auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_0.txt");
         _terrain = loaded_terrain;
-        // TOD think about changing the way this is done
-        std::cout << std::get<0>(map_infos) << std::get<1>(map_infos) << std::get<2>(map_infos) << std::endl;
-        _widthGrid = std::get<0>(map_infos)+2;
+        
+    // TODO think about changing the way this is done
+            _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
         _playerHandler = std::make_unique<PlayerHandler>(std::get<2>(map_infos));
     }
