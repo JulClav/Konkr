@@ -15,13 +15,13 @@ SdlWrapper::SdlWrapper(uint width, uint height){
 
     _colorsUtils = {
         {EMPTY, {51,125,160}},
-        {MUD, {83,60,62}},
+        {MUD, {88,64,66}},
         {HIGHLIGHT, {242,255,0}},
         {HUD_BLACK, {0,0,1}},
         {HUD_BORDER, {221,186,127}},
         {HUD_BACK_BRIGHT, {244,228,212}},
         {HUD_BACK_DARK, {143,121,83}},
-        {NO_LAND, {128,128,128}},
+        {NO_LAND, {75,50,52}},
         {COLOR1, {0,142,0}},
         {COLOR2, {226,110,75}},
         {COLOR3, {244,188,81}},
@@ -191,10 +191,10 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
         }
 
         // Need to connect the vertex to the neighbours if same colors
-        if(typeNeighbourII == color || (typeNeighbourII != EMPTY && drawBackground)){
+        if(typeNeighbourII == color || (drawBackground && typeNeighbourII != EMPTY)){
 
             // The vertex is surrounded by related neighbours
-            if(typeNeighbourI == color){
+            if(typeNeighbourI == color || (drawBackground && typeNeighbourI != EMPTY)){
                 vect vectToCentroidI = (centroidNeighbourI - centroid)/5;
                 vect vectToCentroidII = (centroidNeighbourII - centroid)/5;
 
@@ -213,7 +213,7 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
         }
 
         // The vertex is surrounded by a related neighhbour and a unrelated neighbour (anticlockwise)
-        if((typeNeighbourI == color && typeNeighbourII != color) || (typeNeighbourI != EMPTY && drawBackground)){
+        if((typeNeighbourI == color && typeNeighbourII != color) || (typeNeighbourI != EMPTY && typeNeighbourII == EMPTY && drawBackground)){
             vect vectToCentroidI = (centroidNeighbourI - p2)/4;
 
             i16Point p = p2 + vectToCentroidI;
