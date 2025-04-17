@@ -1,5 +1,9 @@
 #include "SdlWrapper.hpp"
 
+/////////////////////////////////////////////////////////////////////////
+////////////////////////        SdlWrapper       ////////////////////////
+/////////////////////////////////////////////////////////////////////////
+
 SdlWrapper::SdlWrapper(uint width, uint height){
     if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
         std::cout<<"error initializing SDL: "<<SDL_GetError()<<std::endl;
@@ -44,8 +48,7 @@ void SdlWrapper::init_window(){
     _window = SDL_CreateWindow("Konkr CPP - JxA", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN);
     _renderer = SDL_CreateRenderer(_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
-    load_texture("cross","cross.png");
-    return;
+    _texHandler.load_all(_renderer);
 }
 
 
@@ -120,7 +123,7 @@ void SdlWrapper::draw_hud_border(int8_t nbOfPlayer){
     );
 
     SDL_Rect dstRect = {pxButton+_brownBorder.x+12, pyB2+_brownBorder.y+15/2, 15, 15};
-    SDL_RenderCopy(_renderer, get_texture("cross"), nullptr, &dstRect);
+    SDL_RenderCopy(_renderer, _texHandler.get_texture("cross"), nullptr, &dstRect);
 
     // Hud background
     roundedBoxRGBA(
@@ -289,15 +292,47 @@ RtnInputs SdlWrapper::process_input(){
     return rtn;
 }
 
+int16_t SdlWrapper::get_ray_hexa(){return _rayHexagon;}
 
-void SdlWrapper::load_texture(std::string id, std::string filename){
+uint SdlWrapper::get_screen_width(){return _screenWidth;}
+
+uint SdlWrapper::get_screen_height(){return _screenHeight;}
+
+void SdlWrapper::destroy_window(){
+    SDL_DestroyRenderer(_renderer);
+    SDL_DestroyWindow(_window);
+
+    _texHandler.free_all();
+
+    IMG_Quit();
+    SDL_Quit();
+}
+
+
+/////////////////////////////////////////////////////////////////////////
+//////////////////////       TextureHandler       ///////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+TextureHandler::TextureHandler(){}
+
+void TextureHandler::load_all(SDL_Renderer* renderer){
+    load_texture(renderer, "cross", "cross.png");
+}
+
+void TextureHandler::free_all(){
+    for(auto [id, tex] : _texturesLoader){
+        SDL_DestroyTexture(tex);
+    }
+}
+
+void TextureHandler::load_texture(SDL_Renderer* renderer, std::string id, std::string filename){
     SDL_Surface* surface = IMG_Load((_assetsPath + filename).c_str());
     if(!surface){
         std::cerr << "SdlWrapper::load_texture : Failed to load texture: " << filename << "." << std::endl;
         exit(1);
     }
 
-    SDL_Texture* tex = SDL_CreateTextureFromSurface(_renderer, surface);
+    SDL_Texture* tex = SDL_CreateTextureFromSurface(renderer, surface);
     SDL_FreeSurface(surface);
 
     if(!tex){
@@ -308,23 +343,4 @@ void SdlWrapper::load_texture(std::string id, std::string filename){
     _texturesLoader.insert({id, tex});
 }
 
-SDL_Texture* SdlWrapper::get_texture(std::string id){return _texturesLoader[id];}
-
-int16_t SdlWrapper::get_ray_hexa(){return _rayHexagon;}
-
-uint SdlWrapper::get_screen_width(){return _screenWidth;}
-
-uint SdlWrapper::get_screen_height(){return _screenHeight;}
-
-
-void SdlWrapper::destroy_window(){
-    SDL_DestroyRenderer(_renderer);
-    SDL_DestroyWindow(_window);
-
-    for(auto [id, tex] : _texturesLoader){
-        SDL_DestroyTexture(tex);
-    }
-
-    IMG_Quit();
-    SDL_Quit();
-}
+SDL_Texture* TextureHandler::get_texture(std::string id){return _texturesLoader[id];}

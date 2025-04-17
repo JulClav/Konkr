@@ -26,6 +26,21 @@ enum TileType{
     TILE_BACK_BORDER
 };
 
+class TextureHandler{
+    public:
+        TextureHandler();
+        
+        void load_all(SDL_Renderer* renderer);
+        void free_all();
+        SDL_Texture* get_texture(std::string id);
+
+    private:
+        std::string _assetsPath = "assets/";
+        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
+
+        void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
+};
+
 /// @brief A wrapper of a SDL2 application
 class SdlWrapper{
     private:
@@ -37,6 +52,8 @@ class SdlWrapper{
         uint _screenWidth, _screenHeight;
         /// @brief Map that take in input a ColorEnum and return a RGB [0,255] vector
         std::map<enum ColorEnum,std::vector<uint8_t>> _colorsUtils;
+
+        TextureHandler _texHandler;
 
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60.f;
@@ -56,12 +73,6 @@ class SdlWrapper{
         uint8_t _radiusRoundedRect = 5;
         i16Point _posHuds = {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
 
-        std::string _assetsPath = "assets/";
-        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
-
-        void load_texture(std::string id, std::string filename);
-        
-        SDL_Texture* get_texture(std::string id);
 
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
