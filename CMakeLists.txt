@@ -64,8 +64,8 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tile.cpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/PlayerHandler.hpp)
-target_sources(${PROJECT_NAME} PRIVATE classes/sources/PlayerHandler.cpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/PlayerHelper.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/PlayerHelper.cpp)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/MapLoader.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/MapLoader.cpp)

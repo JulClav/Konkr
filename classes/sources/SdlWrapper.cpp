@@ -17,7 +17,9 @@ SdlWrapper::SdlWrapper(uint width, uint height){
     _screenWidth = width;
     _screenHeight = height;
 
-    _colorsUtils = {
+    _colorsUtils = std::make_shared<std::map<ColorEnum, std::vector<uint8_t>>>();
+
+    (*_colorsUtils) = {
         {EMPTY, {51,125,160}},
         {BLACK_BORDER_TILE, {20,20,20}},
         {WAWE_BORDER_TILE, {195,205,210}},
@@ -37,6 +39,9 @@ SdlWrapper::SdlWrapper(uint width, uint height){
         {COLOR4, {90,218,39}},  // LIGHT_GREEN
         {COLOR4_HIGHLIGHT, {144,255,97}}
     };
+
+    _texHelper = std::make_shared<TextureHelper>();
+    _hudHelper = std::make_unique<HudDrawer>(_colorsUtils,_texHelper);
 }
 
 SdlWrapper::~SdlWrapper(){
@@ -48,7 +53,7 @@ void SdlWrapper::init_window(){
     _window = SDL_CreateWindow("Konkr CPP - JxA", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN);
     _renderer = SDL_CreateRenderer(_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
-    _texHandler.load_all(_renderer);
+    _texHelper->load_all(_renderer);
 }
 
 
@@ -81,74 +86,6 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
         i16Point p123 = {static_cast<int16_t>((1-t)*p12.x + t*p23.x) , static_cast<int16_t>((1-t)*p12.y + t*p23.y)};
         vertices->push_back(p123);
     }
-}
-
-
-void SdlWrapper::draw_hud_border(int8_t nbOfPlayer){
-    int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHud.x;
-    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer;
-    int16_t pxB1 = _posHuds.x;
-    int16_t pyB1 = _posHuds.y;
-
-    int16_t widthB2  = widthB1 - _blackBorder.x;
-    int16_t heightB2 = heightB1- _blackBorder.y*2;
-    int16_t pxB2 = pxB1;
-    int16_t pyB2 = pyB1 + _blackBorder.y;
-
-    // Hud button
-    int16_t pxButton = pxB1+widthB1-_radiusRoundedRect-_brownBorder.x-_blackBorder.x;
-    int16_t widthButton1 = _blackBorder.x*2 + _brownBorder.x*2 + _sizeButton.x;
-    int16_t heightButton1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeButton.y;
-    int16_t widthButton2 = widthButton1 - _blackBorder.x;
-    int16_t heightButton2 = heightButton1 - _blackBorder.y*2;
-    int16_t widthButton3 = widthButton1 - _blackBorder.x - _brownBorder.x;
-    int16_t heightButton3 = heightButton1 - _blackBorder.y*2 - _brownBorder.y;
-
-    roundedBoxRGBA(
-        _renderer,
-        pxButton, pyB1, pxButton+widthButton1, pyB1+heightButton1, _radiusRoundedRect, // x1 y1 x2 y2 radius
-        _colorsUtils[HUD_BLACK][0],_colorsUtils[HUD_BLACK][1],_colorsUtils[HUD_BLACK][2],255
-    );
-
-    roundedBoxRGBA(
-        _renderer,
-        pxButton, pyB2, pxButton+widthButton2, pyB2+heightButton2, _radiusRoundedRect, // x1 y1 x2 y2 radius
-        _colorsUtils[HUD_BORDER][0],_colorsUtils[HUD_BORDER][1],_colorsUtils[HUD_BORDER][2],255
-    );
-
-    roundedBoxRGBA(
-        _renderer,
-        pxButton+_brownBorder.x, pyB2+_brownBorder.y, pxButton+widthButton3, pyB2+heightButton3, _radiusRoundedRect, // x1 y1 x2 y2 radius
-        _colorsUtils[HUD_BACK_DARK][0],_colorsUtils[HUD_BACK_DARK][1],_colorsUtils[HUD_BACK_DARK][2],255
-    );
-
-    SDL_Rect dstRect = {pxButton+_brownBorder.x+12, pyB2+_brownBorder.y+15/2, 15, 15};
-    SDL_RenderCopy(_renderer, _texHandler.get_texture("cross"), nullptr, &dstRect);
-
-    // Hud background
-    roundedBoxRGBA(
-        _renderer,
-        pxB1, pyB1, pxB1+widthB1, pyB1+heightB1, _radiusRoundedRect, // x1 y1 x2 y2 radius
-        _colorsUtils[HUD_BLACK][0],_colorsUtils[HUD_BLACK][1],_colorsUtils[HUD_BLACK][2],255
-    );
-
-    roundedBoxRGBA(
-        _renderer,
-        pxB2, pyB2, pxB2+widthB2, pyB2+heightB2, _radiusRoundedRect, // x1 y1 x2 y2 radius
-        _colorsUtils[HUD_BORDER][0],_colorsUtils[HUD_BORDER][1],_colorsUtils[HUD_BORDER][2],255
-    );
-}
-
-
-void SdlWrapper::draw_hud_player_status(int8_t id, std::shared_ptr<Player> player){
-    int16_t pxHud = _posHuds.x + _brownBorder.x;
-    int16_t pyHud = _posHuds.y + _blackBorder.y + id*(_sizeHud.y+_brownBorder.y) + _brownBorder.y;
-
-    roundedBoxRGBA(
-        _renderer,
-        pxHud, pyHud, pxHud+_sizeHud.x, pyHud+_sizeHud.y, _radiusRoundedRect, // x1 y1 x2 y2 radius
-        _colorsUtils[HUD_BACK_BRIGHT][0],_colorsUtils[HUD_BACK_BRIGHT][1],_colorsUtils[HUD_BACK_BRIGHT][2],255 // rgba
-    );
 }
 
 
@@ -235,7 +172,7 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
     // Draw the hexagon
     draw_poly_vertices(
         std::move(verticesHalfSphere),
-        _colorsUtils[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))]
+        (*_colorsUtils)[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))]
         ,alpha
     );
 }
@@ -243,7 +180,7 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
 
 void SdlWrapper::clear_renderer(ColorEnum color){
     // Draw the ocean in the background
-    SDL_SetRenderDrawColor(_renderer,_colorsUtils[color][0],_colorsUtils[color][1],_colorsUtils[color][2],255);
+    SDL_SetRenderDrawColor(_renderer,(*_colorsUtils)[color][0],(*_colorsUtils)[color][1],(*_colorsUtils)[color][2],255);
     SDL_RenderClear(_renderer);
 }
 
@@ -302,7 +239,7 @@ void SdlWrapper::destroy_window(){
     SDL_DestroyRenderer(_renderer);
     SDL_DestroyWindow(_window);
 
-    _texHandler.free_all();
+    _texHelper->free_all();
 
     IMG_Quit();
     SDL_Quit();
@@ -310,22 +247,77 @@ void SdlWrapper::destroy_window(){
 
 
 /////////////////////////////////////////////////////////////////////////
-//////////////////////       TextureHandler       ///////////////////////
+////////////////////////       HudDrawer       //////////////////////////
 /////////////////////////////////////////////////////////////////////////
 
-TextureHandler::TextureHandler(){}
+void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+    int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHud.x;
+    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer;
+    int16_t pxB1 = _posHuds.x;
+    int16_t pyB1 = _posHuds.y;
 
-void TextureHandler::load_all(SDL_Renderer* renderer){
+    int16_t widthB2  = widthB1 - _blackBorder.x;
+    int16_t heightB2 = heightB1- _blackBorder.y*2;
+    int16_t pxB2 = pxB1;
+    int16_t pyB2 = pyB1 + _blackBorder.y;
+
+    // Hud button
+    int16_t pxButton = pxB1+widthB1-_radiusRoundedRect-_brownBorder.x-_blackBorder.x;
+    int16_t widthButton1 = _blackBorder.x*2 + _brownBorder.x*2 + _sizeButton.x;
+    int16_t heightButton1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeButton.y;
+    int16_t widthButton2 = widthButton1 - _blackBorder.x;
+    int16_t heightButton2 = heightButton1 - _blackBorder.y*2;
+    int16_t widthButton3 = widthButton1 - _blackBorder.x - _brownBorder.x*2;
+    int16_t heightButton3 = heightButton1 - _blackBorder.y*2 - _brownBorder.y;
+
+    draw_rounded_rect(renderer, pxButton, pyB1, widthButton1, heightButton1, 5, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(renderer ,pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, 5, (*_colorsUtils)[HUD_BACK_DARK], 255);
+
+
+    SDL_Rect dstRect = {pxButton+_brownBorder.x+12, pyB2+_brownBorder.y+15/2, 15, 15};
+    SDL_RenderCopy(renderer, _texHelper->get_texture("cross"), nullptr, &dstRect);
+
+    // Hud background
+    draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, 5, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, 5, (*_colorsUtils)[HUD_BORDER], 255);
+
+    // Hud tab
+    int16_t pxHud = _posHuds.x + _brownBorder.x;
+    
+    std::vector<uint8_t> color = (*_colorsUtils)[HUD_BACK_BRIGHT];
+
+    for(int id=0; id<players->size(); ++id){
+        int16_t pyHud = _posHuds.y + _blackBorder.y + id*(_sizeHud.y+_brownBorder.y) + _brownBorder.y;
+        draw_rounded_rect(renderer, pxHud, pyHud, _sizeHud.x, _sizeHud.y, 5, color, 255);
+    }
+}
+
+void HudDrawer::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){
+    roundedBoxRGBA(
+        renderer,
+        px, py, // x1 y1
+        px+width, py+height, // x2 y2
+        radius, // radius
+        color[0],color[1],color[2],alpha
+    );
+}
+
+/////////////////////////////////////////////////////////////////////////
+//////////////////////       TextureHelper       ///////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+void TextureHelper::load_all(SDL_Renderer* renderer){
     load_texture(renderer, "cross", "cross.png");
 }
 
-void TextureHandler::free_all(){
+void TextureHelper::free_all(){
     for(auto [id, tex] : _texturesLoader){
         SDL_DestroyTexture(tex);
     }
 }
 
-void TextureHandler::load_texture(SDL_Renderer* renderer, std::string id, std::string filename){
+void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::string filename){
     SDL_Surface* surface = IMG_Load((_assetsPath + filename).c_str());
     if(!surface){
         std::cerr << "SdlWrapper::load_texture : Failed to load texture: " << filename << "." << std::endl;
@@ -343,4 +335,4 @@ void TextureHandler::load_texture(SDL_Renderer* renderer, std::string id, std::s
     _texturesLoader.insert({id, tex});
 }
 
-SDL_Texture* TextureHandler::get_texture(std::string id){return _texturesLoader[id];}
+SDL_Texture* TextureHelper::get_texture(std::string id){return _texturesLoader[id];}

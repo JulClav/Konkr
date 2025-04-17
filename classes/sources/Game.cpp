@@ -131,7 +131,7 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
 std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
     std::unique_ptr<vecShrTile> neighbours = std::make_unique<vecShrTile>(); // Start the one at South East then anti clockwise
     neighbours->reserve(6);
-    shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_playerHandler->get_nb_players());
+    shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_PlayerHelper->get_nb_players());
     TFactory::set_tile_pos(emptyTile,-1,-1,0,0);
 
     if(numLines%2 == 1){
@@ -303,7 +303,7 @@ void Game::run_game_loop(){
     // TODO think about changing the way this is done
             _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
-        _playerHandler = std::make_unique<PlayerHandler>(std::get<2>(map_infos));
+        _PlayerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
     }
     
 
@@ -342,11 +342,7 @@ void Game::run_game_loop(){
         draw_terrain(_terrain, false, false, false); // Foreground (with colors)
 
         // Draw HUDs
-        _sdlWrapper->draw_hud_border(_playerHandler->get_nb_players());
-
-        for(int8_t i=0; i < _playerHandler->get_nb_players(); ++i) {
-            _sdlWrapper->draw_hud_player_status(i,_playerHandler->get_player(i));
-        }
+        _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
         
         // Update the renderer
         _sdlWrapper->update_renderer();

@@ -1,5 +1,5 @@
-#ifndef PLAYERHANDLER_HPP
-#define PLAYERHANDLER_HPP
+#ifndef PlayerHelper_HPP
+#define PlayerHelper_HPP
 
 #include <cstdint>
 #include <string>
@@ -8,24 +8,28 @@
 using Turn = i16Point;
 class Player;
 
-class PlayerHandler{
+class PlayerHelper{
     public:
         /// @brief Constructor of the class
-        PlayerHandler(int nbOfPlayer);
+        PlayerHelper(int nbOfPlayer);
 
         /// @brief Destructor of the class
-        ~PlayerHandler();
+        ~PlayerHelper();
 
 
         void new_turn();
 
         std::shared_ptr<Player> get_player(int8_t id);
 
+        std::shared_ptr<std::vector<std::shared_ptr<Player>>> get_players();
+
         int8_t get_nb_players();
 
         long int get_num_turn();
 
-        std::unique_ptr<std::vector<Turn>>& get_rewind_memory();
+        std::unique_ptr<std::vector<Turn>> get_rewind_memory();
+        
+        void set_rewind_memory(std::unique_ptr<std::vector<Turn>> rewindMemory);
         
         void add_rewind_memory(Turn numTurn);
 
@@ -35,7 +39,7 @@ class PlayerHandler{
         long int _numTurn = 1;
 
         std::unique_ptr<std::vector<Turn>> _rewindMemory;
-        std::unique_ptr<std::vector<std::shared_ptr<Player>>> _players;
+        std::shared_ptr<std::vector<std::shared_ptr<Player>>> _players;
 
 };
 

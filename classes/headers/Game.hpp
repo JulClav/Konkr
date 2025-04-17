@@ -2,7 +2,7 @@
 #define GAME_H
 
 #include "SdlWrapper.hpp"
-#include "PlayerHandler.hpp"
+#include "PlayerHelper.hpp"
 #include "Tile.hpp"
 #include "MapLoader.hpp"
 #include "TileFactory.hpp"
@@ -21,7 +21,7 @@ class Game
         /// @brief Wrapper that contain methods to draw the game with SDL2
         std::unique_ptr<SdlWrapper> _sdlWrapper;
 
-        std::unique_ptr<PlayerHandler> _playerHandler;
+        std::unique_ptr<PlayerHelper> _PlayerHelper;
 
         /// @brief 1 dimensional vector of shared pointer of tiles that represent a 2D grid of hexagons
         std::shared_ptr<vecShrTile> _terrain;
