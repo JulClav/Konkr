@@ -362,13 +362,20 @@ void Game::run_game_loop(){
     std::shared_ptr<vecShrTile> frontieres = std::make_shared<vecShrTile>();
 
     while(_gameLoop){
+        // Get vector from the previous loop, save on another vector to process it in this loop and clear it for the next one
+        std::unique_ptr<std::vector<std::unique_ptr<vectori16Point>>> boxDetection = std::make_unique<std::vector<std::unique_ptr<vectori16Point>>>();
+        for(std::vector<std::unique_ptr<vectori16Point>>::iterator it = _boxToDetect->begin(); it != _boxToDetect->end(); ++it){
+            boxDetection->push_back(std::move(*it));
+        };
+        _boxToDetect->clear();
+
         temp_init();
 
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
             
         // Process the inputs with the SDL wrapper
-        RtnInputs rtn = _sdlWrapper->process_input();
+        RtnInputs rtn = _sdlWrapper->process_input(std::move(boxDetection));
         _gameLoop = rtn.gameLoopRun;
 
         // Process the click from a mouse
@@ -425,7 +432,8 @@ void Game::run_game_loop(){
         draw_terrain(_terrain, false, false, false); // Foreground (with colors)
 
         // Draw HUDs
-        _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
+        std::unique_ptr<vectori16Point> clickDetect = _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
+        _boxToDetect->push_back(std::move(clickDetect));
 
         // Update the renderer
         _sdlWrapper->update_renderer();

@@ -244,7 +244,14 @@ void SdlWrapper::update_renderer(){
 }
 
 
-RtnInputs SdlWrapper::process_input(){
+RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<vectori16Point>>> boxDetection){
+    auto lambda_click_inside_box = [](std::unique_ptr<vectori16Point> box, int clickX, int clickY){
+        i16Point p1 = (*box)[0];
+        i16Point p2 = (*box)[1];
+
+        return (clickX >= p1.x && clickY >= p1.y && clickY <= p2.y && clickX <= p2.x);
+    };
+
     RtnInputs rtn;
     rtn.click = {-1,-1};
 
@@ -257,7 +264,17 @@ RtnInputs SdlWrapper::process_input(){
         else if(event.type == SDL_MOUSEBUTTONDOWN){
             int x, y;
             SDL_GetMouseState(&x, &y);
-            rtn.click = {x,y};
+            bool boxClicked = false;
+            for(std::vector<std::unique_ptr<vectori16Point>>::iterator it = boxDetection->begin(); it != boxDetection->end(); ++it){ 
+                bool isClicked = lambda_click_inside_box(std::move(*it), x, y);
+                if(isClicked){
+                    std::cout << "click detect" << std::endl;
+                    boxClicked = true;
+                }
+            }
+
+            if(!boxClicked)
+                rtn.click = {x,y};
         }
         else if(event.type == SDL_MOUSEWHEEL){ 
             if(event.wheel.y < 0){ // Mouse wheel go down
@@ -317,7 +334,7 @@ void SdlWrapper::destroy_window(){
 ////////////////////////       HudDrawer       //////////////////////////
 /////////////////////////////////////////////////////////////////////////
 
-void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+std::unique_ptr<vectori16Point> HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHud.x;
     int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer;
     int16_t pxB1 = _posHuds.x;
@@ -338,12 +355,12 @@ void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::
     int16_t heightButton3 = heightButton1 - _blackBorder.y*2 - _brownBorder.y*2;
 
     draw_rounded_rect(renderer, pxButton, pyB1, widthButton1, heightButton1, 5, (*_colorsUtils)[HUD_BLACK], 255);
-    draw_rounded_rect(renderer ,pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(renderer, pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
     draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, 5, (*_colorsUtils)[HUD_BACK_DARK], 255);
 
     _texHelper->display_texture(
         renderer, "cross", 
-        {static_cast<int16_t>(pxButton+(widthButton2/2)), static_cast<int16_t>(pyB2+(heightButton2/2))}, // Center
+        {static_cast<int16_t>(pxButton+(widthButton2/2)+_brownBorder.y), static_cast<int16_t>(pyB2+(heightButton2/2))}, // Center
         {0,0},  // Offset
         1.f, 1.f, // width factor and height factor
         false, // Is it affected by zoom?
@@ -363,6 +380,13 @@ void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::
         int16_t pyHud = _posHuds.y + _blackBorder.y + id*(_sizeHud.y+_brownBorder.y) + _brownBorder.y;
         draw_rounded_rect(renderer, pxHud, pyHud, _sizeHud.x, _sizeHud.y, 5, color, 255);
     }
+
+    std::unique_ptr<vectori16Point> detectZone = std::make_unique<vectori16Point>();
+    (*detectZone) = {
+        {static_cast<int16_t>(pxButton+_brownBorder.x), static_cast<int16_t>(pyB2+_brownBorder.y)}, 
+        {static_cast<int16_t>(pxButton+_brownBorder.x+widthButton3), static_cast<int16_t>(pyB2+_brownBorder.y+heightButton3)}
+    };
+    return std::move(detectZone);
 }
 
 void HudDrawer::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){

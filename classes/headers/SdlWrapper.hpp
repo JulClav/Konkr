@@ -57,7 +57,7 @@ class HudDrawer{
         {};
         ~HudDrawer() = default;
 
-        void draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
+        std::unique_ptr<vectori16Point> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
 
     private:
@@ -138,16 +138,17 @@ class SdlWrapper{
         /// @param unit
         void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit);
 
-        void draw_turn_status_bar(int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
-            _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
+        std::unique_ptr<vectori16Point> draw_turn_status_bar(int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+            return _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
         };
 
         /// @brief Update the renderer
         void update_renderer();
 
         /// @brief Processing user inputs
+        /// @param boxDetection A ptr to a vector of box to check each if a click is inside one
         /// @return A RtnInputs structure
-        RtnInputs process_input();
+        RtnInputs process_input(std::unique_ptr<std::vector<std::unique_ptr<vectori16Point>>> boxDetection);
 
 
         /// @brief Getter of the _rayHexagon attribut
