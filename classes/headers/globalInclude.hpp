@@ -10,7 +10,7 @@
 #include <math.h>
 #include <algorithm>
 
-// #define DEBUG
+#define GAP_COLOR_PLAYER 2
 
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
@@ -26,7 +26,7 @@ enum ColorEnum{
     NO_LAND_HIGHLIGHT,
     COLOR1, // <-- START_PLAYER_COLOR
     COLOR1_HIGHLIGHT,
-    COLOR2,
+    COLOR2, // <-- GAP_COLOR_PLAYER
     COLOR2_HIGHLIGHT,
     COLOR3,
     COLOR3_HIGHLIGHT,

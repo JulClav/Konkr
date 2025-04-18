@@ -14,7 +14,7 @@ PlayerHelper::PlayerHelper(int nbOfPlayer){
         (*_players)[i] = std::make_shared<Player>();
         (*_players)[i]->set_name("Player"+std::to_string(i+1));
 
-        (*_players)[i]->set_color(static_cast<ColorEnum>((i*2)+COLOR1));
+        (*_players)[i]->set_color(static_cast<ColorEnum>((i*GAP_COLOR_PLAYER)+COLOR1));
 
         (*_players)[i]->set_next_player((*_players)[(i+1)%nbOfPlayer]);
     }
