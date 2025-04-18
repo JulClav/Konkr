@@ -50,8 +50,10 @@ SdlWrapper::~SdlWrapper(){
 
 void SdlWrapper::init_window(){
     // Initialize attributs
-    _window = SDL_CreateWindow("Konkr CPP - JxA", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN);
+    _window = SDL_CreateWindow("Konkr CPP - JxA", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI);
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
     _renderer = SDL_CreateRenderer(_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    SDL_RenderSetLogicalSize(_renderer, _screenWidth, _screenHeight);
 
     _texHelper->load_all(_renderer);
 }
@@ -96,19 +98,19 @@ void SdlWrapper::draw_tile_object(UT object, i16Point centroid){
         case UT::ERR:
             break;
         case UT::BANDIT:
-            _texHelper->display_texture(_renderer, "bandit", centroid, 1.f, 1.f);
+            _texHelper->display_texture(_renderer, "bandit", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
             break;
         case UT::CAMP:
-            _texHelper->display_texture(_renderer, "bandit_camp", centroid, 1.f, 1.f);
+            _texHelper->display_texture(_renderer, "bandit_camp", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
             break;
         case UT::CITY:
-            _texHelper->display_texture(_renderer, "city_hall_lvl1", centroid, 1.f, 1.f);
+            _texHelper->display_texture(_renderer, "city_hall_lvl1", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
             break;
         case UT::TOWER:
-            _texHelper->display_texture(_renderer, "tower", centroid, 1.f, 1.f);
+            _texHelper->display_texture(_renderer, "tower", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 1.f);
             break;
         case UT::SUBJECTS:
-            _texHelper->display_texture(_renderer, "villager", centroid, 1.f, 1.f);
+            _texHelper->display_texture(_renderer, "villager", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
             break;
         default:
             break;
@@ -119,7 +121,7 @@ void SdlWrapper::draw_tile_object(UT object, i16Point centroid){
 void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, UT object){
     bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
     // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.28f:0.12f);
+    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.25f:0.1f);
     if(tileType == TILE_BACK_BORDER){
         shrinkNb = _rayHexagon*0.11f;
     }
@@ -238,19 +240,32 @@ RtnInputs SdlWrapper::process_input(){
         }
         else if(event.type == SDL_MOUSEWHEEL){ 
             if(event.wheel.y < 0){ // Mouse wheel go down
+                if(_minZoomRayHexagon < _rayHexagon)
+                    _texHelper->decrease_zoom(_rayStep);
+
                 _rayHexagon = std::max(_minZoomRayHexagon,static_cast<int16_t>(_rayHexagon-_rayStep));
             }
 
             if(event.wheel.y > 0){ // Mouse wheel go up
+                if(_maxZoomRayHexagon > _rayHexagon)
+                    _texHelper->increase_zoom(_rayStep);
+
                 _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<int16_t>(_rayHexagon+_rayStep));
+                
             }
         }
         else if(event.type == SDL_KEYDOWN){ 
             if(event.key.keysym.sym == SDLK_KP_MINUS){
+                if(_minZoomRayHexagon < _rayHexagon)
+                    _texHelper->decrease_zoom(_rayStep);
+
                 _rayHexagon = std::max(_minZoomRayHexagon,static_cast<int16_t>(_rayHexagon-_rayStep));
             }
 
             if(event.key.keysym.sym == SDLK_KP_PLUS){
+                if(_maxZoomRayHexagon > _rayHexagon)
+                    _texHelper->increase_zoom(_rayStep);
+
                 _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<int16_t>(_rayHexagon+_rayStep));
             }
         } 
@@ -305,7 +320,14 @@ void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::
     draw_rounded_rect(renderer ,pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
     draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, 5, (*_colorsUtils)[HUD_BACK_DARK], 255);
 
-    _texHelper->display_texture(renderer, "cross", {static_cast<int16_t>(pxButton+(widthButton2/2)), static_cast<int16_t>(pyB2+(heightButton2/2))}, 1.f, 1.f);
+    _texHelper->display_texture(
+        renderer, "cross", 
+        {static_cast<int16_t>(pxButton+(widthButton2/2)), static_cast<int16_t>(pyB2+(heightButton2/2))}, // Center
+        {0,0},  // Offset
+        1.f, 1.f, // width factor and height factor
+        false, // Is it affected by zoom?
+        0
+    );
 
     // Hud background
     draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, 5, (*_colorsUtils)[HUD_BLACK], 255);
@@ -363,11 +385,13 @@ void TextureHelper::load_all(SDL_Renderer* renderer){
     load_texture(renderer, "wtf", "wtf.png");
 }
 
+
 void TextureHelper::free_all(){
     for(auto [id, tex] : _texturesLoader){
         SDL_DestroyTexture(tex);
     }
 }
+
 
 void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::string filename){
     SDL_Surface* surface = IMG_Load((_assetsPath + filename).c_str());
@@ -387,17 +411,24 @@ void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::st
     _texturesLoader.insert({id, tex});
 }
 
-void TextureHelper::display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, float wFactor, float hFactor){
-    SDL_Texture* tex =  get_texture(tex_key);
+
+void TextureHelper::display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, vec2_t<float> offset, float wFactor, float hFactor, bool affectedByZoom, float zoomFactor){
+    SDL_Texture* tex = get_texture(tex_key);
 
     int width, height;
     SDL_QueryTexture(tex, nullptr, nullptr, &width, &height);
 
     i16Point size = {static_cast<int16_t>(width*wFactor), static_cast<int16_t>(height*hFactor)};
+    if(affectedByZoom)
+        size = {static_cast<int16_t>((size.x*(size.y+_zoom*zoomFactor))/(size.y)),static_cast<int16_t>(size.y+_zoom*zoomFactor)};
+    
     i16Point topLeft = center - (size/2);
 
-    SDL_Rect pos = {topLeft.x, topLeft.y, size.x, size.y};
+    SDL_Rect pos = {
+        static_cast<int16_t>(topLeft.x+(size.x*offset.x)),
+        static_cast<int16_t>(topLeft.y+(size.y*offset.y)),
+        size.x,
+        size.y
+    };
     SDL_RenderCopy(renderer, tex, nullptr, &pos);
 }
-
-SDL_Texture* TextureHelper::get_texture(std::string id){return _texturesLoader[id];}

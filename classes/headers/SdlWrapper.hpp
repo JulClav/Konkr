@@ -33,14 +33,20 @@ class TextureHelper{
         
         void load_all(SDL_Renderer* renderer);
         void free_all();
-        void display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, float wFactor, float hFactor);
+        void display_texture(SDL_Renderer* renderer, std::string tex_key, 
+            i16Point center, vec2_t<float> offset, float wFactor, float hFactor, 
+            bool affectedByZoom, float zoomFactor
+        );
+        void increase_zoom(int16_t step){_zoom += step;}
+        void decrease_zoom(int16_t step){_zoom -= step;}
 
     private:
         std::string _assetsPath = "assets/";
         std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
+        int16_t _zoom = 0;
 
         void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
-        SDL_Texture* get_texture(std::string id);
+        SDL_Texture* get_texture(std::string id){return _texturesLoader[id];}
 };
 
 class HudDrawer{
@@ -84,7 +90,7 @@ class SdlWrapper{
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60.f;
         /// @brief Min ray of a hexagon (in width, height is √3/2)
-        int16_t _minZoomRayHexagon = 23.f;
+        int16_t _minZoomRayHexagon = 35.f;
         /// @brief Current ray of a hexagon (in width, height is √3/2)
         int16_t _rayHexagon = 50.f;
         /// @brief Step of incrementation of the zoom
@@ -104,8 +110,6 @@ class SdlWrapper{
         /// @param vertices The interpolated vertices are push back in this vector of i16Point.
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
-
-        void display_texture(std::string tex_key, i16Point center, float wFactor, float hFactor);
 
         void draw_tile_object(UT object, i16Point centroid);
 
