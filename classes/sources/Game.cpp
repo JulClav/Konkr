@@ -302,7 +302,6 @@ void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> conn
 
     Players srcPlayer = src->get_player();
     Players destPlayer = dest->get_player();
-    
     // moving on a tile of your territory
     if( srcPlayer == destPlayer)
     {
@@ -321,8 +320,8 @@ void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> conn
             src->set_unit(nullptr);
             return;
         } else if (destUT == UT::SUBJECTS && destUnit->get_strength() == movingUnit->get_strength()) { // a subject of the same strength is here we can fuse the units
-            TFactory::upgrade_subject(dest->get_unit());
-            src -> set_unit(nullptr);
+            if(TFactory::upgrade_subject(dest->get_unit()))
+                src -> set_unit(nullptr);
         } else {
             // something the unit can't interact with is already there
             return;
@@ -334,16 +333,25 @@ void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> conn
     }
 }
 
+void Game::temp_init(){
+    std::for_each((*_terrain).begin(),(*_terrain).end(),
+                [](shrTile tile){
+                if(tile->get_unit_type() == UT::SUBJECTS)
+                    tile->get_unit()->enable_move();
+            }
+        );  
+}
+
 void Game::run_game_loop(){
     // Get the terrain from the map loader
 
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
-        auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_0.txt");
+        auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_1.txt");
         _terrain = loaded_terrain;
         
     // TODO think about changing the way this is done
-            _widthGrid = std::get<0>(map_infos)+2;
+        _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
         _PlayerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
     }
@@ -351,8 +359,8 @@ void Game::run_game_loop(){
     std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
 
     while(_gameLoop){
+        temp_init();
 
-        
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
             
@@ -362,15 +370,13 @@ void Game::run_game_loop(){
 
         // Process the click from a mouse
         int index = get_index_click(rtn.click, _widthGrid, _heightGrid);
-
         // If a click has happend => update click memory
-        if(index != NO_CLICK)
+        if(index > 0)
         {
             _previousIndexClicked = _indexClicked;
             _indexClicked = index;
         }
-
-        if(_previousIndexClicked != NO_CLICK) {
+        if(_previousIndexClicked >= VALID_CLICK_LOWER) {
             // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
             _prevTile = (*_terrain)[_previousIndexClicked];
             if(_previousIndexClicked == _indexClicked || _prevTile->get_unit_type()!=UT::SUBJECTS)
@@ -383,7 +389,7 @@ void Game::run_game_loop(){
                     _previousIndexClicked = NO_CLICK;
             }
             // if _previousIndexClicked is still valid we can try to move the unit
-            if(_previousIndexClicked != NO_CLICK)
+            if(_previousIndexClicked >= VALID_CLICK_LOWER)
             {
                 // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
                 move_unit(_prevTile, _currTile, relatedNeighbours);
@@ -394,13 +400,11 @@ void Game::run_game_loop(){
 
         // Launch the compute of related neighbours on the clicked tile
         relatedNeighbours->clear();
-        
         if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_type() == TT::PLAYER){
             compute_related_neighbours(relatedNeighbours, _indexClicked);
             if(closest_city(relatedNeighbours))
                 make_highlight(relatedNeighbours);
         }
-
         // Clear the renderer with the color of the ocean
         _sdlWrapper->clear_renderer(EMPTY);
 

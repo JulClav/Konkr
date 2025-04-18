@@ -84,11 +84,11 @@ void TFactory::set_tile_pos(shrTile tile, short x, short y, int numCol, int numL
     tile->set_num_grid(numCol,numLines);
 }
 
-void TFactory::upgrade_subject(shrUnit unit) {
+bool TFactory::upgrade_subject(shrUnit unit) {
     auto strength = unit->get_strength();
     if(strength >= 4) // hero can't be upgraded further
-        return;
+        return false;
     unit->set_strength( strength + 1 );
     unit->set_upkeep( unit->get_upkeep()*3 );
-    return;
+    return true;
 }

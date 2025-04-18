@@ -3,6 +3,6 @@
 4
 4
 nE    nB    nC0G    aE    aE
-   nE    o     o     nE    aE
-cH    cE    o     bE    bE
-   cT     cC4G  cE    bP    dB
+nE    o     o     nE    aE
+cP    cP    o     bE    bE
+cT     cC4G  cE    bP    dB

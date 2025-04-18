@@ -34,7 +34,7 @@ class TFactory {
     /// @param numLines Line size of the grid
     static void set_tile_pos(shrTile tile, short x, short y, int numCol, int numLines);
 
-    static void upgrade_subject(shrUnit unit);
+    static bool upgrade_subject(shrUnit unit);
 };
 
 

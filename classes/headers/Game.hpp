@@ -10,6 +10,7 @@
 
 #define NO_CLICK INT_MIN
 #define EMPTY_CLICK -1
+#define VALID_CLICK_LOWER 0
 
 /// @brief A class that contains all the methods and attributs for the konkr game
 class Game
@@ -91,6 +92,8 @@ class Game
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
         void move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory);
+
+        void temp_init();
 
     public:
         /// @brief Constructor of the class
