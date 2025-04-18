@@ -91,7 +91,9 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 }
 
 
-void SdlWrapper::draw_tile_object(UT object, i16Point centroid){
+void SdlWrapper::draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid){
+    UT object = unit->get_type();
+
     switch(object){
         case UT::EMPTY:
             break;
@@ -109,16 +111,35 @@ void SdlWrapper::draw_tile_object(UT object, i16Point centroid){
         case UT::TOWER:
             _texHelper->display_texture(_renderer, "tower", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 1.f);
             break;
-        case UT::SUBJECTS:
-            _texHelper->display_texture(_renderer, "villager", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+        case UT::SUBJECTS: {
+            int16_t strength = unit->get_strength();
+
+            switch(strength){
+                case 1:
+                    _texHelper->display_texture(_renderer, "villager", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    break;
+                case 2:
+                    _texHelper->display_texture(_renderer, "pikemen", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    break;
+                case 3:
+                    _texHelper->display_texture(_renderer, "knight", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    break;
+                case 4:
+                    _texHelper->display_texture(_renderer, "hero", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    break;
+                default:
+                    std::cerr << "SdlWrapper::draw_tile_object -> Try to display a unit with a strength not in [1,4]." << std::endl;
+                    break;
+            }
             break;
+        }
         default:
             break;
     };
 }
 
 
-void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, UT object){
+void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit){
     bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
     // Compute vertices of the hexagon
     int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.25f:0.1f);
@@ -206,8 +227,8 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
     );
 
     // Draw assets on the hexagon
-    if(tileType == TILE_NORMAL || tileType == TILE_SHRINK)
-        draw_tile_object(object, centroid);
+    if((tileType == TILE_NORMAL || tileType == TILE_SHRINK) && unit != nullptr)
+        draw_tile_object(unit, centroid);
 }
 
 

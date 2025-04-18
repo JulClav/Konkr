@@ -111,7 +111,7 @@ class SdlWrapper{
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
 
-        void draw_tile_object(UT object, i16Point centroid);
+        void draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid);
 
     public:
         /// @brief Constructor of the class SdlWrapper
@@ -135,8 +135,8 @@ class SdlWrapper{
         /// @param alpha Alpha [0,255]
         /// @param neighbours Pointer to a vector of shared pointers to the 6-neighbourhoods
         /// @param tileType
-        /// @param object
-        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, UT object);
+        /// @param unit
+        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit);
 
         void draw_turn_status_bar(int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
             _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
