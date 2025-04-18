@@ -89,15 +89,6 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 }
 
 
-void SdlWrapper::display_texture(std::string tex_key, i16Point center, int16_t width, int16_t height){
-    i16Point size = {width, height};
-    i16Point topLeft = center - (size/2);
-
-    SDL_Rect pos = {topLeft.x, topLeft.y, width, height};
-    _texHelper->display_texture(_renderer, tex_key, pos);
-}
-
-
 void SdlWrapper::draw_tile_object(UT object, i16Point centroid){
     switch(object){
         case UT::EMPTY:
@@ -105,24 +96,23 @@ void SdlWrapper::draw_tile_object(UT object, i16Point centroid){
         case UT::ERR:
             break;
         case UT::BANDIT:
-            display_texture("bandit", centroid, 30, 30);
+            _texHelper->display_texture(_renderer, "bandit", centroid, 1.f, 1.f);
             break;
         case UT::CAMP:
-            display_texture("bandit_camp", centroid, 30, 30);
+            _texHelper->display_texture(_renderer, "bandit_camp", centroid, 1.f, 1.f);
             break;
         case UT::CITY:
-            display_texture("city_hall_lvl1", centroid, 30, 30);
+            _texHelper->display_texture(_renderer, "city_hall_lvl1", centroid, 1.f, 1.f);
             break;
         case UT::TOWER:
-            display_texture("tower", centroid, 30, 30);
+            _texHelper->display_texture(_renderer, "tower", centroid, 1.f, 1.f);
             break;
         case UT::SUBJECTS:
-            display_texture("villager", centroid, 30, 30);
+            _texHelper->display_texture(_renderer, "villager", centroid, 1.f, 1.f);
             break;
         default:
             break;
     };
-    
 }
 
 
@@ -315,9 +305,7 @@ void HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::
     draw_rounded_rect(renderer ,pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
     draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, 5, (*_colorsUtils)[HUD_BACK_DARK], 255);
 
-
-    SDL_Rect dstRect = {pxButton+_brownBorder.x+12, pyB2+_brownBorder.y+15/2, 15, 15};
-    _texHelper->display_texture(renderer,"cross", dstRect);
+    _texHelper->display_texture(renderer, "cross", {static_cast<int16_t>(pxButton+(widthButton2/2)), static_cast<int16_t>(pyB2+(heightButton2/2))}, 1.f, 1.f);
 
     // Hud background
     draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, 5, (*_colorsUtils)[HUD_BLACK], 255);
@@ -399,8 +387,17 @@ void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::st
     _texturesLoader.insert({id, tex});
 }
 
-void TextureHelper::display_texture(SDL_Renderer* renderer, std::string key, SDL_Rect dstRect){
-    SDL_RenderCopy(renderer, get_texture(key), nullptr, &dstRect);
+void TextureHelper::display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, float wFactor, float hFactor){
+    SDL_Texture* tex =  get_texture(tex_key);
+
+    int width, height;
+    SDL_QueryTexture(tex, nullptr, nullptr, &width, &height);
+
+    i16Point size = {static_cast<int16_t>(width*wFactor), static_cast<int16_t>(height*hFactor)};
+    i16Point topLeft = center - (size/2);
+
+    SDL_Rect pos = {topLeft.x, topLeft.y, size.x, size.y};
+    SDL_RenderCopy(renderer, tex, nullptr, &pos);
 }
 
 SDL_Texture* TextureHelper::get_texture(std::string id){return _texturesLoader[id];}

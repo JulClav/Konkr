@@ -33,7 +33,7 @@ class TextureHelper{
         
         void load_all(SDL_Renderer* renderer);
         void free_all();
-        void display_texture(SDL_Renderer* renderer, std::string key, SDL_Rect dstRect);
+        void display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, float wFactor, float hFactor);
 
     private:
         std::string _assetsPath = "assets/";
@@ -105,7 +105,7 @@ class SdlWrapper{
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
 
-        void display_texture(std::string tex_key, i16Point center, int16_t width, int16_t height);
+        void display_texture(std::string tex_key, i16Point center, float wFactor, float hFactor);
 
         void draw_tile_object(UT object, i16Point centroid);
 
