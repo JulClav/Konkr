@@ -199,7 +199,7 @@ void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBack
 }
 
 
-void Game::compute_related_neighbours(std::shared_ptr<vecShrTile> relatedNeighbours, int target){
+void Game::compute_related_neighbours(std::shared_ptr<vecShrTile> relatedNeighbours,std::shared_ptr<vecShrTile> frontieres, int target){
     std::unique_ptr<vecShrTile> candidates = std::make_unique<vecShrTile>();
     std::unique_ptr<vecShrTile> validated = std::make_unique<vecShrTile>();
 
@@ -235,6 +235,8 @@ void Game::compute_related_neighbours(std::shared_ptr<vecShrTile> relatedNeighbo
 
             if(candidatesTile->get_color() == targetColor){
                 validated->push_back(candidatesTile);
+            } else if (candidatesTile->get_type() != TT::SCENERY) { // if error arise at some point add TT::EMPTY but should never be met normally
+                frontieres->push_back(candidatesTile);
             }
         }
     }
@@ -357,6 +359,7 @@ void Game::run_game_loop(){
     }
     
     std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
+    std::shared_ptr<vecShrTile> frontieres = std::make_shared<vecShrTile>();
 
     while(_gameLoop){
         temp_init();
@@ -376,10 +379,12 @@ void Game::run_game_loop(){
             _previousIndexClicked = _indexClicked;
             _indexClicked = index;
         }
+
+        // wheck whether we should move or not
         if(_previousIndexClicked >= VALID_CLICK_LOWER) {
             // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
             _prevTile = (*_terrain)[_previousIndexClicked];
-            if(_previousIndexClicked == _indexClicked || _prevTile->get_unit_type()!=UT::SUBJECTS)
+            if(_previousIndexClicked == _indexClicked || _prevTile->get_unit_type() != UT::SUBJECTS)
             {
                 _previousIndexClicked = NO_CLICK;
             } else { // else we check the next condition
@@ -400,10 +405,13 @@ void Game::run_game_loop(){
 
         // Launch the compute of related neighbours on the clicked tile
         relatedNeighbours->clear();
+        frontieres->clear();
+
         if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_type() == TT::PLAYER){
-            compute_related_neighbours(relatedNeighbours, _indexClicked);
+            compute_related_neighbours(relatedNeighbours, frontieres, _indexClicked);
             if(closest_city(relatedNeighbours))
                 make_highlight(relatedNeighbours);
+            make_highlight(frontieres);
         }
         // Clear the renderer with the color of the ocean
         _sdlWrapper->clear_renderer(EMPTY);

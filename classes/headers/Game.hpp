@@ -71,8 +71,9 @@ class Game
 
         /// @brief Compute the related neighbours of a target tile
         /// @param relatedNeighbours Reference to a vector of shared tiles to which the related tiles will be added.
+        /// @param frontieres Reference to a vector of shared tiles to which the frontieres tiles are added.
         /// @param target Target index of the hexagon in _terrain
-        void compute_related_neighbours(std::shared_ptr<vecShrTile> compoConnexe, int target);
+        void compute_related_neighbours(std::shared_ptr<vecShrTile> relatedNeighbours, std::shared_ptr<vecShrTile> frontieres, int target);
 
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
         /// @param vectorOfTiles 
