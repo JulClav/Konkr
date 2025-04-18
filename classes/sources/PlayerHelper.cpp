@@ -1,44 +1,48 @@
-#include "PlayerHandler.hpp"
+#include "PlayerHelper.hpp"
 
 /****************************
-    Class PlayerHandler
+    Class PlayerHelper
 ****************************/
-PlayerHandler::PlayerHandler(int nbOfPlayer){
+PlayerHelper::PlayerHelper(int nbOfPlayer){
     _rewindMemory = std::make_unique<std::vector<Turn>>();
     _nbPlayers = nbOfPlayer;
 
-    _players = std::make_unique<std::vector<std::shared_ptr<Player>>>();
+    _players = std::make_shared<std::vector<std::shared_ptr<Player>>>();
     _players->resize(nbOfPlayer);
     
     for(int i=nbOfPlayer-1; i>=0; --i){
         (*_players)[i] = std::make_shared<Player>();
         (*_players)[i]->set_name("Player"+std::to_string(i+1));
 
-        (*_players)[i]->set_color(static_cast<ColorEnum>(i+COLOR1));
+        (*_players)[i]->set_color(static_cast<ColorEnum>((i*2)+COLOR1));
 
         (*_players)[i]->set_next_player((*_players)[(i+1)%nbOfPlayer]);
     }
 }
 
-PlayerHandler::~PlayerHandler(){}
+PlayerHelper::~PlayerHelper(){}
 
-void PlayerHandler::new_turn(){
+void PlayerHelper::new_turn(){
     _numTurn++;
     _rewindMemory->clear();
 }
 
 
-int8_t PlayerHandler::get_nb_players(){return _nbPlayers;}
+int8_t PlayerHelper::get_nb_players(){return _nbPlayers;}
 
-std::shared_ptr<Player> PlayerHandler::get_player(int8_t id){
+std::shared_ptr<Player> PlayerHelper::get_player(int8_t id){
     return (*_players)[id];
 }
 
-long int PlayerHandler::get_num_turn(){return _numTurn;}
+long int PlayerHelper::get_num_turn(){return _numTurn;}
 
-std::unique_ptr<std::vector<Turn>>& PlayerHandler::get_rewind_memory(){return _rewindMemory;}
+std::unique_ptr<std::vector<Turn>> PlayerHelper::get_rewind_memory(){return std::move(_rewindMemory);}
 
-void PlayerHandler::add_rewind_memory(Turn numTurn){_rewindMemory->push_back(numTurn);}
+std::shared_ptr<std::vector<std::shared_ptr<Player>>> PlayerHelper::get_players(){return _players;}
+
+void PlayerHelper::set_rewind_memory(std::unique_ptr<std::vector<Turn>> rewindMemory){_rewindMemory = std::move(rewindMemory);}
+
+void PlayerHelper::add_rewind_memory(Turn numTurn){_rewindMemory->push_back(numTurn);}
 
 
 

@@ -2,7 +2,7 @@
 #define GAME_H
 
 #include "SdlWrapper.hpp"
-#include "PlayerHandler.hpp"
+#include "PlayerHelper.hpp"
 #include "Tile.hpp"
 #include "MapLoader.hpp"
 #include "TileFactory.hpp"
@@ -21,7 +21,7 @@ class Game
         /// @brief Wrapper that contain methods to draw the game with SDL2
         std::unique_ptr<SdlWrapper> _sdlWrapper;
 
-        std::unique_ptr<PlayerHandler> _playerHandler;
+        std::unique_ptr<PlayerHelper> _PlayerHelper;
 
         /// @brief 1 dimensional vector of shared pointer of tiles that represent a 2D grid of hexagons
         std::shared_ptr<vecShrTile> _terrain;
@@ -60,16 +60,13 @@ class Game
         /// @param terrainToDraw Reference to a shared pointers vector of Tiles that represent a part or all the terrain of the game in 1 dimension
         /// @param drawBackground If set to true, draws the same terrain as if the argument is false, but with the Mud color and with a y offset
         /// @param drawHighlight If set to true, the terrain will have the highlight color if the _highlight Tile attribut is set to true 
-        void draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight);
+        void draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder);
 
         /// @brief Create a shared pointer a tile
         /// @param color Color of the tile
         /// @param numGrid Numero of the tile in the 1 dimensional grid
         /// @return A share pointer of the new object
         shrTile make_tile(ColorEnum color, i16Point numGrid);
-
-        /// @brief Temporary method. TODO : link with the map loader
-        void get_terrain(std::unique_ptr<vecShrTile>& t);
 
         /// @brief Compute the related neighbours of a target tile
         /// @param relatedNeighbours Reference to a vector of shared tiles to which the related tiles will be added.

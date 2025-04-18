@@ -15,17 +15,23 @@
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
     EMPTY,
+    BLACK_BORDER_TILE,
+    WAWE_BORDER_TILE,
     MUD,
-    HIGHLIGHT, 
     HUD_BLACK,
     HUD_BORDER,
     HUD_BACK_BRIGHT,
     HUD_BACK_DARK,
     NO_LAND,
+    NO_LAND_HIGHLIGHT,
     COLOR1, // <-- START_PLAYER_COLOR
+    COLOR1_HIGHLIGHT,
     COLOR2,
+    COLOR2_HIGHLIGHT,
     COLOR3,
-    COLOR4
+    COLOR3_HIGHLIGHT,
+    COLOR4,
+    COLOR4_HIGHLIGHT
 };
 
 /// @brief A template for a vec2 implementation

@@ -55,61 +55,6 @@ shrTile Game::make_tile(ColorEnum color, i16Point numGrid){
     return std::make_shared<Tile>(color, numGrid);
 }
 
-void Game::get_terrain(std::unique_ptr<vecShrTile>& t){
-    t = std::make_unique<vecShrTile>(vecShrTile{
-        make_tile(EMPTY, {0,0}),
-        make_tile(EMPTY, {1,0}),
-        make_tile(EMPTY, {2,0}),
-        make_tile(EMPTY, {3,0}),
-        make_tile(EMPTY, {4,0}),
-        make_tile(EMPTY, {5,0}),
-        make_tile(EMPTY, {6,0}),
-        
-        make_tile(EMPTY, {0,1}),
-        make_tile(COLOR1, {1,1}),
-        make_tile(COLOR1, {2,1}),
-        make_tile(COLOR2, {3,1}),
-        make_tile(COLOR2, {4,1}),
-        make_tile(COLOR2, {5,1}),
-        make_tile(EMPTY, {6,1}),
-    
-        make_tile(EMPTY, {0,2}),
-        make_tile(COLOR1, {1,2}),
-        make_tile(EMPTY, {2,2}),
-        make_tile(EMPTY, {3,2}),
-        make_tile(COLOR2, {4,2}),
-        make_tile(COLOR2, {5,2}),
-        make_tile(EMPTY, {6,2}),
-    
-        make_tile(EMPTY, {0,3}),
-        make_tile(COLOR2, {1,3}),
-        make_tile(COLOR2, {2,3}),
-        make_tile(EMPTY, {3,3}),
-        make_tile(COLOR2, {4,3}),
-        make_tile(COLOR2, {5,3}),
-        make_tile(EMPTY, {6,3}),
-    
-        make_tile(EMPTY, {0,4}),
-        make_tile(EMPTY, {1,4}),
-        make_tile(COLOR2, {2,4}),
-        make_tile(COLOR2, {3,4}),
-        make_tile(COLOR2, {4,4}),
-        make_tile(COLOR2, {5,4}),
-        make_tile(EMPTY, {6,4}),
-    
-        make_tile(EMPTY, {0,5}),
-        make_tile(EMPTY, {1,5}),
-        make_tile(EMPTY, {2,5}),
-        make_tile(EMPTY, {3,5}),
-        make_tile(EMPTY, {4,5}),
-        make_tile(EMPTY, {5,5}),
-        make_tile(EMPTY, {6,5})
-    });
-    
-    _widthGrid = 7;
-    _heightGrid = 6;
-}
-
 
 int Game::get_index_click(iPoint click, int nbCol, int nbLines){
     if(!(click.x == click.y && click.x == -1)){ // Test if the user has maded a click
@@ -186,7 +131,7 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
 std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
     std::unique_ptr<vecShrTile> neighbours = std::make_unique<vecShrTile>(); // Start the one at South East then anti clockwise
     neighbours->reserve(6);
-    shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_playerHandler->get_nb_players());
+    shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_PlayerHelper->get_nb_players());
     TFactory::set_tile_pos(emptyTile,-1,-1,0,0);
 
     if(numLines%2 == 1){
@@ -212,32 +157,41 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
 }
 
 
-void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight){
+void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
     // Draw the terrain in argument
     std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
-        [this, drawBackground, drawHighlight](shrTile tile){
+        [this, drawBackground, drawHighlight, drawBorder](shrTile tile){
             if(tile->get_color() != EMPTY){
                 // Check 6-neighbours
                 std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(tile->get_num_col(), tile->get_num_lines());
                 
                 i16Point centroid = tile->get_centroid();
-                ColorEnum color = (drawBackground)?MUD:tile->get_color();
+                ColorEnum color = (drawBackground)?(drawBorder?BLACK_BORDER_TILE:MUD):(tile->get_color());
 
                 // If tile clicked -> highlight
                 bool tileClicked = tile->get_highlight();
-                if(tileClicked && !drawBackground && !drawHighlight){
+                if(tileClicked && !drawBackground && !drawHighlight && !drawBorder){
                     tile->set_highlight(false);
                 }
                 
                 // Clear click memory for the next game loop occurrence
                 tile->set_already_seen_gl(false);
-
+                    
                 // Draw the tile
+                TileType typeOfDrawingTile = (drawBackground && drawBorder) ? 
+                                                TILE_BACK_BORDER : drawBackground ? 
+                                                        TILE_BACKGROUND : (drawBorder ?
+                                                            TILE_BORDER : (tileClicked ? 
+                                                                ( drawHighlight ? 
+                                                                    TILE_HIGHLIGHT : TILE_SHRINK
+                                                                ) 
+                                                                : TILE_NORMAL));
                 _sdlWrapper->draw_poly(
                     centroid,
                     color, 255,
                     std::move(neighbours),
-                    drawBackground?TILE_BACKGROUND:(tileClicked?(drawHighlight?TILE_HIGHLIGHT:TILE_SHRINK):TILE_NORMAL)
+                    typeOfDrawingTile,
+                    tile->get_unit()
                 );
             }
         }
@@ -382,17 +336,16 @@ void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> conn
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    // get_terrain(_terrain);
 
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_0.txt");
         _terrain = loaded_terrain;
-        // TOD think about changing the way this is done
-        std::cout << std::get<0>(map_infos) << std::get<1>(map_infos) << std::get<2>(map_infos) << std::endl;
-        _widthGrid = std::get<0>(map_infos)+2;
+        
+    // TODO think about changing the way this is done
+            _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
-        _playerHandler = std::make_unique<PlayerHandler>(std::get<2>(map_infos));
+        _PlayerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
     }
     
     std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
@@ -452,18 +405,16 @@ void Game::run_game_loop(){
         _sdlWrapper->clear_renderer(EMPTY);
 
         // Draw the terrain
-        draw_terrain(_terrain, true, false);  // Background (Mud)
+        draw_terrain(_terrain, true, false, true);   // Border background (Black)
+        draw_terrain(_terrain, true, false, false);  // Background (Mud)
+        draw_terrain(_terrain, false, false, true);  // Border (White)
         if(relatedNeighbours->size() != 0)
-            draw_terrain(relatedNeighbours, false, true); // Highlight (with highlight color)
-        draw_terrain(_terrain, false, false); // Foreground (with colors)
+            draw_terrain(relatedNeighbours, false, true, false); // Highlight (with highlight color)
+        draw_terrain(_terrain, false, false, false); // Foreground (with colors)
 
         // Draw HUDs
-        _sdlWrapper->draw_hud_border(_playerHandler->get_nb_players());
+        _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
 
-        for(int8_t i=0; i < _playerHandler->get_nb_players(); ++i) {
-            _sdlWrapper->draw_hud_player_status(i,_playerHandler->get_player(i));
-        }
-        
         // Update the renderer
         _sdlWrapper->update_renderer();
     }

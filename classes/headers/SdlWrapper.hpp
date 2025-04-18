@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include "globalInclude.hpp"
 #include "Tile.hpp"
-#include "PlayerHandler.hpp"
+#include "PlayerHelper.hpp"
 
 /// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
 typedef struct rtn_inputs{
@@ -22,6 +22,54 @@ enum TileType{
     TILE_HIGHLIGHT,
     TILE_SHRINK,
     TILE_BACKGROUND,
+    TILE_BORDER,
+    TILE_BACK_BORDER
+};
+
+class TextureHelper{
+    public:
+        TextureHelper(){}
+        ~TextureHelper() = default;
+        
+        void load_all(SDL_Renderer* renderer);
+        void free_all();
+        void display_texture(SDL_Renderer* renderer, std::string tex_key, 
+            i16Point center, vec2_t<float> offset, float wFactor, float hFactor, 
+            bool affectedByZoom, float zoomFactor
+        );
+        void increase_zoom(int16_t step){_zoom += step;}
+        void decrease_zoom(int16_t step){_zoom -= step;}
+
+    private:
+        std::string _assetsPath = "assets/";
+        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
+        int16_t _zoom = 0;
+
+        void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
+        SDL_Texture* get_texture(std::string id){return _texturesLoader[id];}
+};
+
+class HudDrawer{
+    public:
+        HudDrawer(std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, std::shared_ptr<TextureHelper> texHelper):
+            _colorsUtils {colorsUtils},
+            _texHelper {texHelper}
+        {};
+        ~HudDrawer() = default;
+
+        void draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
+        void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
+
+    private:
+        std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
+        std::shared_ptr<TextureHelper> _texHelper;
+
+        vect _blackBorder = {2,2};
+        vect _brownBorder = {3,3};
+        vect _sizeHud = {200,100};
+        vect _sizeButton = {30,28};
+        uint8_t _radiusRoundedRect = 5;
+        i16Point _posHuds = {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
 };
 
 /// @brief A wrapper of a SDL2 application
@@ -34,32 +82,21 @@ class SdlWrapper{
         /// @brief Screen width and screen height
         uint _screenWidth, _screenHeight;
         /// @brief Map that take in input a ColorEnum and return a RGB [0,255] vector
-        std::map<enum ColorEnum,std::vector<uint8_t>> _colorsUtils;
+        std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
+
+        std::shared_ptr<TextureHelper> _texHelper;
+        std::unique_ptr<HudDrawer> _hudHelper;
 
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60.f;
         /// @brief Min ray of a hexagon (in width, height is √3/2)
-        int16_t _minZoomRayHexagon = 23.f;
+        int16_t _minZoomRayHexagon = 35.f;
         /// @brief Current ray of a hexagon (in width, height is √3/2)
         int16_t _rayHexagon = 50.f;
         /// @brief Step of incrementation of the zoom
         int16_t _rayStep = 5.f;
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
         float _radiusHalfCircle = 0.35f;
-        
-        vect _blackBorder = {2,2};
-        vect _brownBorder = {3,3};
-        vect _sizeHud = {200,100};
-        vect _sizeButton = {30,28};
-        uint8_t _radiusRoundedRect = 5;
-        i16Point _posHuds = {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
-
-        std::string _assetsPath = "assets/";
-        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
-
-        void load_texture(std::string id, std::string filename);
-        
-        SDL_Texture* get_texture(std::string id);
 
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
@@ -73,6 +110,8 @@ class SdlWrapper{
         /// @param vertices The interpolated vertices are push back in this vector of i16Point.
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
+
+        void draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid);
 
     public:
         /// @brief Constructor of the class SdlWrapper
@@ -96,11 +135,12 @@ class SdlWrapper{
         /// @param alpha Alpha [0,255]
         /// @param neighbours Pointer to a vector of shared pointers to the 6-neighbourhoods
         /// @param tileType
-        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType);
+        /// @param unit
+        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit);
 
-        void draw_hud_border(int8_t nbOfPlayer);
-
-        void draw_hud_player_status(int8_t id, std::shared_ptr<Player> player);
+        void draw_turn_status_bar(int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+            _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
+        };
 
         /// @brief Update the renderer
         void update_renderer();
@@ -108,7 +148,6 @@ class SdlWrapper{
         /// @brief Processing user inputs
         /// @return A RtnInputs structure
         RtnInputs process_input();
-
 
 
         /// @brief Getter of the _rayHexagon attribut
