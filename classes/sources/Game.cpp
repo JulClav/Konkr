@@ -339,21 +339,45 @@ int8_t Game::strongest_neighbour(int target)
     return std::max(strongestNeighbour,selfStrength);
 }
 
-void Game::move_unit(int source, int destination) {
-    // maybe directly have shared ptr insted of index if easier to implement
-    shrTile src = _terrain[source];
-    // maybe check this before calling the method ?
-    if(source == destination || src->get_unit_type() != UT::subjects)
-        return;
-    shrUnit moving_unit = src->get_unit();
+void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory) {
+    shrUnit movingUnit = src->get_unit();
 
     //maybe check this before calling the method too ?
-    if(!moving_unit->can_move())
+    if(!movingUnit->can_move())
         return;
 
-    // now we asserted that source unit can move, we must verify that it can move to the destination
-    shrTile dest = _terrain[destination];
-    TT dest_type = dest->get_type();
+    Players srcPlayer = src->get_player();
+    Players destPlayer = dest->get_player();
+    
+    // moving on a tile of your territory
+    if( srcPlayer == destPlayer)
+    {
+        auto it = std::find((*connectedTerritory).begin(),(*connectedTerritory).end(),dest);
+
+        // if true tile isn't in this territory the Unit can't move to it
+        if(it == (*connectedTerritory).end())
+            return;
+
+        UT destUT = dest->get_unit_type();
+        shrUnit destUnit = dest->get_unit();
+
+        // No unit on the destination tile -> we can move to it without disabling move
+        if(destUT == UT::EMPTY) {
+            dest->set_unit(movingUnit);
+            src->set_unit(nullptr);
+            return;
+        } else if (destUT == UT::SUBJECTS && destUnit->get_strength() == movingUnit->get_strength()) { // a subject of the same strength is here we can fuse the units
+            TFactory::upgrade_subject(dest->get_unit());
+            src -> set_unit(nullptr);
+        } else {
+            // something the unit can't interact with is already there
+            return;
+        }
+    } else { // trying to prey on ennemy territory
+        // TODO 
+        return;
+
+    }
 }
 
 void Game::run_game_loop(){
@@ -371,8 +395,11 @@ void Game::run_game_loop(){
         _playerHandler = std::make_unique<PlayerHandler>(std::get<2>(map_infos));
     }
     
+    std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
 
     while(_gameLoop){
+
+        
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
             
@@ -385,10 +412,36 @@ void Game::run_game_loop(){
 
         // If a click has happend => update click memory
         if(index != NO_CLICK)
+        {
+            _previousIndexClicked = _indexClicked;
             _indexClicked = index;
+        }
+
+        if(_previousIndexClicked != NO_CLICK) {
+            // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
+            _prevTile = (*_terrain)[_previousIndexClicked];
+            if(_previousIndexClicked == _indexClicked || _prevTile->get_unit_type()!=UT::SUBJECTS)
+            {
+                _previousIndexClicked = NO_CLICK;
+            } else { // else we check the next condition
+                _currTile = (*_terrain)[_indexClicked];
+                TT currType = _currTile->get_type();
+                if(currType != TT::PLAYER && currType != TT::NPC)
+                    _previousIndexClicked = NO_CLICK;
+            }
+            // if _previousIndexClicked is still valid we can try to move the unit
+            if(_previousIndexClicked != NO_CLICK)
+            {
+                // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
+                move_unit(_prevTile, _currTile, relatedNeighbours);
+                // whether it was successfull or not we don't want to repeat this action on the next gameloop 
+                _previousIndexClicked = NO_CLICK;
+            }
+        }
 
         // Launch the compute of related neighbours on the clicked tile
-        std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
+        relatedNeighbours->clear();
+        
         if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_type() == TT::PLAYER){
             compute_related_neighbours(relatedNeighbours, _indexClicked);
             if(closest_city(relatedNeighbours))

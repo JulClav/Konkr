@@ -104,6 +104,8 @@ class Tile
         /// @return shared_ptr to the unit on the tile
         virtual std::shared_ptr<Unit> get_unit() const { return nullptr; };
 
+        /// @brief return the player initiating the move
+        /// @return Players enum value
         virtual Players get_player() const { return Players::NPC; };
 
 };

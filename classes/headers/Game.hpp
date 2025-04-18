@@ -28,12 +28,17 @@ class Game
 
         /// @brief Index of the hexagone clicked in the grid of tiles
         int _indexClicked = NO_CLICK;
+        int _previousIndexClicked = NO_CLICK;
 
         /// @brief Width of the 2D grid : _terrain
         int _widthGrid = 0;
 
         /// @brief Height of the 2D grid : _terrain
         int _heightGrid = 0;
+        
+        /// @brief shrTile used for game logic
+        shrTile _prevTile = nullptr;
+        shrTile _currTile = nullptr;
 
         /// @brief Compute the centroid for _terrain of hexagons in the screen space
         void compute_centroid();
@@ -88,7 +93,7 @@ class Game
         /// @brief handle all type of units movements : fusion moving in their 
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
-        void move_unit(int source, int destination);
+        void move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory);
 
     public:
         /// @brief Constructor of the class

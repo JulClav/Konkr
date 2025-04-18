@@ -79,7 +79,16 @@ std::shared_ptr<Tile> TFactory::create_tile(char tile_code, char unit_code, uint
 
 }
 
-void TFactory::set_tile_pos(shrTile tile, short x, short y, int numCol, int numLines){
+void TFactory::set_tile_pos(shrTile tile, short x, short y, int numCol, int numLines) {
     tile->set_index_grid({x,y});
     tile->set_num_grid(numCol,numLines);
+}
+
+void TFactory::upgrade_subject(shrUnit unit) {
+    auto strength = unit->get_strength();
+    if(strength >= 4) // hero can't be upgraded further
+        return;
+    unit->set_strength( strength + 1 );
+    unit->set_upkeep( unit->get_upkeep()*3 );
+    return;
 }

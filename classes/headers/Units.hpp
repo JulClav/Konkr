@@ -19,7 +19,7 @@ using UT = UnitType;
 /// @brief Parent and abstract class of all units class
 class Unit {
     private:
-        const int8_t _strength;
+        int8_t _strength;
 
     public:
     Unit(int8_t strength):
@@ -32,6 +32,8 @@ class Unit {
     /// @return int8_t strength
     inline int8_t get_strength() const { return _strength; };
 
+    inline void set_strength(int8_t strength) { _strength = strength; };
+
     virtual bool can_move() const {return false;};
 
     /// @brief restore the unit's move
@@ -40,21 +42,23 @@ class Unit {
     /// @brief use the unit's move
     virtual void disable_move() {};
 
+    /// @brief return the type of the unit
+    /// @return UT enum type
     virtual UT get_type() const { return UT::ERR; };
 
     virtual void set_gold(uint16_t golds) {};
 
     virtual uint16_t get_gold() const { return 0; };
 
-    /// @brief give a unit's upkeep amount
-    /// @return  int16_t upkeep
     virtual int16_t get_upkeep() const { return 0; };
+
+    virtual void set_upkeep(int16_t upkeep) {};
 }; 
 
 /// @brief  Parent Class of units having a maintanance cost
 class UnitUpkeep: public Unit {
     private:
-        const int16_t _upkeep;
+        int16_t _upkeep;
     
     public:
         UnitUpkeep(
@@ -64,9 +68,9 @@ class UnitUpkeep: public Unit {
             Unit(strength)
         {};
         
-        /// @brief give a unit's upkeep amount
-        /// @return  int16_t upkeep
         int16_t get_upkeep() const { return _upkeep; };
+
+        void set_upkeep(int16_t upkeep) { _upkeep = upkeep; };
 
 };
 

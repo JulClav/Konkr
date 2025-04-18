@@ -8,6 +8,8 @@ enum Biome {
     FOREST,
 };
 
+using shrUnit = std::shared_ptr<Unit>;
+
 class TileUnit: public Tile {
     private:
     std::shared_ptr<Unit> _unit;

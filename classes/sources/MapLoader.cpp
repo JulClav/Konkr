@@ -1,5 +1,4 @@
 #include "MapLoader.hpp"
-#include <stdexcept>
 
 
 // Define and initialize static constants
