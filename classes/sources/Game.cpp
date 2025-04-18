@@ -339,11 +339,28 @@ int8_t Game::strongest_neighbour(int target)
     return std::max(strongestNeighbour,selfStrength);
 }
 
+void Game::move_unit(int source, int destination) {
+    // maybe directly have shared ptr insted of index if easier to implement
+    shrTile src = _terrain[source];
+    // maybe check this before calling the method ?
+    if(source == destination || src->get_unit_type() != UT::subjects)
+        return;
+    shrUnit moving_unit = src->get_unit();
+
+    //maybe check this before calling the method too ?
+    if(!moving_unit->can_move())
+        return;
+
+    // now we asserted that source unit can move, we must verify that it can move to the destination
+    shrTile dest = _terrain[destination];
+    TT dest_type = dest->get_type();
+}
+
 void Game::run_game_loop(){
     // Get the terrain from the map loader
     // get_terrain(_terrain);
 
-    // scope so loaded_terrain and map_nfos are automatically dismissed after being used
+    // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_0.txt");
         _terrain = loaded_terrain;
