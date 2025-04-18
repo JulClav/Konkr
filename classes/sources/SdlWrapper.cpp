@@ -244,10 +244,10 @@ void SdlWrapper::update_renderer(){
 }
 
 
-RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<vectori16Point>>> boxDetection){
-    auto lambda_click_inside_box = [](std::unique_ptr<vectori16Point> box, int clickX, int clickY){
-        i16Point p1 = (*box)[0];
-        i16Point p2 = (*box)[1];
+RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection){
+    auto lambda_click_inside_box = [](std::unique_ptr<Box> box, int clickX, int clickY){
+        i16Point p1 = box->coords[0];
+        i16Point p2 = box->coords[1];
 
         return (clickX >= p1.x && clickY >= p1.y && clickY <= p2.y && clickX <= p2.x);
     };
@@ -265,7 +265,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
             int x, y;
             SDL_GetMouseState(&x, &y);
             bool boxClicked = false;
-            for(std::vector<std::unique_ptr<vectori16Point>>::iterator it = boxDetection->begin(); it != boxDetection->end(); ++it){ 
+            for(std::vector<std::unique_ptr<Box>>::iterator it = boxDetection->begin(); it != boxDetection->end(); ++it){ 
                 bool isClicked = lambda_click_inside_box(std::move(*it), x, y);
                 if(isClicked){
                     std::cout << "click detect" << std::endl;
@@ -334,7 +334,7 @@ void SdlWrapper::destroy_window(){
 ////////////////////////       HudDrawer       //////////////////////////
 /////////////////////////////////////////////////////////////////////////
 
-std::unique_ptr<vectori16Point> HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+std::unique_ptr<Box> HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHud.x;
     int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer;
     int16_t pxB1 = _posHuds.x;
@@ -381,11 +381,12 @@ std::unique_ptr<vectori16Point> HudDrawer::draw_status_hud(SDL_Renderer* rendere
         draw_rounded_rect(renderer, pxHud, pyHud, _sizeHud.x, _sizeHud.y, 5, color, 255);
     }
 
-    std::unique_ptr<vectori16Point> detectZone = std::make_unique<vectori16Point>();
-    (*detectZone) = {
+    std::unique_ptr<Box> detectZone = std::make_unique<Box>();
+    detectZone->coords = {
         {static_cast<int16_t>(pxButton+_brownBorder.x), static_cast<int16_t>(pyB2+_brownBorder.y)}, 
         {static_cast<int16_t>(pxButton+_brownBorder.x+widthButton3), static_cast<int16_t>(pyB2+_brownBorder.y+heightButton3)}
     };
+    detectZone->name = CLOSE_STATUS_BAR;
     return std::move(detectZone);
 }
 

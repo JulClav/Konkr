@@ -363,8 +363,8 @@ void Game::run_game_loop(){
 
     while(_gameLoop){
         // Get vector from the previous loop, save on another vector to process it in this loop and clear it for the next one
-        std::unique_ptr<std::vector<std::unique_ptr<vectori16Point>>> boxDetection = std::make_unique<std::vector<std::unique_ptr<vectori16Point>>>();
-        for(std::vector<std::unique_ptr<vectori16Point>>::iterator it = _boxToDetect->begin(); it != _boxToDetect->end(); ++it){
+        std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection = std::make_unique<std::vector<std::unique_ptr<Box>>>();
+        for(std::vector<std::unique_ptr<Box>>::iterator it = _boxToDetect->begin(); it != _boxToDetect->end(); ++it){
             boxDetection->push_back(std::move(*it));
         };
         _boxToDetect->clear();
@@ -432,7 +432,7 @@ void Game::run_game_loop(){
         draw_terrain(_terrain, false, false, false); // Foreground (with colors)
 
         // Draw HUDs
-        std::unique_ptr<vectori16Point> clickDetect = _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
+        std::unique_ptr<Box> clickDetect = _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
         _boxToDetect->push_back(std::move(clickDetect));
 
         // Update the renderer

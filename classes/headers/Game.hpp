@@ -27,7 +27,7 @@ class Game
         /// @brief 1 dimensional vector of shared pointer of tiles that represent a 2D grid of hexagons
         std::shared_ptr<vecShrTile> _terrain;
 
-        std::shared_ptr<std::vector<std::unique_ptr<vectori16Point>>> _boxToDetect = std::make_shared<std::vector<std::unique_ptr<vectori16Point>>>();
+        std::shared_ptr<std::vector<std::unique_ptr<Box>>> _boxToDetect = std::make_shared<std::vector<std::unique_ptr<Box>>>();
 
         /// @brief Index of the hexagone clicked in the grid of tiles
         int _indexClicked = NO_CLICK;
