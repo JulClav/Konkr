@@ -13,7 +13,7 @@
 
 #include <string>
 
-#define DEBUG
+// #define DEBUG
 #define GAP_COLOR_PLAYER 2
 
 /// @brief A enumeration of a type of tiles

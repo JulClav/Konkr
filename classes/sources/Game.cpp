@@ -343,7 +343,7 @@ void Game::move_unit(const shrTile& src, int destIndex, std::shared_ptr<vecShrTi
             return;
         }
         
-        if (movingUnit->get_strength() <= strongest_neighbour(dest) )
+        if (movingUnit->get_strength() <= strongest_neighbour(dest) && movingUnit->get_strength() != 4)
         {
             return;
         }
