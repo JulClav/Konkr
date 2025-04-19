@@ -47,8 +47,9 @@ class TilePlayer: public TileUnit {
                     TileUnit{static_cast<ColorEnum>(ColorEnum::COLOR1 + (player*GAP_COLOR_PLAYER)),unit}
         {}
 
-        Players get_player() const override {return _player;};
+        Players get_player() const override { return _player; };
 
+        void set_player(Players player) override { _player = player; };
 
 };
 

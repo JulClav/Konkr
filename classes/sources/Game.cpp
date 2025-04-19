@@ -199,7 +199,7 @@ void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBack
 }
 
 
-void Game::compute_related_neighbours(std::shared_ptr<vecShrTile> relatedNeighbours,std::shared_ptr<vecShrTile> frontieres, int target){
+void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontieres, int target){
     std::unique_ptr<vecShrTile> candidates = std::make_unique<vecShrTile>();
     std::unique_ptr<vecShrTile> validated = std::make_unique<vecShrTile>();
 
@@ -240,6 +240,17 @@ void Game::compute_related_neighbours(std::shared_ptr<vecShrTile> relatedNeighbo
             }
         }
     }
+
+    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(),
+        [](const shrTile& tile){
+            tile->set_already_seen_gl(false);
+        });
+    std::for_each(frontieres->begin(),frontieres->end(),
+        [](const shrTile& tile){
+            tile->set_already_seen_gl(false);
+            
+        });
+    
 }
 
 std::shared_ptr<Tile> Game::closest_city(std::shared_ptr<vecShrTile> compoConnexe) {
@@ -287,8 +298,9 @@ int8_t Game::strongest_neighbour(shrTile currTile)
     return std::max(strongestNeighbour,selfStrength);
 }
 
-void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres) {
+void Game::move_unit(shrTile src, int destIndex, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres) {
     shrUnit movingUnit = src->get_unit();
+    shrTile dest = (*_terrain)[destIndex];
 
     //maybe check this before calling the method too ?
     if(!movingUnit->can_move())
@@ -316,21 +328,26 @@ void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> conn
         } else if (destUT == UT::SUBJECTS && destUnit->get_strength() == movingUnit->get_strength()) { // a subject of the same strength is here we can fuse the units
             if(TFactory::upgrade_subject(dest->get_unit()))
                 src -> set_unit(nullptr);
-        } else {
-            // something the unit can't interact with is already there
+        } else if (destUT == UT::BANDIT){
+            dest->set_unit(movingUnit);
+            src->set_unit(nullptr);
+            movingUnit->disable_move();
             return;
         }
     } else { // trying to prey on ennemy territory
         auto it = std::find((*frontieres).begin(),(*frontieres).end(),dest);
         // if dest tile isn't in frontiere we can't move to it
         if(it == (*frontieres).end())
+        {
             return;
+        }
         
         if (movingUnit->get_strength() <= strongest_neighbour(dest) )
-        return;
-
+        {
+            return;
+        }
         // TODO implment case where ennemy unit is whithin palissades
-        TFactory::overtake(src,dest);
+        TFactory::overtake(src,_terrain,_indexClicked);
     }
 }
 
@@ -397,7 +414,7 @@ void Game::run_game_loop(){
             if(_previousIndexClicked >= VALID_CLICK_LOWER)
             {
                 // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
-                move_unit(_prevTile, _currTile, relatedNeighbours, frontieres);
+                move_unit(_prevTile, _indexClicked, relatedNeighbours, frontieres);
                 // whether it was successfull or not we don't want to repeat this action on the next gameloop 
                 _previousIndexClicked = NO_CLICK;
             }
@@ -410,8 +427,11 @@ void Game::run_game_loop(){
         if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_type() == TT::PLAYER){
             compute_related_neighbours(relatedNeighbours, frontieres, _indexClicked);
             if(closest_city(relatedNeighbours))
+            {
                 make_highlight(relatedNeighbours);
-            make_highlight(frontieres);
+                make_highlight(frontieres);
+            }
+                
         }
         // Clear the renderer with the color of the ocean
         _sdlWrapper->clear_renderer(EMPTY);

@@ -1,4 +1,5 @@
 #include "TileFactory.hpp"
+
 std::shared_ptr<Tile> TFactory::create_tile(char tile_code, char unit_code, uint16_t coins,int8_t nb_players) {
 
     if(tile_code == TileEnum::T_NOOWN && (unit_code != UnitEnum::U_BANDIT && unit_code != UnitEnum::U_CITY && unit_code != UnitEnum::U_EMPTY))
@@ -92,3 +93,33 @@ bool TFactory::upgrade_subject(shrUnit unit) {
     unit->set_upkeep( unit->get_upkeep()*3 );
     return true;
 }
+
+void TFactory::copy_pos_infos(shrTile copied,shrTile dest) {
+    dest->set_centroid(copied->get_centroid());
+    dest->set_index_grid(copied->get_index_grid());
+    dest->set_num_grid(copied->get_num_col(),copied->get_num_lines());
+    return;
+}
+
+void TFactory::overtake(shrTile taking, std::shared_ptr<vecShrTile> terrain,int takenIndex) {
+    shrTile targetTile = (*terrain)[takenIndex];
+    if(targetTile->get_player() == Players::NPC) {
+        shrUnit ut = taking->get_unit();
+        (*terrain)[takenIndex].reset(new TilePlayer(taking->get_player(),ut));
+        copy_pos_infos(targetTile,(*terrain)[takenIndex]);
+
+        taking->set_unit(nullptr);
+        ut->disable_move();
+    } else {
+        Players ruling = taking->get_player();
+        targetTile->set_player(ruling);
+        targetTile->set_color(static_cast<ColorEnum>((ColorEnum::COLOR1 + (ruling*GAP_COLOR_PLAYER))) );
+    
+        shrUnit ut = taking->get_unit();
+        targetTile->set_unit(ut);
+        taking->set_unit(nullptr);
+        ut->disable_move();
+    }
+
+} 
+

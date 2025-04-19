@@ -2,6 +2,8 @@
 #define UNITS_H
 
 #include <cstdint>
+#include <string>
+
 
 enum class UnitType {
     EMPTY,
@@ -12,6 +14,8 @@ enum class UnitType {
     TOWER,
     SUBJECTS /// if we want a class for each type of warriors we can chaneg this into 4 different types
 };
+
+std::string to_string(UnitType unitType);
 
 using UT = UnitType;
 

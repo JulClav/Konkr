@@ -34,8 +34,25 @@ class TFactory {
     /// @param numLines Line size of the grid
     static void set_tile_pos(shrTile tile, short x, short y, int numCol, int numLines);
 
+    /// @brief promote a subject to it's next stage
+    /// @param unit the unit to promote
+    /// @return true if the promotion was sucessfull, false in any other cases
     static bool upgrade_subject(shrUnit unit);
+
+    /// @brief copy centroid, index grid and grid infos
+    /// @param copied source of the copy
+    /// @param dest tile on which infos are copied
+    static void copy_pos_infos(shrTile copied,shrTile dest);
+
+    /// @brief make a tile take over another tile
+    /// @param taking the tile taking possession taking should always be a playerTile
+    /// @param taken the tile being taken
+    static void overtake(shrTile taking, std::shared_ptr<vecShrTile> terrain,int takenIndex);
+
+
 };
+
+
 
 
 

@@ -19,6 +19,10 @@ enum Players {
     NPC,
 };
 
+std::string to_string(Players player);
+
+std::string to_string(TType type);
+
 using TT = TType;
 class Tile;
 
@@ -57,7 +61,8 @@ class Tile
 
         operator std::string() const {
             return "pos : " + std::to_string(_indexGrid.x) + ":" + std::to_string(_indexGrid.y) +
-               " on grid : [" + std::to_string(_numCol) + "," + std::to_string(_numLines) + "]";
+               " on grid : [" + std::to_string(_numCol) + "," + std::to_string(_numLines) + "] Tile Type : " 
+               + to_string(get_type()) + " Player : " + to_string(get_player()) +  " Unit : " + to_string(get_unit_type());
         }
         
         int get_num_col() const;
@@ -104,9 +109,13 @@ class Tile
         /// @return shared_ptr to the unit on the tile
         virtual std::shared_ptr<Unit> get_unit() const { return nullptr; };
 
-        /// @brief return the player initiating the move
+        /// @brief return the player on the tile
         /// @return Players enum value
         virtual Players get_player() const { return Players::NPC; };
+
+        /// @brief set the player on the tile
+        /// @param player the new player owning the tile
+        virtual void set_player(Players player) { };
 
 };
 

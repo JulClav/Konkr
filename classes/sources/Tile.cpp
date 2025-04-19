@@ -7,6 +7,28 @@ Tile::Tile(ColorEnum color, i16Point index){
 
 Tile::~Tile(){}
 
+std::string to_string(TType type) {
+    switch (type) {
+        case TType::EMPTY: return "EMPTY";
+        case TType::SCENERY: return "SCENERY";
+        case TType::PLAYER: return "PLAYER";
+        case TType::NPC: return "NPC";
+        default: return "UNKNOWN";
+    }
+}
+
+std::string to_string(Players player) {
+    switch (player) {
+        case Players::PLAYER1: return "PLAYER1";
+        case Players::PLAYER2: return "PLAYER2";
+        case Players::PLAYER3: return "PLAYER3";
+        case Players::PLAYER4: return "PLAYER4";
+        case Players::NPC: return "NPC";
+        default: return "UNKNOWN";
+    }
+}
+
+
 
 int Tile::get_num_col() const {return _numCol;}
 
@@ -34,7 +56,8 @@ void Tile::set_highlight(bool highlight){_highlight = highlight;}
 
 #ifdef DEBUG
 std::ostream& operator<<(std::ostream& os, const Tile& tile) {
-    os << "grid pos : " <<  tile.get_index_grid() << " on a (" << tile.get_num_col() << "," << tile.get_num_lines() << ") grid";
+    os << "grid pos : " <<  tile.get_index_grid() << " on a (" << tile.get_num_col() << "," << tile.get_num_lines() << ") grid  Tile Type : " 
+        << to_string(tile.get_type()) << " Player : " << to_string(tile.get_player()) <<  " Unit : " << to_string(tile.get_unit_type());
     return os;
 }
 #endif
