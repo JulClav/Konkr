@@ -87,12 +87,12 @@ class Game
         /// @brief return the strongest neighbour among neighbour having the same player type than the target tile (including himself)
         /// @param target the tile we want the strongest neighbour from
         /// @return a int8_t strength value
-        int8_t strongest_neighbour(int target);
+        int8_t strongest_neighbour(shrTile currTile);
 
         /// @brief handle all type of units movements : fusion moving in their 
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
-        void move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory);
+        void move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres);
 
         void temp_init();
 

@@ -263,16 +263,9 @@ void Game::make_highlight(std::shared_ptr<vecShrTile> vectorOfTiles){
     );
 }
 
-int8_t Game::strongest_neighbour(int target)
+int8_t Game::strongest_neighbour(shrTile currTile)
 {
-    shrTile currTile = (*_terrain)[target];
-    if(!currTile)
-        return std::numeric_limits<int8_t>::max();
-        // no tile math target
-    
     int8_t selfStrength = currTile->get_strength();
-    std::cout << "self strength : " << static_cast<int>(selfStrength) ;
-
 
     i16Point index = currTile->get_index_grid();
     auto neighbours_ptr = get_6_neighbours(index.x,index.y);
@@ -291,11 +284,10 @@ int8_t Game::strongest_neighbour(int target)
         return selfStrength;
 
     int8_t strongestNeighbour = (*strongest_tile_it)->get_strength();
-    std::cout << " , strongest neighbour : " << static_cast<int>(strongestNeighbour) << std::endl;
     return std::max(strongestNeighbour,selfStrength);
 }
 
-void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory) {
+void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres) {
     shrUnit movingUnit = src->get_unit();
 
     //maybe check this before calling the method too ?
@@ -329,9 +321,16 @@ void Game::move_unit(shrTile src, shrTile dest, std::shared_ptr<vecShrTile> conn
             return;
         }
     } else { // trying to prey on ennemy territory
-        // TODO 
+        auto it = std::find((*frontieres).begin(),(*frontieres).end(),dest);
+        // if dest tile isn't in frontiere we can't move to it
+        if(it == (*frontieres).end())
+            return;
+        
+        if (movingUnit->get_strength() <= strongest_neighbour(dest) )
         return;
 
+        // TODO implment case where ennemy unit is whithin palissades
+        TFactory::overtake(src,dest);
     }
 }
 
@@ -356,13 +355,14 @@ void Game::run_game_loop(){
         _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
         _PlayerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
+        temp_init();
     }
     
     std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
     std::shared_ptr<vecShrTile> frontieres = std::make_shared<vecShrTile>();
 
     while(_gameLoop){
-        temp_init();
+        
 
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
@@ -397,7 +397,7 @@ void Game::run_game_loop(){
             if(_previousIndexClicked >= VALID_CLICK_LOWER)
             {
                 // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
-                move_unit(_prevTile, _currTile, relatedNeighbours);
+                move_unit(_prevTile, _currTile, relatedNeighbours, frontieres);
                 // whether it was successfull or not we don't want to repeat this action on the next gameloop 
                 _previousIndexClicked = NO_CLICK;
             }
