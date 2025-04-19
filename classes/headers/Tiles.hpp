@@ -67,6 +67,8 @@ class TileScenery : public Tile {
             Tile(ColorEnum::EMPTY,{0,0})
         {}
         ~TileScenery() = default;
+
+        TT get_type() const override { return TT::SCENERY; };
 };
 
 /// @brief Tile unowned by players, bandit can set their camp in these
@@ -77,6 +79,8 @@ class TileUnowned : public TileUnit {
         {}
 
         ~TileUnowned() = default;
+
+        TT get_type() const override { return TT::NPC; };
 };
 
 

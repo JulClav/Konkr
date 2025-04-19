@@ -98,9 +98,18 @@ class UnitVault : public Unit {
 
 /// @brief Bandit
 class UnitBandit : public Unit {
+    private:
+        bool _alreadyMoved;
+
     public:
         UnitBandit() : Unit(0) {};
         ~UnitBandit() = default;
+
+        bool can_move() const override { return _alreadyMoved; };
+
+        void enable_move() override { _alreadyMoved = true; };
+
+        void disable_move() override { _alreadyMoved = false; };
 
         UT get_type() const override  { return UT::BANDIT; };
 };

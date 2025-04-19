@@ -3,6 +3,7 @@
 Game::Game(){
     _sdlWrapper = std::make_unique<SdlWrapper>(1024,728);
     _sdlWrapper->init_window();   
+    srand(time(0));
 }
 
 Game::~Game(){}
@@ -199,13 +200,13 @@ void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBack
 }
 
 
-void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontieres, int target){
+void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontieres,const shrTile& target){
     std::unique_ptr<vecShrTile> candidates = std::make_unique<vecShrTile>();
     std::unique_ptr<vecShrTile> validated = std::make_unique<vecShrTile>();
 
-    validated->push_back((*_terrain)[target]);
-    ColorEnum targetColor = (*_terrain)[target]->get_color();
-    (*_terrain)[target]->set_already_seen_gl(true);
+    validated->push_back(target);
+    ColorEnum targetColor = target->get_color();
+    target->set_already_seen_gl(true);
 
     while(validated->size() != 0){
         while(validated->size() != 0){
@@ -298,7 +299,7 @@ int8_t Game::strongest_neighbour(shrTile currTile)
     return std::max(strongestNeighbour,selfStrength);
 }
 
-void Game::move_unit(shrTile src, int destIndex, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres) {
+void Game::move_unit(const shrTile& src, int destIndex, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres) {
     shrUnit movingUnit = src->get_unit();
     shrTile dest = (*_terrain)[destIndex];
 
@@ -351,14 +352,51 @@ void Game::move_unit(shrTile src, int destIndex, std::shared_ptr<vecShrTile> con
     }
 }
 
+void Game::bandit_move(const shrTile& banditTile){
+    if(! (banditTile->get_unit()->can_move()) )
+        return;
+    
+        
+    i16Point vIndex = banditTile->get_index_grid();
+    std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(vIndex.x,vIndex.y);
+    std::unique_ptr<vecShrTile> bestTiles = std::make_unique<vecShrTile>();
+    std::unique_ptr<vecShrTile> possibleTiles = std::make_unique<vecShrTile>();
+
+    for(const shrTile& tile : *neighbours) {
+        // need also to verify there are no palissades
+        if( tile->get_type()!= TT::SCENERY && tile->get_unit_type() == UT::EMPTY && strongest_neighbour( tile ) <= 1 )
+        {
+            if( /* check connection to a city */ true) {
+                bestTiles->push_back(tile);
+            } else {
+                possibleTiles->push_back(tile);
+            }
+        }
+    }
+
+    shrTile destTile = nullptr;
+    if(bestTiles->size() >= 1){
+        destTile = (*bestTiles)[rand() % bestTiles->size()];
+    } else if (possibleTiles->size()  >= 1) {
+        destTile = (*possibleTiles)[rand() % possibleTiles->size()];
+    }
+
+    if(destTile != nullptr) {
+        banditTile->get_unit()->disable_move();
+        destTile->set_unit(banditTile->get_unit());
+        banditTile->set_unit(nullptr);
+    }
+}
+
 void Game::temp_init(){
     std::for_each((*_terrain).begin(),(*_terrain).end(),
                 [](shrTile tile){
-                if(tile->get_unit_type() == UT::SUBJECTS)
+                if(tile->get_unit_type() != UT::EMPTY)
                     tile->get_unit()->enable_move();
             }
         );  
 }
+
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
@@ -385,8 +423,6 @@ void Game::run_game_loop(){
             boxDetection->push_back(std::move(*it));
         };
         _boxToDetect->clear();
-
-        temp_init();
 
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
@@ -431,13 +467,20 @@ void Game::run_game_loop(){
         relatedNeighbours->clear();
         frontieres->clear();
 
-        if(_indexClicked >= 0 && (*_terrain)[_indexClicked]->get_type() == TT::PLAYER){
-            compute_related_neighbours(relatedNeighbours, frontieres, _indexClicked);
-            if(closest_city(relatedNeighbours))
-            {
-                make_highlight(relatedNeighbours);
-                make_highlight(frontieres);
+        if(_indexClicked >= 0){
+            if ((*_terrain)[_indexClicked]->get_type() == TT::PLAYER) {
+                compute_related_neighbours(relatedNeighbours, frontieres, (*_terrain)[_indexClicked]);
+                if(closest_city(relatedNeighbours))
+                {
+                    make_highlight(relatedNeighbours);
+                    make_highlight(frontieres);
+                }
             }
+            // test purpose only
+            // if ((*_terrain)[_indexClicked]->get_unit_type() == UT::BANDIT) {
+            //     bandit_move((*_terrain)[_indexClicked]);
+            // }
+            
                 
         }
         // Clear the renderer with the color of the ocean

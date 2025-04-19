@@ -12,6 +12,7 @@
 #define EMPTY_CLICK -1
 #define VALID_CLICK_LOWER 0
 
+// TODO put this in the right place
 enum ActionType {
     PROMOTION,
     OVERTAKING,
@@ -82,7 +83,7 @@ class Game
         /// @param relatedNeighbours Reference to a vector of shared tiles to which the related tiles will be added.
         /// @param frontieres Reference to a vector of shared tiles to which the frontieres tiles are added.
         /// @param target Target index of the hexagon in _terrain
-        void compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontieres, int target);
+        void compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontieres, const shrTile& target);
 
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
         /// @param vectorOfTiles 
@@ -101,9 +102,13 @@ class Game
         /// @brief handle all type of units movements : fusion moving in their 
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
-        void move_unit(shrTile src, int destIndex, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres);
+        void move_unit(const shrTile& src, int destIndex, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres);
 
-        void rewind_move_unit(shrTile src,shrTile dest, shrUnit srcUnit, shrUnit dstUnit);
+        // void rewind_move_unit(ActionEnum action );
+
+        /// @brief if possible make a bandit move to a neighbour tile
+        /// @param target the tile on which the bandit stand
+        void bandit_move(const shrTile& target);
 
         void temp_init();
 
