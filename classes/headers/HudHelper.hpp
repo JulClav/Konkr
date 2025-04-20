@@ -24,7 +24,12 @@ class TextureHelper{
         ~TextureHelper() = default;
         
         void load_all(SDL_Renderer* renderer);
-        void free_all();
+        void free_all(){
+            for(auto [id, tex] : _texturesLoader){
+                SDL_DestroyTexture(tex);
+            }
+        }
+        
         void display_texture(SDL_Renderer* renderer, std::string tex_key, 
             i16Point center, vec2_t<float> offset, float wFactor, float hFactor, 
             bool affectedByZoom, float zoomFactor
@@ -32,13 +37,15 @@ class TextureHelper{
         void increase_zoom(int16_t step){_zoom += step;}
         void decrease_zoom(int16_t step){_zoom -= step;}
 
+        i16Point get_size_texture(std::string tex_key);
+
     private:
         std::string _assetsPath = "assets/";
         std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
         int16_t _zoom = 0;
 
         void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
-        SDL_Texture* get_texture(std::string id){return _texturesLoader[id];}
+        SDL_Texture* get_texture(std::string id);
 };
 #endif
 
@@ -78,7 +85,7 @@ class Hud{
         virtual void change_status(){_statusOpenClose = !_statusOpenClose;}
 
     protected:
-        bool _statusOpenClose; // false -> close | true -> oepn
+        bool _statusOpenClose; // false -> close | true -> open
         i16Point _topLeftPos = {0,0};
 };
 
@@ -119,13 +126,19 @@ class HudMoving : public Hud{
 
 
 /// @brief Helper of the SdlWrapper to draw HUDs
-class HudDrawer{
+class HudHelper{
     public:
-        HudDrawer(std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, std::shared_ptr<TextureHelper> texHelper, int8_t nbOfPlayer);
-        ~HudDrawer() = default;
+        HudHelper(
+            std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, 
+            std::shared_ptr<TextureHelper> texHelper, 
+            int8_t nbOfPlayer,
+            uint widthW, uint heightW
+        );
+        ~HudHelper() = default;
 
         std::unique_ptr<Box> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
+        std::unique_ptr<Box> draw_turn_button(SDL_Renderer* renderer);
 
         void changeStatus(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
@@ -142,4 +155,6 @@ class HudDrawer{
         vect _sizeHud = {200,100};
         vect _sizeButton = {30,28};
         uint8_t _radiusRoundedRect = 5;
+
+        int _sizeFactorTurnButton = 1;
 };

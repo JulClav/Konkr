@@ -1,12 +1,15 @@
 #include "HudHelper.hpp"
 
 /////////////////////////////////////////////////////////////////////////
-////////////////////////       HudDrawer       //////////////////////////
+////////////////////////       HudHelper       //////////////////////////
 /////////////////////////////////////////////////////////////////////////
 
-HudDrawer::HudDrawer(std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, std::shared_ptr<TextureHelper> texHelper, int8_t nbOfPlayer)
-: _colorsUtils {colorsUtils},
-_texHelper {texHelper}
+HudHelper::HudHelper(
+    std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, 
+    std::shared_ptr<TextureHelper> texHelper, 
+    int8_t nbOfPlayer,
+    uint widthW, uint heightW
+) : _colorsUtils {colorsUtils}, _texHelper {texHelper}
 {
     _hudStatus = std::make_unique<std::map<BoxName, std::unique_ptr<Hud>>>();
 
@@ -26,13 +29,13 @@ _texHelper {texHelper}
                 break;
             }
             case TURN_BUTTON:
-                (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){0,0});
+                (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){static_cast<int16_t>(widthW/2+200),static_cast<int16_t>(heightW*0.9f)});
                 break;
             case REWIND_BUTTON:
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){0,0});
                 break;
             default:{
-                std::cerr << "HudDrawer::HudDrawer : switch on enum BoxName has failed." << std::endl;
+                std::cerr << "HudHelper::HudHelper : switch on enum BoxName has failed." << std::endl;
                 exit(1);
                 break;
             }
@@ -40,7 +43,7 @@ _texHelper {texHelper}
     }          
 };
 
-std::unique_ptr<Box> HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHud.x;
     int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer;
     i16Point topLeftPos = (*_hudStatus)[STATUS_BAR]->get_current_pos();
@@ -98,7 +101,7 @@ std::unique_ptr<Box> HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t n
     return std::move(detectZone);
 }
 
-void HudDrawer::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){
+void HudHelper::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){
     roundedBoxRGBA(
         renderer,
         px, py, // x1 y1
@@ -108,6 +111,34 @@ void HudDrawer::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py
     );
 }
 
+
+std::unique_ptr<Box> HudHelper::draw_turn_button(SDL_Renderer* renderer){
+    std::string texName = "button_next_turn";
+
+    i16Point posTopLeft = (*_hudStatus)[TURN_BUTTON]->get_current_pos();
+    i16Point size = _texHelper->get_size_texture(texName);
+    float widthFactor = 1.f;
+    float heightFactor = 1.f;
+    size.x = static_cast<int16_t>(size.x*widthFactor);
+    size.y = static_cast<int16_t>(size.y*heightFactor);
+
+    _texHelper->display_texture(
+        renderer, texName, 
+        posTopLeft + (size/2), // Center
+        {0,0},  // Offset
+        widthFactor, heightFactor, // width factor and height factor
+        false, // Is it affected by zoom?
+        0 // Zoom step factor
+    );
+
+    std::unique_ptr<Box> detectZone = std::make_unique<Box>();
+    detectZone->coords = {
+        posTopLeft, 
+        posTopLeft+size
+    };
+    detectZone->name = TURN_BUTTON;
+    return std::move(detectZone);
+}
 
 
 /////////////////////////////////////////////////////////////////////////
@@ -160,7 +191,7 @@ i16Point HudMoving::get_current_pos(){
 /////////////////////////////////////////////////////////////////////////
 
 void TextureHelper::load_all(SDL_Renderer* renderer){
-    std::cout << "Load textures...";
+    std::cout << "Loading textures...";
 
     for (const auto & entry : std::filesystem::directory_iterator("assets/")){
         std::string path = entry.path();
@@ -173,14 +204,7 @@ void TextureHelper::load_all(SDL_Renderer* renderer){
         load_texture(renderer, filenameWithoutFormat, filename);
     }
 
-    std::cout << "OK" << std::endl;
-}
-
-
-void TextureHelper::free_all(){
-    for(auto [id, tex] : _texturesLoader){
-        SDL_DestroyTexture(tex);
-    }
+    std::cout << "OK";
 }
 
 
@@ -203,11 +227,30 @@ void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::st
 }
 
 
-void TextureHelper::display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, vec2_t<float> offset, float wFactor, float hFactor, bool affectedByZoom, float zoomFactor){
+SDL_Texture* TextureHelper::get_texture(std::string id){
+    SDL_Texture* tex = _texturesLoader[id];
+    if(tex == nullptr){
+        std::cerr << "TextureHelper::load_texture : The given texture id \"" << id << "\" don't exist." << std::endl;
+        exit(1);
+    }
+    return tex;
+}
+
+
+i16Point TextureHelper::get_size_texture(std::string tex_key){
     SDL_Texture* tex = get_texture(tex_key);
 
     int width, height;
     SDL_QueryTexture(tex, nullptr, nullptr, &width, &height);
+    return {static_cast<int16_t>(width),static_cast<int16_t>(height)};
+}
+
+
+void TextureHelper::display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, vec2_t<float> offset, float wFactor, float hFactor, bool affectedByZoom, float zoomFactor){
+    SDL_Texture* tex = get_texture(tex_key);
+    i16Point dim = get_size_texture(tex_key);
+
+    int width = dim.x; int height = dim.y;
 
     i16Point size = {static_cast<int16_t>(width*wFactor), static_cast<int16_t>(height*hFactor)};
     if(affectedByZoom)

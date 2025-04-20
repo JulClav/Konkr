@@ -133,7 +133,7 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(const shrTile& currTile){
     int numLines = index.y;
     std::unique_ptr<vecShrTile> neighbours = std::make_unique<vecShrTile>(); // Start the one at South East then anti clockwise
     neighbours->reserve(6);
-    shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_PlayerHelper->get_nb_players());
+    shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_playerHelper->get_nb_players());
     TFactory::set_tile_pos(emptyTile,-1,-1,0,0);
 
     if(numLines%2 == 1){
@@ -465,22 +465,29 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-
+    
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
+        std::cout << "Loading the map...";
         auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_1.txt");
         _terrain = loaded_terrain;
+        std::cout << "OK" << std::endl;
         
     // TODO think about changing the way this is done
+        std::cout << "Initialization of classes...";
         _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
         
-        _PlayerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
-
+        _playerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
+        std::cout << "OK" << std::endl;
+        
+        std::cout << "Initialization of the SDL2 window...{";
         _sdlWrapper = std::make_unique<SdlWrapper>(1024, 728, std::get<2>(map_infos));
         _sdlWrapper->init_window();   
         temp_init();
+        std::cout << "}OK" << std::endl;
     }
+    
     
     std::shared_ptr<vecShrTile> relatedNeighbours = std::make_shared<vecShrTile>();
     std::shared_ptr<vecShrTile> frontieres = std::make_shared<vecShrTile>();
@@ -499,14 +506,19 @@ void Game::run_game_loop(){
         // Process the inputs with the SDL wrapper
         RtnInputs rtn = _sdlWrapper->process_input(std::move(boxDetection));
         _gameLoop = rtn.gameLoopRun;
+        if(rtn.newTurn)
+            _playerHelper->new_turn();
 
         // Process the click from a mouse
         int index = get_index_click(rtn.click, _widthGrid, _heightGrid);
-        // If a click has happend => update click memory
-        if(index > 0)
-        {
+        // If a click has happened => update click memory
+        if(index > 0){
             _previousIndexClicked = _indexClicked;
             _indexClicked = index;
+        }
+        else if(index == EMPTY_CLICK){
+            _indexClicked = NO_CLICK;
+            _previousIndexClicked = NO_CLICK;
         }
 
         // wheck whether we should move or not
@@ -567,7 +579,9 @@ void Game::run_game_loop(){
         draw_terrain(_terrain, false, false, false); // Foreground (with colors)
 
         // Draw HUDs
-        std::unique_ptr<Box> clickDetect = _sdlWrapper->draw_turn_status_bar(_PlayerHelper->get_nb_players(),_PlayerHelper->get_players());
+        std::unique_ptr<Box> clickDetect = _sdlWrapper->draw_turn_status_bar(_playerHelper->get_nb_players(),_playerHelper->get_players());
+        _boxToDetect->push_back(std::move(clickDetect));
+        clickDetect = _sdlWrapper->draw_turn_button();
         _boxToDetect->push_back(std::move(clickDetect));
 
         // Update the renderer

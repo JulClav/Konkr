@@ -15,6 +15,8 @@ typedef struct rtn_inputs{
     bool gameLoopRun;
     /// @brief Coordinates of a click
     iPoint click;
+
+    bool newTurn;
 } RtnInputs;
 
 
@@ -41,7 +43,7 @@ class SdlWrapper{
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
 
         std::shared_ptr<TextureHelper> _texHelper;
-        std::unique_ptr<HudDrawer> _hudHelper;
+        std::unique_ptr<HudHelper> _hudHelper;
 
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60.f;
@@ -83,7 +85,11 @@ class SdlWrapper{
 
         /// @brief Clear the renderer with a color in parameter
         /// @param color An enumeration of ColorEnum that refers to a RGB color
-        void clear_renderer(ColorEnum color);
+        void clear_renderer(ColorEnum color){
+            // Draw the ocean in the background
+            SDL_SetRenderDrawColor(_renderer,(*_colorsUtils)[color][0],(*_colorsUtils)[color][1],(*_colorsUtils)[color][2],255);
+            SDL_RenderClear(_renderer);
+        }
 
         /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)
         /// @param centroid XY coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
@@ -98,8 +104,12 @@ class SdlWrapper{
             return _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
         };
 
+        std::unique_ptr<Box> draw_turn_button(){
+            return _hudHelper->draw_turn_button(_renderer);
+        }
+
         /// @brief Update the renderer
-        void update_renderer();
+        void update_renderer(){SDL_RenderPresent(_renderer);}
 
         /// @brief Processing user inputs
         /// @param boxDetection A ptr to a vector of box to check each if a click is inside one

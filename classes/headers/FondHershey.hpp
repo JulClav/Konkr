@@ -1,6 +1,9 @@
 #ifndef FOND_HERSHEY_HPP
 #define FOND_HERSHEY_HPP
 
+#define __ASCII_START_FONT 32
+// int SDL_RenderDrawLine(SDL_Renderer * renderer, int x1, int y1, int x2, int y2);
+
 int simplex[95][112] = {
     0,16, /* Ascii 32 */
    -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,

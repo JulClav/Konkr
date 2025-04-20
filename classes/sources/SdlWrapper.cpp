@@ -41,7 +41,7 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
     };
 
     _texHelper = std::make_shared<TextureHelper>();
-    _hudHelper = std::make_unique<HudDrawer>(_colorsUtils, _texHelper, nbOfPlayer);
+    _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, nbOfPlayer, _screenWidth, _screenHeight);
 }
 
 
@@ -203,7 +203,6 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
                 i16Point p = p2 + vectToCentroidII;
                 verticesHalfSphere->push_back(p);
             }
-
         }
 
         // The vertex is surrounded by a related neighhbour and a unrelated neighbour (anticlockwise)
@@ -229,18 +228,6 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
 }
 
 
-void SdlWrapper::clear_renderer(ColorEnum color){
-    // Draw the ocean in the background
-    SDL_SetRenderDrawColor(_renderer,(*_colorsUtils)[color][0],(*_colorsUtils)[color][1],(*_colorsUtils)[color][2],255);
-    SDL_RenderClear(_renderer);
-}
-
-
-void SdlWrapper::update_renderer(){
-    SDL_RenderPresent(_renderer);
-}
-
-
 RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection){
     auto lambda_click_inside_box = [](std::unique_ptr<Box> box, int clickX, int clickY){
         i16Point p1 = box->coords[0];
@@ -251,6 +238,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
 
     RtnInputs rtn;
     rtn.click = {-1,-1};
+    rtn.newTurn = false;
 
     SDL_Event event;
     while (SDL_PollEvent(&event)){
@@ -259,6 +247,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
             return rtn;
         }
         else if(event.type == SDL_MOUSEBUTTONDOWN){
+            // Process click in boxes (buttons)
             int x, y;
             SDL_GetMouseState(&x, &y);
             bool boxClicked = false;
@@ -268,6 +257,9 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
                 if(isClicked){
                     boxClicked = true;
                     _hudHelper->changeStatus(name);
+
+                    if(name == TURN_BUTTON)
+                        rtn.newTurn = true;
                 }
             }
 
