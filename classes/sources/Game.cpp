@@ -1,8 +1,6 @@
 #include "Game.hpp"
 
 Game::Game(){
-    _sdlWrapper = std::make_unique<SdlWrapper>(1024,728);
-    _sdlWrapper->init_window();   
     srand(time(0));
 }
 
@@ -409,7 +407,11 @@ void Game::run_game_loop(){
     // TODO think about changing the way this is done
         _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
+        
         _PlayerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
+
+        _sdlWrapper = std::make_unique<SdlWrapper>(1024, 728, std::get<2>(map_infos));
+        _sdlWrapper->init_window();   
         temp_init();
     }
     
@@ -480,8 +482,6 @@ void Game::run_game_loop(){
             // if ((*_terrain)[_indexClicked]->get_unit_type() == UT::BANDIT) {
             //     bandit_move((*_terrain)[_indexClicked]);
             // }
-            
-                
         }
         // Clear the renderer with the color of the ocean
         _sdlWrapper->clear_renderer(EMPTY);

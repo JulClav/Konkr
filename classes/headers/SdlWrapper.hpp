@@ -4,8 +4,8 @@
 #include <SDL.h>
 #include <SDL2_gfxPrimitives.h>
 #include <SDL2/SDL_image.h>
-#include <unordered_map>
-#include "globalInclude.hpp"
+
+#include "HudHelper.hpp"
 #include "Tile.hpp"
 #include "PlayerHelper.hpp"
 
@@ -18,18 +18,6 @@ typedef struct rtn_inputs{
 } RtnInputs;
 
 
-enum BoxName{
-    CLOSE_STATUS_BAR,
-    OPEN_STATUS_BAR,
-    TURN_BUTTON
-};
-
-typedef struct rtn_box{
-    vectori16Point coords;
-    BoxName name;
-} Box;
-
-
 enum TileType{
     TILE_NORMAL,
     TILE_HIGHLIGHT,
@@ -39,51 +27,6 @@ enum TileType{
     TILE_BACK_BORDER
 };
 
-class TextureHelper{
-    public:
-        TextureHelper(){}
-        ~TextureHelper() = default;
-        
-        void load_all(SDL_Renderer* renderer);
-        void free_all();
-        void display_texture(SDL_Renderer* renderer, std::string tex_key, 
-            i16Point center, vec2_t<float> offset, float wFactor, float hFactor, 
-            bool affectedByZoom, float zoomFactor
-        );
-        void increase_zoom(int16_t step){_zoom += step;}
-        void decrease_zoom(int16_t step){_zoom -= step;}
-
-    private:
-        std::string _assetsPath = "assets/";
-        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
-        int16_t _zoom = 0;
-
-        void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
-        SDL_Texture* get_texture(std::string id){return _texturesLoader[id];}
-};
-
-class HudDrawer{
-    public:
-        HudDrawer(std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, std::shared_ptr<TextureHelper> texHelper):
-            _colorsUtils {colorsUtils},
-            _texHelper {texHelper}
-        {};
-        ~HudDrawer() = default;
-
-        std::unique_ptr<Box> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
-        void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
-
-    private:
-        std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
-        std::shared_ptr<TextureHelper> _texHelper;
-
-        vect _blackBorder = {2,2};
-        vect _brownBorder = {3,3};
-        vect _sizeHud = {200,100};
-        vect _sizeButton = {30,28};
-        uint8_t _radiusRoundedRect = 5;
-        i16Point _posHuds = {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
-};
 
 /// @brief A wrapper of a SDL2 application
 class SdlWrapper{
@@ -130,10 +73,10 @@ class SdlWrapper{
         /// @brief Constructor of the class SdlWrapper
         /// @param width Width of the window that will be create by the wrapper
         /// @param height Height of the window that will be create by the wrapper
-        SdlWrapper(uint width, uint height);
+        SdlWrapper(uint width, uint height, int8_t nbOfPlayer);
 
         /// @brief Destructor of the class
-        ~SdlWrapper();
+        ~SdlWrapper(){destroy_window();}
 
         /// @brief Init and create a window of the size (_widthScreen,_heightScreen) center at the viewport
         void init_window();

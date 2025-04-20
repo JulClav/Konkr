@@ -61,6 +61,9 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tile.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tile.cpp)
 
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/HudHelper.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/HudHelper.cpp)
+
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 
