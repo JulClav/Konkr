@@ -481,7 +481,7 @@ void Game::run_game_loop(){
         _playerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
         std::cout << "OK" << std::endl;
         
-        std::cout << "Initialization of the SDL2 window...{";
+        std::cout << "Initialization of the SDL2 window...{" << std::endl;
         _sdlWrapper = std::make_unique<SdlWrapper>(1024, 728, std::get<2>(map_infos));
         _sdlWrapper->init_window();   
         temp_init();
@@ -581,7 +581,7 @@ void Game::run_game_loop(){
         // Draw HUDs
         std::unique_ptr<Box> clickDetect = _sdlWrapper->draw_turn_status_bar(_playerHelper->get_nb_players(),_playerHelper->get_players());
         _boxToDetect->push_back(std::move(clickDetect));
-        clickDetect = _sdlWrapper->draw_turn_button();
+        clickDetect = _sdlWrapper->draw_turn_button(_playerHelper->get_num_turn());
         _boxToDetect->push_back(std::move(clickDetect));
 
         // Update the renderer

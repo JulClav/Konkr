@@ -39,8 +39,7 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
         {COLOR4, {90,218,39}},  // LIGHT_GREEN
         {COLOR4_HIGHLIGHT, {144,255,97}}
     };
-
-    _texHelper = std::make_shared<TextureHelper>();
+ 
     _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, nbOfPlayer, _screenWidth, _screenHeight);
 }
 
@@ -56,7 +55,7 @@ void SdlWrapper::init_window(){
 }
 
 
-void SdlWrapper::draw_poly_vertices(std::unique_ptr<vectori16Point> vertices, std::vector<uint8_t> color, uint8_t alpha){
+void SdlWrapper::draw_poly_vertices(std::unique_ptr<i16PointVector> vertices, std::vector<uint8_t> color, uint8_t alpha){
     std::vector<int16_t> vx;
     std::vector<int16_t> vy;
 
@@ -70,7 +69,7 @@ void SdlWrapper::draw_poly_vertices(std::unique_ptr<vectori16Point> vertices, st
 }
 
 
-void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect){
+void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<i16PointVector>& vertices, float factorVect){
     vect vectHalfP1P3 = {static_cast<int16_t>((p2.x-p1.x)*factorVect),static_cast<int16_t>((p2.y-p1.y)*factorVect)};
     i16Point pHalf = {static_cast<int16_t>(vectHalfP1P3.x + p1.x),static_cast<int16_t>(vectHalfP1P3.y + p1.y)}; // Center of the edge between p1 and p3
     
@@ -150,7 +149,7 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
     int16_t yBackgroundOffset = (drawBackground)?((tileType == TILE_BACK_BORDER)?(yRay/5.f+2):(yRay/5.f)):((tileType == TILE_BORDER)?2:0);
     int16_t yCenter = centroid.y + yBackgroundOffset;
 
-    std::unique_ptr<vectori16Point> verticesConstruct = std::make_unique<vectori16Point>(
+    std::unique_ptr<i16PointVector> verticesConstruct = std::make_unique<i16PointVector>(
         std::initializer_list<i16Point>{ // Render from the one in the south of the hexagon, then anti-clockwise
             {               /*x*/ centroid.x, /*y*/ static_cast<int16_t>(yCenter+yRay)},
             {static_cast<int16_t>(centroid.x+adj) , static_cast<int16_t>(yCenter+opp)},
@@ -167,10 +166,10 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
     }
 
     // Compute vertices for the half sphere shape on the edges of the hexagon (to make look it rounder)
-    std::unique_ptr<vectori16Point> verticesHalfSphere = std::make_unique<vectori16Point>();
+    std::unique_ptr<i16PointVector> verticesHalfSphere = std::make_unique<i16PointVector>();
     
     int i=0;
-    for(vectori16Point::iterator it = verticesConstruct->begin(); it!=verticesConstruct->end(); ++it,i++){
+    for(i16PointVector::iterator it = verticesConstruct->begin(); it!=verticesConstruct->end(); ++it,i++){
         i16Point p1 = *it; i16Point p2 = *(std::next(it) == verticesConstruct->end() ? verticesConstruct->begin() : std::next(it));
 
         i16Point centroidNeighbourI = (*neighbours)[i]->get_centroid();
@@ -218,13 +217,57 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
     // Draw the hexagon
     draw_poly_vertices(
         std::move(verticesHalfSphere),
-        (*_colorsUtils)[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))]
-        ,alpha
+        (*_colorsUtils)[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))],
+        alpha
     );
 
     // Draw assets on the hexagon
     if((tileType == TILE_NORMAL || tileType == TILE_SHRINK) && unit != nullptr)
         draw_tile_object(unit, centroid);
+}
+
+
+void SdlWrapper::write_with_hershey_font(i16Point center, std::string message, float sizeFactor, int thickness, ColorEnum color){
+    // Compute width of the message
+    int16_t widthMessage = 0;
+    for(int i=0; i<message.size(); i++){
+        const char letter = message[i];
+        int8_t space = _fontHelper->get_space(letter);
+        widthMessage += space;
+    }
+
+    i16Point size = {widthMessage, 21};
+    size = {static_cast<int16_t>(size.x*sizeFactor), static_cast<int16_t>(size.y*sizeFactor)};
+    i16Point topLeft = center - size/2;
+
+    // Write each letter
+    int spaceOffset = 0;
+    for(int i=0; i<message.size(); i++){
+        const char letter = message[i];
+        std::unique_ptr<i8PointVector> vertices = _fontHelper->get_letter(letter);
+
+        if(vertices->size() != 0)
+            for(i8PointVector::iterator it = vertices->begin(); it != vertices->end()-1; ++it){
+                i8Point p1 = *it; i8Point p2 = *std::next(it);
+                //std::cout << "p1 (" << std::to_string(p1.x) << "," << std::to_string(p1.y) << ") | p2 (" << std::to_string(p2.x) << "," << std::to_string(p2.y) << ")" << std::endl;
+                
+                if(!((p1.x == -1 && p1.y == -1) || (p2.x == -1 && p2.y == -1))) // Skip if x=-1 or y=-1 => Pen up
+                    thickLineRGBA(
+                        _renderer,
+                        static_cast<int>(p1.x*sizeFactor + spaceOffset + topLeft.x), // p1.x
+                        static_cast<int>((size.y-p1.y*sizeFactor) + topLeft.y),      // p1.y
+                        static_cast<int>(p2.x*sizeFactor + spaceOffset + topLeft.x), // p2.x
+                        static_cast<int>((size.y-p2.y*sizeFactor) + topLeft.y),      // p2.y
+                        thickness,                      // thickness
+                        (*_colorsUtils)[color][0],  // r
+                        (*_colorsUtils)[color][1],  // g
+                        (*_colorsUtils)[color][2],  // b
+                        255                             // a
+                    );
+            }
+
+        spaceOffset += static_cast<int>(_fontHelper->get_space(letter)*sizeFactor);
+    }
 }
 
 

@@ -5,6 +5,7 @@
 #include <SDL2_gfxPrimitives.h>
 #include <SDL2/SDL_image.h>
 
+#include "FontHershey.hpp"
 #include "HudHelper.hpp"
 #include "Tile.hpp"
 #include "PlayerHelper.hpp"
@@ -42,8 +43,9 @@ class SdlWrapper{
         /// @brief Map that take in input a ColorEnum and return a RGB [0,255] vector
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
 
-        std::shared_ptr<TextureHelper> _texHelper;
-        std::unique_ptr<HudHelper> _hudHelper;
+        std::shared_ptr<TextureHelper> _texHelper = std::make_shared<TextureHelper>();;
+        std::unique_ptr<HudHelper> _hudHelper = nullptr;
+        std::unique_ptr<FontHershey> _fontHelper = std::make_unique<FontHershey>();
 
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60.f;
@@ -60,14 +62,14 @@ class SdlWrapper{
         /// @param vertices A vector of vertex, shape of the hexagon
         /// @param color Color RGB [0,255]
         /// @param alpha Alpha [0,255]
-        void draw_poly_vertices(std::unique_ptr<vectori16Point> vertices, std::vector<uint8_t> color, uint8_t alpha);
+        void draw_poly_vertices(std::unique_ptr<i16PointVector> vertices, std::vector<uint8_t> color, uint8_t alpha);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 i16Point, origin
         /// @param p2 i16Point, final
         /// @param vertices The interpolated vertices are push back in this vector of i16Point.
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
-        void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<vectori16Point>& vertices, float factorVect);
+        void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<i16PointVector>& vertices, float factorVect);
 
         void draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid);
 
@@ -104,9 +106,23 @@ class SdlWrapper{
             return _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
         };
 
-        std::unique_ptr<Box> draw_turn_button(){
+        std::unique_ptr<Box> draw_turn_button(long int numTurn){
+            if(_hudHelper != nullptr){
+                i16Point topLeftTurnButton = _hudHelper->get_size(TURN_BUTTON);
+                i16Point sizeButton = _texHelper->get_size_texture("button_next_turn");
+                write_with_hershey_font(
+                    (i16Point){static_cast<int16_t>(topLeftTurnButton.x+sizeButton.x/2),static_cast<int16_t>(topLeftTurnButton.y-20)},
+                    "Turn "+std::to_string(numTurn+1),
+                    0.6f,
+                    2,
+                    HUD_BLACK
+                );
+            }
+
             return _hudHelper->draw_turn_button(_renderer);
         }
+
+        void write_with_hershey_font(i16Point center, std::string message, float sizeFactor, int thickness, ColorEnum color);
 
         /// @brief Update the renderer
         void update_renderer(){SDL_RenderPresent(_renderer);}

@@ -10,7 +10,7 @@
 #include "globalInclude.hpp"
 #include "PlayerHelper.hpp"
 
-#define __ANIM_SPEED 5
+#define __ANIM_SPEED 8
 
 
 /////////////////////////////////////////////////////////////////////////
@@ -62,7 +62,7 @@ enum BoxName{
 };
 
 typedef struct rtn_box{
-    vectori16Point coords;
+    i16PointVector coords;
     BoxName name;
 } Box;
 
@@ -143,6 +143,10 @@ class HudHelper{
         void changeStatus(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
                 (*_hudStatus)[name]->change_status();
+        }
+
+        i16Point get_size(BoxName name){
+            return (*_hudStatus)[name]->get_current_pos();
         }
 
     private:

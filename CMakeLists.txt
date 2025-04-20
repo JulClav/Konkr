@@ -49,7 +49,9 @@ endif()
 
 # Add sources files
 target_sources(${PROJECT_NAME} PRIVATE konkr.cpp)
+
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/globalInclude.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/FontHershey.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tiles.hpp)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/TileFactory.hpp)

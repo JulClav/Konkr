@@ -191,7 +191,7 @@ i16Point HudMoving::get_current_pos(){
 /////////////////////////////////////////////////////////////////////////
 
 void TextureHelper::load_all(SDL_Renderer* renderer){
-    std::cout << "Loading textures...";
+    std::cout << "  -> Loading textures...";
 
     for (const auto & entry : std::filesystem::directory_iterator("assets/")){
         std::string path = entry.path();
@@ -204,7 +204,7 @@ void TextureHelper::load_all(SDL_Renderer* renderer){
         load_texture(renderer, filenameWithoutFormat, filename);
     }
 
-    std::cout << "OK";
+    std::cout << "OK" << std::endl ;
 }
 
 

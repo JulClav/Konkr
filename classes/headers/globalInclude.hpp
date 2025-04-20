@@ -70,8 +70,12 @@ struct vec2_t {
 
 using iPoint = vec2_t<int>;
 using i16Point = vec2_t<int16_t>;
+
+using i8Point = vec2_t<int8_t>;
+using i8PointVector = std::vector<i8Point>;
+
 using vect = vec2_t<int16_t>;
-using vectori16Point = std::vector<i16Point>;
+using i16PointVector = std::vector<i16Point>;
 
 #ifdef DEBUG
 
