@@ -112,16 +112,16 @@ void SdlWrapper::draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid)
 
             switch(strength){
                 case 1:
-                    _texHelper->display_texture(_renderer, "villager", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    _texHelper->display_texture(_renderer, "villager", centroid, {0.f,-0.25f}, 0.85f, 0.85f, true, 0.65f);
                     break;
                 case 2:
-                    _texHelper->display_texture(_renderer, "pikemen", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    _texHelper->display_texture(_renderer, "pikemen", centroid, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 case 3:
-                    _texHelper->display_texture(_renderer, "knight", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    _texHelper->display_texture(_renderer, "knight", centroid, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 case 4:
-                    _texHelper->display_texture(_renderer, "hero", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+                    _texHelper->display_texture(_renderer, "hero", centroid, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 default:
                     std::cerr << "SdlWrapper::draw_tile_object -> Try to display a unit with a strength not in [1,4]." << std::endl;

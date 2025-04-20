@@ -103,7 +103,7 @@ class SdlWrapper{
         void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit);
 
         std::unique_ptr<Box> draw_turn_status_bar(int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
-            return _hudHelper->draw_status_hud(_renderer,nbOfPlayer,players);
+            return _hudHelper->draw_status_hud(_renderer, nbOfPlayer, players);
         };
 
         std::unique_ptr<Box> draw_turn_button(long int numTurn){
@@ -123,6 +123,10 @@ class SdlWrapper{
         }
 
         void write_with_hershey_font(i16Point center, std::string message, float sizeFactor, int thickness, ColorEnum color);
+
+        void draw_pourcentage_bar(int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage){
+            _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
+        }
 
         /// @brief Update the renderer
         void update_renderer(){SDL_RenderPresent(_renderer);}

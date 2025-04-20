@@ -47,7 +47,6 @@ class TextureHelper{
         void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
         SDL_Texture* get_texture(std::string id);
 };
-#endif
 
 /////////////////////////////////////////////////////////////////////////
 ///////////////////////////       Huds       ////////////////////////////
@@ -58,6 +57,7 @@ enum BoxName{
     TURN_BUTTON,
     REWIND_BUTTON,
     CITY_STAT,
+    POURCENTAGE_BAR,
     FAKE_LAST
 };
 
@@ -88,6 +88,7 @@ class Hud{
         bool _statusOpenClose; // false -> close | true -> open
         i16Point _topLeftPos = {0,0};
 };
+
 
 class HudMoving : public Hud{
     public:
@@ -139,6 +140,7 @@ class HudHelper{
         std::unique_ptr<Box> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
         std::unique_ptr<Box> draw_turn_button(SDL_Renderer* renderer);
+        void draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
 
         void changeStatus(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
@@ -154,11 +156,20 @@ class HudHelper{
         std::shared_ptr<TextureHelper> _texHelper;
         std::unique_ptr<std::map<enum BoxName,std::unique_ptr<Hud>>> _hudStatus;
 
+        uint8_t _radiusRoundedRect = 5;
         vect _blackBorder = {2,2};
         vect _brownBorder = {3,3};
-        vect _sizeHud = {200,100};
-        vect _sizeButton = {30,28};
-        uint8_t _radiusRoundedRect = 5;
 
+        // Status bar
+        vect _sizeHudStatusBar = {200,100};
+        vect _sizeButtonStatusBar = {30,28};
+        
+        // Turn Button
         int _sizeFactorTurnButton = 1;
+
+        // Pourcentage Bar
+        i16Point _sizePourcentageBar = {450,20};
+        i16Point _centerPourcentageBar;
 };
+
+#endif

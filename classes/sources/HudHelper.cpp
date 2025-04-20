@@ -19,7 +19,7 @@ HudHelper::HudHelper(
         switch(index){
             case STATUS_BAR:{
                 i16Point topLeft =  {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
-                i16Point size = {static_cast<int16_t>(_blackBorder.x + _brownBorder.x*2 + _sizeHud.x), static_cast<int16_t>(_blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer)};
+                i16Point size = {static_cast<int16_t>(_blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x), static_cast<int16_t>(_blackBorder.y*2 + _brownBorder.y + (_sizeHudStatusBar.y+_brownBorder.y)*nbOfPlayer)};
 
                 (*_hudStatus)[index] = std::make_unique<HudMoving>(true, false, X, topLeft, size);
                 break;
@@ -29,10 +29,15 @@ HudHelper::HudHelper(
                 break;
             }
             case TURN_BUTTON:
-                (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){static_cast<int16_t>(widthW/2+200),static_cast<int16_t>(heightW*0.9f)});
+                (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){static_cast<int16_t>(widthW/2+250),static_cast<int16_t>(heightW*0.9f)});
                 break;
             case REWIND_BUTTON:
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){0,0});
+                break;
+            case POURCENTAGE_BAR:
+                _centerPourcentageBar = {static_cast<int16_t>(widthW/2),static_cast<int16_t>(heightW-_sizePourcentageBar.y/2)};
+
+                (*_hudStatus)[index] = std::make_unique<Hud>(false, _centerPourcentageBar-_sizePourcentageBar/2);
                 break;
             default:{
                 std::cerr << "HudHelper::HudHelper : switch on enum BoxName has failed." << std::endl;
@@ -43,9 +48,26 @@ HudHelper::HudHelper(
     }          
 };
 
+
+void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage){
+    // auto lambda_compute_pourcentage_rect = [](){
+
+    // }
+
+    i16Point sizeB2 = _brownBorder*2 + _sizePourcentageBar;
+    i16Point sizeB1 = _blackBorder*2 + sizeB2;
+    
+    i16Point pTopLeft1 = _centerPourcentageBar-sizeB1/2;
+    i16Point pTopLeft2 = _centerPourcentageBar-sizeB2/2;
+
+    draw_rounded_rect(renderer, pTopLeft1.x, pTopLeft1.y, sizeB1.x, sizeB1.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(renderer, pTopLeft2.x, pTopLeft2.y, sizeB2.x, sizeB2.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+}
+
+
 std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
-    int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHud.x;
-    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHud.y+_brownBorder.y)*nbOfPlayer;
+    int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x;
+    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHudStatusBar.y+_brownBorder.y)*nbOfPlayer;
     i16Point topLeftPos = (*_hudStatus)[STATUS_BAR]->get_current_pos();
     int16_t pxB1 = topLeftPos.x;
     int16_t pyB1 = topLeftPos.y;
@@ -57,16 +79,16 @@ std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t n
 
     // Hud button
     int16_t pxButton = pxB1+widthB1-_radiusRoundedRect-_brownBorder.x-_blackBorder.x;
-    int16_t widthButton1 = _blackBorder.x*2 + _brownBorder.x*2 + _sizeButton.x;
-    int16_t heightButton1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeButton.y;
+    int16_t widthButton1 = _blackBorder.x*2 + _brownBorder.x*2 + _sizeButtonStatusBar.x;
+    int16_t heightButton1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeButtonStatusBar.y;
     int16_t widthButton2 = widthButton1 - _blackBorder.x;
     int16_t heightButton2 = heightButton1 - _blackBorder.y*2;
     int16_t widthButton3 = widthButton1 - _blackBorder.x - _brownBorder.x*2;
     int16_t heightButton3 = heightButton1 - _blackBorder.y*2 - _brownBorder.y*2;
 
-    draw_rounded_rect(renderer, pxButton, pyB1, widthButton1, heightButton1, 5, (*_colorsUtils)[HUD_BLACK], 255);
-    draw_rounded_rect(renderer, pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
-    draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, 5, (*_colorsUtils)[HUD_BACK_DARK], 255);
+    draw_rounded_rect(renderer, pxButton, pyB1, widthButton1, heightButton1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(renderer, pxButton, pyB2, widthButton2, heightButton2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, _radiusRoundedRect, (*_colorsUtils)[HUD_BACK_DARK], 255);
 
     std::string textureName = ((*_hudStatus)[STATUS_BAR]->get_status() == (*_hudStatus)[STATUS_BAR]->get_status_anim())?"open_button":"cross";
     _texHelper->display_texture(
@@ -79,8 +101,8 @@ std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t n
     );
 
     // Hud background
-    draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, 5, (*_colorsUtils)[HUD_BLACK], 255);
-    draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, 5, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
 
     // Hud tab
     int16_t pxHud = pxB1+ _brownBorder.x;
@@ -88,8 +110,8 @@ std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t n
     std::vector<uint8_t> color = (*_colorsUtils)[HUD_BACK_BRIGHT];
 
     for(int id=0; id<players->size(); ++id){
-        int16_t pyHud = pyB1 + _blackBorder.y + id*(_sizeHud.y+_brownBorder.y) + _brownBorder.y;
-        draw_rounded_rect(renderer, pxHud, pyHud, _sizeHud.x, _sizeHud.y, 5, color, 255);
+        int16_t pyHud = pyB1 + _blackBorder.y + id*(_sizeHudStatusBar.y+_brownBorder.y) + _brownBorder.y;
+        draw_rounded_rect(renderer, pxHud, pyHud, _sizeHudStatusBar.x, _sizeHudStatusBar.y, _radiusRoundedRect, color, 255);
     }
 
     std::unique_ptr<Box> detectZone = std::make_unique<Box>();

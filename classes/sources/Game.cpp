@@ -463,6 +463,28 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
 } 
 
 
+std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
+    std::unique_ptr<std::vector<float>> ptrMapPColor = std::make_unique<std::vector<float>>();
+    int totalTile = 0;
+
+    for(int i=0; i<_playerHelper->get_nb_players(); ++i)
+        ptrMapPColor->push_back(0.f);
+
+    ColorEnum colorStart = COLOR1;
+    std::for_each(_terrain->begin(), _terrain->end(), 
+        [colorStart, &totalTile, &ptrMapPColor](shrTile t){
+            ColorEnum color = t->get_color();
+            if(color >= colorStart){
+                ++totalTile;
+                ++(*ptrMapPColor)[static_cast<int>((color-colorStart)/2)];
+            }
+        }
+    );
+
+    return std::move(ptrMapPColor);
+}
+
+
 void Game::run_game_loop(){
     // Get the terrain from the map loader
     
@@ -583,6 +605,8 @@ void Game::run_game_loop(){
         _boxToDetect->push_back(std::move(clickDetect));
         clickDetect = _sdlWrapper->draw_turn_button(_playerHelper->get_num_turn());
         _boxToDetect->push_back(std::move(clickDetect));
+        std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
+        _sdlWrapper->draw_pourcentage_bar(_playerHelper->get_nb_players(), std::move(colorPourcentage));
 
         // Update the renderer
         _sdlWrapper->update_renderer();

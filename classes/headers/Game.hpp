@@ -115,6 +115,8 @@ class Game
         /// @param taken the tile being taken
         void overtake(const shrTile& taking ,int takenIndex);
 
+        std::unique_ptr<std::vector<float>> get_pourcentage_color();
+
     public:
         /// @brief Constructor of the class
         Game();
