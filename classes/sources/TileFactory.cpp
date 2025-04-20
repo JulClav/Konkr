@@ -101,25 +101,5 @@ void TFactory::copy_pos_infos(shrTile copied,shrTile dest) {
     return;
 }
 
-void TFactory::overtake(shrTile taking, std::shared_ptr<vecShrTile> terrain,int takenIndex) {
-    shrTile targetTile = (*terrain)[takenIndex];
-    if(targetTile->get_player() == Players::NPC) {
-        shrUnit ut = taking->get_unit();
-        (*terrain)[takenIndex].reset(new TilePlayer(taking->get_player(),ut));
-        copy_pos_infos(targetTile,(*terrain)[takenIndex]);
 
-        taking->set_unit(nullptr);
-        ut->disable_move();
-    } else {
-        Players ruling = taking->get_player();
-        targetTile->set_player(ruling);
-        targetTile->set_color(static_cast<ColorEnum>((ColorEnum::COLOR1 + (ruling*GAP_COLOR_PLAYER))) );
-    
-        shrUnit ut = taking->get_unit();
-        targetTile->set_unit(ut);
-        taking->set_unit(nullptr);
-        ut->disable_move();
-    }
-
-} 
 

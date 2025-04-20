@@ -49,10 +49,9 @@ class Game
         void compute_centroid();
 
         /// @brief Compute and return the 6 neighbours of a hexagon
-        /// @param numCol X index of the hexagon in the grid
-        /// @param numLines Y index of the hexagon in the grid
+        /// @param currTile hexagon reference
         /// @return A shared pointer vector of the 6-neighbourhoods
-        std::unique_ptr<vecShrTile> get_6_neighbours(int numCol, int numLines);
+        std::unique_ptr<vecShrTile> get_6_neighbours(const shrTile& currTile);
 
         /// @brief Compute an index from a click position for a visual 2D array of hexagones
         /// @param click position of the click
@@ -110,6 +109,11 @@ class Game
         void bandit_move(const shrTile& target);
 
         void temp_init();
+        
+        /// @brief make a tile take over another tile
+        /// @param taking the tile taking possession taking should always be a playerTile
+        /// @param taken the tile being taken
+        void overtake(const shrTile& taking ,int takenIndex);
 
     public:
         /// @brief Constructor of the class

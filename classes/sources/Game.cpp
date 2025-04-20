@@ -96,7 +96,7 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
             return EMPTY_CLICK;
 
         // Test what is the nearest centroid of the 6 neighbours and the one computed
-        std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(qDivX, qDivY);
+        std::unique_ptr<vecShrTile> neighbours = get_6_neighbours((*_terrain)[qDivX, + qDivY*_widthGrid]);
 
         i16Point centroid = (*_terrain)[qDivX + qDivY * nbCol]->get_centroid();
         float nearestCentroid = std::sqrt(std::pow(click.x-centroid.x,2)+std::pow(click.y - centroid.y,2));
@@ -127,7 +127,10 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
 }
 
 
-std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
+std::unique_ptr<vecShrTile> Game::get_6_neighbours(const shrTile& currTile){
+    i16Point index = currTile->get_index_grid();
+    int numCol = index.x;
+    int numLines = index.y;
     std::unique_ptr<vecShrTile> neighbours = std::make_unique<vecShrTile>(); // Start the one at South East then anti clockwise
     neighbours->reserve(6);
     shrTile emptyTile = TFactory::create_tile(TileEnum::T_OCEAN,UnitEnum::U_EMPTY,-1,_PlayerHelper->get_nb_players());
@@ -162,7 +165,7 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool d
         [this, drawBackground, drawHighlight, drawBorder](shrTile tile){
             if(tile->get_color() != EMPTY){
                 // Check 6-neighbours
-                std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(tile->get_num_col(), tile->get_num_lines());
+                std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(tile);
                 
                 i16Point centroid = tile->get_centroid();
                 ColorEnum color = (drawBackground)?(drawBorder?BLACK_BORDER_TILE:MUD):(tile->get_color());
@@ -211,8 +214,7 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
             shrTile relatedTile = validated->back();
             validated->pop_back();
             
-            i16Point vIndex = relatedTile->get_index_grid();
-            std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(vIndex.x, vIndex.y);
+            std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(relatedTile);
 
             if(neighbours->size() != 0){
                 for(vecShrTile::iterator it = neighbours->begin(); it != neighbours->end(); ++it){
@@ -274,8 +276,7 @@ void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles){
 
 int8_t Game::strongest_neighbour(const shrTile& currTile)
 {
-    i16Point index = currTile->get_index_grid();
-    auto neighboursPtr = get_6_neighbours(index.x,index.y);
+    auto neighboursPtr = get_6_neighbours(currTile);
     auto neighbours = *neighboursPtr;
     neighbours.insert(neighbours.begin(),currTile);
 
@@ -294,8 +295,7 @@ int8_t Game::strongest_neighbour(const shrTile& currTile)
 }
 
 bool Game::stronghold_neighbour(const shrTile& currTile){
-    i16Point index = currTile->get_index_grid();
-    auto neighboursPtr = get_6_neighbours(index.x,index.y);
+    auto neighboursPtr = get_6_neighbours(currTile);
     auto neighbours = *neighboursPtr;
     neighbours.push_back(currTile);
     Players currPlayer = currTile->get_player();
@@ -368,8 +368,7 @@ void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
         {
             return;
         }
-        // TODO implment case where ennemy unit is whithin palissades
-        TFactory::overtake(src,_terrain,_indexClicked);
+        overtake(src,_indexClicked);
     }
 }
 
@@ -377,9 +376,7 @@ void Game::bandit_move(const shrTile& banditTile){
     if(! (banditTile->get_unit()->can_move()) )
         return;
     
-        
-    i16Point vIndex = banditTile->get_index_grid();
-    std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(vIndex.x,vIndex.y);
+    std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(banditTile);
     neighbours->push_back(banditTile);
     std::unique_ptr<vecShrTile> bestTiles = std::make_unique<vecShrTile>();
     std::unique_ptr<vecShrTile> possibleTiles = std::make_unique<vecShrTile>();
@@ -421,6 +418,49 @@ void Game::temp_init(){
             }
         );  
 }
+
+void Game::overtake(const shrTile& taking,int takenIndex) {
+    shrTile targetTile = (*_terrain)[takenIndex];
+    if(targetTile->get_player() == Players::NPC) {
+        shrUnit ut = taking->get_unit();
+        (*_terrain)[takenIndex].reset(new TilePlayer(taking->get_player(),ut));
+        TFactory::copy_pos_infos(targetTile,(*_terrain)[takenIndex]);
+
+        taking->set_unit(nullptr);
+        ut->disable_move();
+    } else {
+        Players ruling = taking->get_player();
+
+        // case where unit is in fortified tile and can retreat
+        if(targetTile->get_unit_type() == UT::SUBJECTS && stronghold_neighbour(targetTile))
+        {
+            auto neighboursPtr = get_6_neighbours(targetTile);
+            auto neighbours = *neighboursPtr;
+            std::unique_ptr<vecShrTile> validNeighbours = std::make_unique<vecShrTile>();
+
+            for(auto tile : neighbours) {
+                if(tile->get_player() == targetTile->get_player() && tile->get_unit_type() == UT::EMPTY)
+                    validNeighbours->push_back(tile);
+            }
+
+            if(validNeighbours->size() > 0)
+            {
+                int randomTile = rand() % validNeighbours->size();
+                shrTile retreatTile = (*validNeighbours)[randomTile];
+                retreatTile->set_unit(targetTile->get_unit());
+            }
+        }
+        
+        targetTile->set_player(ruling);
+        targetTile->set_color(static_cast<ColorEnum>((ColorEnum::COLOR1 + (ruling*GAP_COLOR_PLAYER))) );
+    
+        shrUnit ut = taking->get_unit();
+        targetTile->set_unit(ut);
+        taking->set_unit(nullptr);
+        ut->disable_move();
+    }
+
+} 
 
 
 void Game::run_game_loop(){
