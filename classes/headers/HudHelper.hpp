@@ -1,0 +1,145 @@
+#ifndef HUD_HELPER_HPP
+#define HUD_HELPER_HPP
+
+#include <SDL.h>
+#include <SDL2_gfxPrimitives.h>
+#include <SDL2/SDL_image.h>
+#include <unordered_map>
+#include <filesystem>
+
+#include "globalInclude.hpp"
+#include "PlayerHelper.hpp"
+
+#define __ANIM_SPEED 5
+
+
+/////////////////////////////////////////////////////////////////////////
+///////////////////////       TextureHelper       ///////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+/// @brief Helper of the SdlWrapper class to storage and render image assets
+class TextureHelper{
+    public:
+        TextureHelper(){}
+        ~TextureHelper() = default;
+        
+        void load_all(SDL_Renderer* renderer);
+        void free_all();
+        void display_texture(SDL_Renderer* renderer, std::string tex_key, 
+            i16Point center, vec2_t<float> offset, float wFactor, float hFactor, 
+            bool affectedByZoom, float zoomFactor
+        );
+        void increase_zoom(int16_t step){_zoom += step;}
+        void decrease_zoom(int16_t step){_zoom -= step;}
+
+    private:
+        std::string _assetsPath = "assets/";
+        std::unordered_map<std::string, SDL_Texture*> _texturesLoader;
+        int16_t _zoom = 0;
+
+        void load_texture(SDL_Renderer* renderer, std::string id, std::string filename);
+        SDL_Texture* get_texture(std::string id){return _texturesLoader[id];}
+};
+#endif
+
+/////////////////////////////////////////////////////////////////////////
+///////////////////////////       Huds       ////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+enum BoxName{
+    STATUS_BAR,
+    TURN_BUTTON,
+    REWIND_BUTTON,
+    CITY_STAT,
+    FAKE_LAST
+};
+
+typedef struct rtn_box{
+    vectori16Point coords;
+    BoxName name;
+} Box;
+
+enum Axis{
+    X,
+    Y
+};
+
+class Hud{
+    public:
+        Hud(bool statusOpenClose, i16Point topLeftPos)
+        : _statusOpenClose(statusOpenClose),
+        _topLeftPos(topLeftPos)
+        {}
+        ~Hud() = default;
+        
+        virtual i16Point get_current_pos(){return _topLeftPos;}
+        virtual bool get_status_anim(){return false;}
+        virtual bool get_status(){return _statusOpenClose;}
+        virtual void change_status(){_statusOpenClose = !_statusOpenClose;}
+
+    protected:
+        bool _statusOpenClose; // false -> close | true -> oepn
+        i16Point _topLeftPos = {0,0};
+};
+
+class HudMoving : public Hud{
+    public:
+        HudMoving(bool statusOpenClose, bool statusAnimation, Axis axis, i16Point topLeftPos, i16Point size)
+        : _size(size),
+        _animAxis(axis),
+        _statusAnim(statusAnimation),
+        Hud(statusOpenClose, topLeftPos)
+        {   
+            int16_t pos = 0;
+            if(_statusAnim)
+                switch(_animAxis){
+                    case X:
+                        _currentPosMovingAxis = {static_cast<int16_t>(_topLeftPos.x - _size.x), _topLeftPos.y};
+                    case Y:
+                        _currentPosMovingAxis = {_topLeftPos.x, static_cast<int16_t>(_topLeftPos.y - _size.y)};
+                        break;
+                }
+            else
+                _currentPosMovingAxis = {_topLeftPos.x, _topLeftPos.y};
+        }
+
+        virtual i16Point get_current_pos() override;
+        virtual bool get_status_anim() override {return _statusAnim;}
+        virtual void change_status() override {
+            _statusOpenClose = !_statusOpenClose;
+            _statusAnim = true;
+        }
+
+    private:
+        i16Point _size;
+        Axis _animAxis;
+        bool _statusAnim;
+        i16Point _currentPosMovingAxis;
+};
+
+
+/// @brief Helper of the SdlWrapper to draw HUDs
+class HudDrawer{
+    public:
+        HudDrawer(std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, std::shared_ptr<TextureHelper> texHelper, int8_t nbOfPlayer);
+        ~HudDrawer() = default;
+
+        std::unique_ptr<Box> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
+        void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
+
+        void changeStatus(BoxName name){
+            if(!(*_hudStatus)[name]->get_status_anim())
+                (*_hudStatus)[name]->change_status();
+        }
+
+    private:
+        std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
+        std::shared_ptr<TextureHelper> _texHelper;
+        std::unique_ptr<std::map<enum BoxName,std::unique_ptr<Hud>>> _hudStatus;
+
+        vect _blackBorder = {2,2};
+        vect _brownBorder = {3,3};
+        vect _sizeHud = {200,100};
+        vect _sizeButton = {30,28};
+        uint8_t _radiusRoundedRect = 5;
+};
