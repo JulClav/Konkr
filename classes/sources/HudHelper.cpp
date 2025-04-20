@@ -77,16 +77,18 @@ void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, s
 
     int16_t offsetX = 0;
     for(int i=0; i<pourcentage->size(); ++i){
-        int16_t rest = 0;
-        if(i+1 == pourcentage->size() && _sizePourcentageBar.x-offsetX != 0)
-            rest = _sizePourcentageBar.x - static_cast<int16_t>(offsetX + _sizePourcentageBar.x * (*pourcentage)[i]);
+        if((*pourcentage)[i] != 0){
+            int16_t rest = 0;
+            if(i+1 == pourcentage->size() && _sizePourcentageBar.x-offsetX != 0)
+                rest = _sizePourcentageBar.x - static_cast<int16_t>(offsetX + _sizePourcentageBar.x * (*pourcentage)[i]);
 
-        lambda_compute_pourcentage_rect(
-            static_cast<int16_t>(_sizePourcentageBar.x * (*pourcentage)[i] + rest),
-            offsetX,
-            (*_colorsUtils)[static_cast<ColorEnum>(COLOR1+(i*GAP_COLOR_PLAYER))]
-        );
-        offsetX = static_cast<int16_t>(offsetX + _sizePourcentageBar.x * (*pourcentage)[i]);
+            lambda_compute_pourcentage_rect(
+                static_cast<int16_t>(_sizePourcentageBar.x * (*pourcentage)[i] + rest),
+                offsetX,
+                (*_colorsUtils)[static_cast<ColorEnum>(COLOR1+(i*GAP_COLOR_PLAYER))]
+            );
+            offsetX = static_cast<int16_t>(offsetX + _sizePourcentageBar.x * (*pourcentage)[i]);
+        }
     }
 }
 
