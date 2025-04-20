@@ -158,7 +158,7 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(int numCol, int numLines){
 }
 
 
-void Game::draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
+void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
     // Draw the terrain in argument
     std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
         [this, drawBackground, drawHighlight, drawBorder](shrTile tile){
@@ -254,12 +254,11 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
     
 }
 
-std::shared_ptr<Tile> Game::closest_city(std::shared_ptr<vecShrTile> compoConnexe) {
-    auto tile_c = 
-    std::find_if(compoConnexe->begin(), compoConnexe->end(),
-        [](const std::shared_ptr<Tile>& tile_ptr) {
-            return tile_ptr && tile_ptr->get_unit_type() == UT::CITY;
-        });
+std::shared_ptr<Tile> Game::closest_city(const std::shared_ptr<vecShrTile>& compoConnexe) {
+    auto tile_c = std::find_if(compoConnexe->begin(), compoConnexe->end(),
+            [](const std::shared_ptr<Tile>& tile_ptr) {
+                return tile_ptr && tile_ptr->get_unit_type() == UT::CITY;
+            });
 
     if(tile_c != compoConnexe->end())
         return *tile_c;
@@ -267,7 +266,7 @@ std::shared_ptr<Tile> Game::closest_city(std::shared_ptr<vecShrTile> compoConnex
 }
 
 
-void Game::make_highlight(std::shared_ptr<vecShrTile> vectorOfTiles){
+void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles){
     std::for_each(vectorOfTiles->begin(), vectorOfTiles->end(),
         [](shrTile tile){
             tile->set_highlight(true);
@@ -275,31 +274,55 @@ void Game::make_highlight(std::shared_ptr<vecShrTile> vectorOfTiles){
     );
 }
 
-int8_t Game::strongest_neighbour(shrTile currTile)
+int8_t Game::strongest_neighbour(const shrTile& currTile)
 {
-    int8_t selfStrength = currTile->get_strength();
-
     i16Point index = currTile->get_index_grid();
-    auto neighbours_ptr = get_6_neighbours(index.x,index.y);
-    auto neighbours = *neighbours_ptr;
+    auto neighboursPtr = get_6_neighbours(index.x,index.y);
+    auto neighbours = *neighboursPtr;
     neighbours.insert(neighbours.begin(),currTile);
 
-    auto strongest_tile_it = 
+    auto strongestTileIt = 
         std::max_element(neighbours.begin(), neighbours.end(),
             [](const shrTile a, const shrTile b) {
-                
                 return (b->get_player() == a->get_player()) && a->get_strength() < b->get_strength();
             }
         );
 
-    if(strongest_tile_it == neighbours.end())
-        return selfStrength;
-
-    int8_t strongestNeighbour = (*strongest_tile_it)->get_strength();
-    return std::max(strongestNeighbour,selfStrength);
+    int8_t strongestNeighbour = (*strongestTileIt)->get_strength();
+    #ifdef DEBUG
+    std::cout << " tile strength : " << std::to_string(currTile->get_strength()) << " strongest neighbour : " << std::to_string(strongestNeighbour) << std::endl;
+    #endif
+    return strongestNeighbour;
 }
 
-void Game::move_unit(const shrTile& src, int destIndex, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres) {
+bool Game::stronghold_neighbour(const shrTile& currTile){
+    i16Point index = currTile->get_index_grid();
+    auto neighboursPtr = get_6_neighbours(index.x,index.y);
+    auto neighbours = *neighboursPtr;
+    neighbours.push_back(currTile);
+    Players currPlayer = currTile->get_player();
+
+    auto isStrongholdIt = 
+        std::find_if(neighbours.begin(), neighbours.end(),
+            [currPlayer](const shrTile tile) {
+                return (tile->get_player() == currPlayer) &&  (tile->get_unit_type() == UT::CITY || tile->get_unit_type() == UT::TOWER);
+            }
+        );
+
+    if(isStrongholdIt == neighbours.end())
+    {
+        #ifdef DEBUG
+        std::cout << "no wall tile" << std::endl;
+        #endif
+        return false;
+    }
+    #ifdef DEBUG
+    std::cout << "walled tile" << std::endl;
+    #endif
+    return true;
+}
+
+void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontieres) {
     shrUnit movingUnit = src->get_unit();
     shrTile dest = (*_terrain)[destIndex];
 
@@ -359,14 +382,14 @@ void Game::bandit_move(const shrTile& banditTile){
         
     i16Point vIndex = banditTile->get_index_grid();
     std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(vIndex.x,vIndex.y);
+    neighbours->push_back(banditTile);
     std::unique_ptr<vecShrTile> bestTiles = std::make_unique<vecShrTile>();
     std::unique_ptr<vecShrTile> possibleTiles = std::make_unique<vecShrTile>();
 
     for(const shrTile& tile : *neighbours) {
-        // need also to verify there are no palissades
-        if( tile->get_type()!= TT::SCENERY && tile->get_unit_type() == UT::EMPTY && strongest_neighbour( tile ) <= 1 )
+        if( tile->get_type()!= TT::SCENERY && (tile->get_unit_type() == UT::EMPTY || tile == banditTile ) && stronghold_neighbour(tile) == false)
         {
-            if( /* check connection to a city */ true) {
+            if( /* check connection to a city */ tile->get_type() != TT::NPC) {
                 bestTiles->push_back(tile);
             } else {
                 possibleTiles->push_back(tile);
@@ -375,16 +398,20 @@ void Game::bandit_move(const shrTile& banditTile){
     }
 
     shrTile destTile = nullptr;
-    if(bestTiles->size() >= 1){
-        destTile = (*bestTiles)[rand() % bestTiles->size()];
-    } else if (possibleTiles->size()  >= 1) {
-        destTile = (*possibleTiles)[rand() % possibleTiles->size()];
+    // we strongly encourage bandit to go to a BestTiles but let the opportunity to go to a 
+    int weightedChoice = rand() % (4*bestTiles->size() + possibleTiles->size());
+    if(weightedChoice < 4*bestTiles->size()){
+        destTile = (*bestTiles)[weightedChoice/4];
+    } else if (weightedChoice >= 4*bestTiles->size() && possibleTiles->size() > 0) {
+        destTile = (*possibleTiles)[weightedChoice - 4*bestTiles->size()];
     }
 
     if(destTile != nullptr) {
-        banditTile->get_unit()->disable_move();
-        destTile->set_unit(banditTile->get_unit());
+        const shrUnit& ut = banditTile->get_unit();
+        ut->disable_move();
         banditTile->set_unit(nullptr);
+        destTile->set_unit(ut);
+        
     }
 }
 
@@ -469,16 +496,21 @@ void Game::run_game_loop(){
 
         if(_indexClicked >= 0){
             if ((*_terrain)[_indexClicked]->get_type() == TT::PLAYER) {
+                #ifdef DEBUG
+                strongest_neighbour((*_terrain)[_indexClicked]);
+                stronghold_neighbour((*_terrain)[_indexClicked]);
+                #endif
                 compute_related_neighbours(relatedNeighbours, frontieres, (*_terrain)[_indexClicked]);
                 if(closest_city(relatedNeighbours))
                 {
                     make_highlight(relatedNeighbours);
                     make_highlight(frontieres);
                 }
-            }
-            // test purpose only
+            } 
+            // TEST purpose only
             // if ((*_terrain)[_indexClicked]->get_unit_type() == UT::BANDIT) {
             //     bandit_move((*_terrain)[_indexClicked]);
+            //     _indexClicked = NO_CLICK;
             // }
             
                 

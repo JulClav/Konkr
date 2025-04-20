@@ -12,13 +12,7 @@
 #define EMPTY_CLICK -1
 #define VALID_CLICK_LOWER 0
 
-// TODO put this in the right place
-enum ActionType {
-    PROMOTION,
-    OVERTAKING,
-    BANDITCLEANING,
-    MOVING
-};
+
 
 /// @brief A class that contains all the methods and attributs for the konkr game
 class Game
@@ -71,7 +65,7 @@ class Game
         /// @param terrainToDraw Reference to a shared pointers vector of Tiles that represent a part or all the terrain of the game in 1 dimension
         /// @param drawBackground If set to true, draws the same terrain as if the argument is false, but with the Mud color and with a y offset
         /// @param drawHighlight If set to true, the terrain will have the highlight color if the _highlight Tile attribut is set to true 
-        void draw_terrain(std::shared_ptr<vecShrTile> terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder);
+        void draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder);
 
         /// @brief Create a shared pointer a tile
         /// @param color Color of the tile
@@ -87,22 +81,27 @@ class Game
 
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
         /// @param vectorOfTiles 
-        void make_highlight(std::shared_ptr<vecShrTile> vectorOfTiles);
+        void make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles);
 
         /// @brief return the closest city if the tile is connected to one
         /// @param target tile we want the closest city from
         /// @return if no city return nullptr, else return the shrTile of the city
-        std::shared_ptr<Tile> closest_city(std::shared_ptr<vecShrTile> relatedNeighbours);
+        std::shared_ptr<Tile> closest_city(const std::shared_ptr<vecShrTile>& relatedNeighbours);
 
         /// @brief return the strongest neighbour among neighbour having the same player type than the target tile (including himself)
         /// @param target the tile we want the strongest neighbour from
         /// @return a int8_t strength value
-        int8_t strongest_neighbour(shrTile currTile);
+        int8_t strongest_neighbour(const shrTile& currTile);
+
+        /// @brief verify if the tile shouldhave walls
+        /// @param currTile the tile we want to check
+        /// @return true if the tile should be fortified
+        bool stronghold_neighbour(const shrTile& currTile);
 
         /// @brief handle all type of units movements : fusion moving in their 
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
-        void move_unit(const shrTile& src, int destIndex, std::shared_ptr<vecShrTile> connectedTerritory, std::shared_ptr<vecShrTile> frontieres);
+        void move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontieres);
 
         // void rewind_move_unit(ActionEnum action );
 
