@@ -65,8 +65,9 @@ std::unique_ptr<Box> HudDrawer::draw_status_hud(SDL_Renderer* renderer, int8_t n
     draw_rounded_rect(renderer, pxButton, pyB2, widthButton2, heightButton2, 5, (*_colorsUtils)[HUD_BORDER], 255);
     draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, 5, (*_colorsUtils)[HUD_BACK_DARK], 255);
 
+    std::string textureName = ((*_hudStatus)[STATUS_BAR]->get_status() == (*_hudStatus)[STATUS_BAR]->get_status_anim())?"open_button":"cross";
     _texHelper->display_texture(
-        renderer, "cross", 
+        renderer, textureName, 
         {static_cast<int16_t>(pxButton+(widthButton2/2)+_brownBorder.y), static_cast<int16_t>(pyB2+(heightButton2/2))}, // Center
         {0,0},  // Offset
         1.f, 1.f, // width factor and height factor
@@ -159,30 +160,20 @@ i16Point HudMoving::get_current_pos(){
 /////////////////////////////////////////////////////////////////////////
 
 void TextureHelper::load_all(SDL_Renderer* renderer){
-    load_texture(renderer, "cross", "cross.png");
-    load_texture(renderer, "bandit", "bandit.png");
-    load_texture(renderer, "bandit_camp", "bandit_camp.png");
-    load_texture(renderer, "button_next_turn", "button_next_turn.png");
-    load_texture(renderer, "button_skip", "button_skip.png");
-    load_texture(renderer, "button_undo_clickable", "button_undo_clickable.png");
-    load_texture(renderer, "button_undo_unclickable", "button_undo_unclickable.png");
-    load_texture(renderer, "city_hall_lvl1", "city_hall_lvl1.png");
-    load_texture(renderer, "city_hall_lvl2", "city_hall_lvl2.png");
-    load_texture(renderer, "city_hall_lvl3", "city_hall_lvl3.png");
-    load_texture(renderer, "city_hall_lvl4", "city_hall_lvl4.png");
-    load_texture(renderer, "face_angry", "face_angry.png");
-    load_texture(renderer, "face_chockbart", "face_chockbart.png");
-    load_texture(renderer, "face_mischievous", "face_mischievous.png");
-    load_texture(renderer, "face_mischievous_all_time", "face_mischievous_all_time.png");
-    load_texture(renderer, "face_smile", "face_smile.png");
-    load_texture(renderer, "face_worried", "face_worried.png");
-    load_texture(renderer, "hero", "hero.png");
-    load_texture(renderer, "knight", "knight.png");
-    load_texture(renderer, "nail", "nail.png");
-    load_texture(renderer, "pikemen", "pikemen.png");
-    load_texture(renderer, "tower", "tower.png");
-    load_texture(renderer, "villager", "villager.png");
-    load_texture(renderer, "wtf", "wtf.png");
+    std::cout << "Load textures...";
+
+    for (const auto & entry : std::filesystem::directory_iterator("assets/")){
+        std::string path = entry.path();
+
+        std::size_t lengthDir = _assetsPath.length();
+        std::size_t lengthFormat = 4;
+
+        std::string filename = path.substr(lengthDir,path.length()-lengthDir);
+        std::string filenameWithoutFormat = filename.substr(0,filename.length()-lengthFormat);
+        load_texture(renderer, filenameWithoutFormat, filename);
+    }
+
+    std::cout << "OK" << std::endl;
 }
 
 

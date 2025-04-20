@@ -5,6 +5,7 @@
 #include <SDL2_gfxPrimitives.h>
 #include <SDL2/SDL_image.h>
 #include <unordered_map>
+#include <filesystem>
 
 #include "globalInclude.hpp"
 #include "PlayerHelper.hpp"
@@ -73,6 +74,7 @@ class Hud{
         
         virtual i16Point get_current_pos(){return _topLeftPos;}
         virtual bool get_status_anim(){return false;}
+        virtual bool get_status(){return _statusOpenClose;}
         virtual void change_status(){_statusOpenClose = !_statusOpenClose;}
 
     protected:
