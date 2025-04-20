@@ -476,10 +476,18 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
             ColorEnum color = t->get_color();
             if(color >= colorStart){
                 ++totalTile;
-                ++(*ptrMapPColor)[static_cast<int>((color-colorStart)/2)];
+                ++(*ptrMapPColor)[static_cast<int>((color-colorStart)/GAP_COLOR_PLAYER)];
             }
         }
     );
+
+    for(int i=0; i<ptrMapPColor->size(); ++i)
+        (*ptrMapPColor)[i] /= totalTile;
+
+    if(ptrMapPColor->size() > 4){
+        std::cerr << "Game::get_pourcentage_color : When the pourcentage for each player is computed, the total of players is greater than 4." << std::endl;
+        exit(1);
+    }
 
     return std::move(ptrMapPColor);
 }

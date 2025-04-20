@@ -50,9 +50,20 @@ HudHelper::HudHelper(
 
 
 void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage){
-    // auto lambda_compute_pourcentage_rect = [](){
+    i16Point topLeft = _centerPourcentageBar-_sizePourcentageBar/2;
+    int16_t shrink = 3;
 
-    // }
+    auto lambda_compute_pourcentage_rect = [this, &renderer, topLeft, shrink](int16_t width, int16_t offset, std::vector<uint8_t> color){
+        draw_rounded_rect(
+            renderer,
+            topLeft.x + offset + shrink,
+            topLeft.y + shrink,
+            width - shrink*2,
+            (_sizePourcentageBar.y*0.8f)-shrink*2,
+            2,
+            color, 255
+        );
+    };
 
     i16Point sizeB2 = _brownBorder*2 + _sizePourcentageBar;
     i16Point sizeB1 = _blackBorder*2 + sizeB2;
@@ -62,6 +73,21 @@ void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, s
 
     draw_rounded_rect(renderer, pTopLeft1.x, pTopLeft1.y, sizeB1.x, sizeB1.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
     draw_rounded_rect(renderer, pTopLeft2.x, pTopLeft2.y, sizeB2.x, sizeB2.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(renderer, topLeft.x, topLeft.y, _sizePourcentageBar.x, _sizePourcentageBar.y*0.8f, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+
+    int16_t offsetX = 0;
+    for(int i=0; i<pourcentage->size(); ++i){
+        int16_t rest = 0;
+        if(i+1 == pourcentage->size() && _sizePourcentageBar.x-offsetX != 0)
+            rest = _sizePourcentageBar.x - static_cast<int16_t>(offsetX + _sizePourcentageBar.x * (*pourcentage)[i]);
+
+        lambda_compute_pourcentage_rect(
+            static_cast<int16_t>(_sizePourcentageBar.x * (*pourcentage)[i] + rest),
+            offsetX,
+            (*_colorsUtils)[static_cast<ColorEnum>(COLOR1+(i*GAP_COLOR_PLAYER))]
+        );
+        offsetX = static_cast<int16_t>(offsetX + _sizePourcentageBar.x * (*pourcentage)[i]);
+    }
 }
 
 
