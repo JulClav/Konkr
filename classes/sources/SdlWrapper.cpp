@@ -21,6 +21,7 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
 
     (*_colorsUtils) = {
         {EMPTY, {51,125,160}},
+        {WHITE_COLOR, {255,255,255}},
         {BLACK_BORDER_TILE, {20,20,20}},
         {WAWE_BORDER_TILE, {195,205,210}},
         {MUD, {88,64,66}},
@@ -227,7 +228,64 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
 }
 
 
-void SdlWrapper::write_with_hershey_font(i16Point center, std::string message, float sizeFactor, int thickness, ColorEnum color){
+std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
+    int8_t nbPlayers, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, long int numTurn,
+    std::unique_ptr<std::vector<float>> pourcentage, std::string mapName
+)
+{   
+    std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes = std::make_shared<std::vector<std::unique_ptr<Box>>>();
+
+    // Icon + Title
+    i16Point iconSize = _texHelper->get_size_texture("map_icon");
+    _texHelper->display_texture(_renderer,"map_icon",_hudHelper->get_center_icon(), {0,0}, 1.f, 1.f, false, 0.f);
+
+    std::string newStr = mapName;
+    std::transform(newStr.begin(), newStr.end(), newStr.begin(),
+        [](unsigned char c){
+            return std::toupper(c);
+        }
+    );
+    i16Point topLeft = _hudHelper->get_center_icon() - iconSize/2;
+
+    write_with_hershey_font(
+        {static_cast<int16_t>(topLeft.x + iconSize.x*1.20f), static_cast<int16_t>(topLeft.y + iconSize.y/2 - __Y_SIZE_FONT/2+1)},
+        false,
+        newStr,
+        0.6f,
+        1,
+        WHITE_COLOR,
+        255
+    );
+
+    // Status Turn Hud
+    detectBoxes->push_back(std::move(_hudHelper->draw_status_hud(_renderer, nbPlayers, players)));
+
+    if(_hudHelper != nullptr){
+        i16Point topLeftTurnButton = _hudHelper->get_size(TURN_BUTTON);
+        i16Point sizeButton = _texHelper->get_size_texture("button_next_turn");
+        
+        write_with_hershey_font(
+            (i16Point){static_cast<int16_t>(topLeftTurnButton.x+sizeButton.x/2),static_cast<int16_t>(topLeftTurnButton.y-20)},
+            true,
+            "Turn "+std::to_string(numTurn+1),
+            0.6f,
+            2,
+            HUD_BLACK,
+            255
+        );
+    }
+
+    // Turn button
+    detectBoxes->push_back(std::move(_hudHelper->draw_turn_button(_renderer)));
+
+    // Terrain pourcentage bar
+    _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
+
+    return detectBoxes;
+}
+
+
+void SdlWrapper::write_with_hershey_font(i16Point coords, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, ColorEnum color, uint8_t alpha){
     // Compute width of the message
     int16_t widthMessage = 0;
     for(int i=0; i<message.size(); i++){
@@ -236,9 +294,9 @@ void SdlWrapper::write_with_hershey_font(i16Point center, std::string message, f
         widthMessage += space;
     }
 
-    i16Point size = {widthMessage, 21};
+    i16Point size = {widthMessage, __Y_SIZE_FONT};
     size = {static_cast<int16_t>(size.x*sizeFactor), static_cast<int16_t>(size.y*sizeFactor)};
-    i16Point topLeft = center - size/2;
+    i16Point topLeft = isCoordTheCenter?(coords - size/2):coords;
 
     // Write each letter
     int spaceOffset = 0;
@@ -258,11 +316,11 @@ void SdlWrapper::write_with_hershey_font(i16Point center, std::string message, f
                         static_cast<int>((size.y-p1.y*sizeFactor) + topLeft.y),      // p1.y
                         static_cast<int>(p2.x*sizeFactor + spaceOffset + topLeft.x), // p2.x
                         static_cast<int>((size.y-p2.y*sizeFactor) + topLeft.y),      // p2.y
-                        thickness,                      // thickness
+                        thickness,                  // thickness
                         (*_colorsUtils)[color][0],  // r
                         (*_colorsUtils)[color][1],  // g
                         (*_colorsUtils)[color][2],  // b
-                        255                             // a
+                        alpha                       // a
                     );
             }
 

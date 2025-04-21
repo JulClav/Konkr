@@ -92,21 +92,24 @@ class Hud{
 
 class HudMoving : public Hud{
     public:
-        HudMoving(bool statusOpenClose, bool statusAnimation, Axis axis, i16Point topLeftPos, i16Point size)
+        HudMoving(bool statusOpenClose, bool statusAnimation, Axis axis, i16Point topLeftPosOpen, i16Point size)
         : _size(size),
         _animAxis(axis),
         _statusAnim(statusAnimation),
-        Hud(statusOpenClose, topLeftPos)
+        Hud(statusOpenClose, topLeftPosOpen)
         {   
             int16_t pos = 0;
-            if(_statusAnim)
+            if(_statusAnim){
                 switch(_animAxis){
                     case X:
+                        std::cout << "hello" << std::endl;
                         _currentPosMovingAxis = {static_cast<int16_t>(_topLeftPos.x - _size.x), _topLeftPos.y};
+                        break;
                     case Y:
                         _currentPosMovingAxis = {_topLeftPos.x, static_cast<int16_t>(_topLeftPos.y - _size.y)};
                         break;
                 }
+            }
             else
                 _currentPosMovingAxis = {_topLeftPos.x, _topLeftPos.y};
         }
@@ -151,6 +154,8 @@ class HudHelper{
             return (*_hudStatus)[name]->get_current_pos();
         }
 
+        i16Point get_center_icon(){return _centerIcon;}
+
     private:
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
         std::shared_ptr<TextureHelper> _texHelper;
@@ -170,6 +175,9 @@ class HudHelper{
         // Pourcentage Bar
         i16Point _sizePourcentageBar = {450,20};
         i16Point _centerPourcentageBar;
+
+        // Icon + map name
+        i16Point _centerIcon = {40,40};
 };
 
 #endif

@@ -495,11 +495,11 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    
+    std::string mapName = "./maps/test_map_1.txt";
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         std::cout << "Loading the map...";
-        auto [loaded_terrain,map_infos] = MapLoader::load_map("./maps/test_map_1.txt");
+        auto [loaded_terrain,map_infos] = MapLoader::load_map(mapName);
         _terrain = loaded_terrain;
         std::cout << "OK" << std::endl;
         
@@ -609,12 +609,11 @@ void Game::run_game_loop(){
         draw_terrain(_terrain, false, false, false); // Foreground (with colors)
 
         // Draw HUDs
-        std::unique_ptr<Box> clickDetect = _sdlWrapper->draw_turn_status_bar(_playerHelper->get_nb_players(),_playerHelper->get_players());
-        _boxToDetect->push_back(std::move(clickDetect));
-        clickDetect = _sdlWrapper->draw_turn_button(_playerHelper->get_num_turn());
-        _boxToDetect->push_back(std::move(clickDetect));
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
-        _sdlWrapper->draw_pourcentage_bar(_playerHelper->get_nb_players(), std::move(colorPourcentage));
+        _boxToDetect = _sdlWrapper->draw_huds(
+            _playerHelper->get_nb_players(), _playerHelper->get_players(), _playerHelper->get_num_turn(),
+            std::move(colorPourcentage), mapName
+        );
 
         // Update the renderer
         _sdlWrapper->update_renderer();

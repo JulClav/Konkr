@@ -102,31 +102,12 @@ class SdlWrapper{
         /// @param unit
         void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit);
 
-        std::unique_ptr<Box> draw_turn_status_bar(int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
-            return _hudHelper->draw_status_hud(_renderer, nbOfPlayer, players);
-        };
+        void write_with_hershey_font(i16Point center, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, ColorEnum color, uint8_t alpha);
 
-        std::unique_ptr<Box> draw_turn_button(long int numTurn){
-            if(_hudHelper != nullptr){
-                i16Point topLeftTurnButton = _hudHelper->get_size(TURN_BUTTON);
-                i16Point sizeButton = _texHelper->get_size_texture("button_next_turn");
-                write_with_hershey_font(
-                    (i16Point){static_cast<int16_t>(topLeftTurnButton.x+sizeButton.x/2),static_cast<int16_t>(topLeftTurnButton.y-20)},
-                    "Turn "+std::to_string(numTurn+1),
-                    0.6f,
-                    2,
-                    HUD_BLACK
-                );
-            }
-
-            return _hudHelper->draw_turn_button(_renderer);
-        }
-
-        void write_with_hershey_font(i16Point center, std::string message, float sizeFactor, int thickness, ColorEnum color);
-
-        void draw_pourcentage_bar(int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage){
-            _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
-        }
+        std::shared_ptr<std::vector<std::unique_ptr<Box>>> draw_huds(
+            int8_t nbPlayers, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, long int numTurn,
+            std::unique_ptr<std::vector<float>> pourcentage, std::string mapName
+        );
 
         /// @brief Update the renderer
         void update_renderer(){SDL_RenderPresent(_renderer);}

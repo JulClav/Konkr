@@ -21,11 +21,11 @@ HudHelper::HudHelper(
                 i16Point topLeft =  {static_cast<int16_t>(-_blackBorder.x-_brownBorder.x-_radiusRoundedRect),100};
                 i16Point size = {static_cast<int16_t>(_blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x), static_cast<int16_t>(_blackBorder.y*2 + _brownBorder.y + (_sizeHudStatusBar.y+_brownBorder.y)*nbOfPlayer)};
 
-                (*_hudStatus)[index] = std::make_unique<HudMoving>(true, false, X, topLeft, size);
+                (*_hudStatus)[index] = std::make_unique<HudMoving>(false, true, X, topLeft, size);
                 break;
             }
             case CITY_STAT:{
-                (*_hudStatus)[index] = std::make_unique<HudMoving>(false, false, Y, (i16Point){0,0}, (i16Point){0,0});
+                (*_hudStatus)[index] = std::make_unique<HudMoving>(false, true, Y, (i16Point){0,0}, (i16Point){0,0});
                 break;
             }
             case TURN_BUTTON:
