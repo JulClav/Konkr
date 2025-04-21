@@ -343,6 +343,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
     RtnInputs rtn;
     rtn.click = {-1,-1};
     rtn.newTurn = false;
+    rtn.rewind = false;
 
     SDL_Event event;
     while (SDL_PollEvent(&event)){
@@ -361,9 +362,16 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
                 if(isClicked){
                     boxClicked = true;
                     _hudHelper->changeStatus(name);
-
-                    if(name == TURN_BUTTON)
-                        rtn.newTurn = true;
+                    
+                    switch(name){
+                        case TURN_BUTTON:
+                            rtn.newTurn = true;
+                            break;
+                        case REWIND_BUTTON:
+                            rtn.rewind = true;
+                        default:
+                            break;
+                    }
                 }
             }
 

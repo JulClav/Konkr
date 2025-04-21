@@ -525,6 +525,8 @@ void Game::run_game_loop(){
         _gameLoop = rtn.gameLoopRun;
         if(rtn.newTurn)
             _playerHelper->new_turn();
+        if(rtn.rewind)
+            std::cout << "Rewind click" << std::endl;
 
         // Process the click from a mouse
         int index = get_index_click(rtn.click, _widthGrid, _heightGrid);
