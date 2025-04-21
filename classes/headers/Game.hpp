@@ -79,8 +79,9 @@ class Game
         void compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontieres, const shrTile& target);
 
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
-        /// @param vectorOfTiles 
-        void make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles);
+        /// @param vectorOfTiles vector fo tiles we will set the highlight on
+        /// @param value whether highlight should be set to true or false
+        void make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, bool value);
 
         /// @brief return the closest city if the tile is connected to one
         /// @param target tile we want the closest city from

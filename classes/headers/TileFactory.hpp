@@ -44,10 +44,7 @@ class TFactory {
     /// @param dest tile on which infos are copied
     static void copy_pos_infos(shrTile copied,shrTile dest);
 
-    /// @brief make a tile take over another tile
-    /// @param taking the tile taking possession taking should always be a playerTile
-    /// @param taken the tile being taken
-    static void overtake(shrTile taking, std::shared_ptr<vecShrTile> terrain,int takenIndex);
+    
 
 
 };

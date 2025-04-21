@@ -172,9 +172,6 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool d
 
                 // If tile clicked -> highlight
                 bool tileClicked = tile->get_highlight();
-                if(tileClicked && !drawBackground && !drawHighlight && !drawBorder){
-                    tile->set_highlight(false);
-                }
                 
                 // Clear click memory for the next game loop occurrence
                 tile->set_already_seen_gl(false);
@@ -242,16 +239,6 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
         }
     }
 
-    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(),
-        [](const shrTile& tile){
-            tile->set_already_seen_gl(false);
-        });
-    std::for_each(frontieres->begin(),frontieres->end(),
-        [](const shrTile& tile){
-            tile->set_already_seen_gl(false);
-            
-        });
-    
 }
 
 std::shared_ptr<Tile> Game::closest_city(const std::shared_ptr<vecShrTile>& compoConnexe) {
@@ -266,10 +253,10 @@ std::shared_ptr<Tile> Game::closest_city(const std::shared_ptr<vecShrTile>& comp
 }
 
 
-void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles){
+void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, bool value){
     std::for_each(vectorOfTiles->begin(), vectorOfTiles->end(),
-        [](shrTile tile){
-            tile->set_highlight(true);
+        [value](shrTile tile){
+            tile->set_highlight(value);
         }
     );
 }
@@ -545,14 +532,19 @@ void Game::run_game_loop(){
         if(index > 0){
             _previousIndexClicked = _indexClicked;
             _indexClicked = index;
-        }
-        else if(index == EMPTY_CLICK){
+            std::cout << "_indexClicked: " << _indexClicked << " ,_previousIndexClicked: " << _previousIndexClicked << std::endl;
+            if(_indexClicked == _previousIndexClicked){
+                _indexClicked = 0;
+                _previousIndexClicked = 0;
+            }
+        } else if(index == EMPTY_CLICK ){
             _indexClicked = NO_CLICK;
             _previousIndexClicked = NO_CLICK;
+            
         }
 
-        // wheck whether we should move or not
-        if(_previousIndexClicked >= VALID_CLICK_LOWER) {
+        // check whether we should move or not
+        if(index >= VALID_CLICK_LOWER && _previousIndexClicked >= VALID_CLICK_LOWER) {
             // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
             _prevTile = (*_terrain)[_previousIndexClicked];
             if(_previousIndexClicked == _indexClicked || _prevTile->get_unit_type() != UT::SUBJECTS)
@@ -575,20 +567,22 @@ void Game::run_game_loop(){
         }
 
         // Launch the compute of related neighbours on the clicked tile
-        relatedNeighbours->clear();
-        frontieres->clear();
-
-        if(_indexClicked >= 0){
-            if ((*_terrain)[_indexClicked]->get_type() == TT::PLAYER) {
+        if(index >= VALID_CLICK_LOWER){
+            make_highlight(relatedNeighbours,false);
+            relatedNeighbours->clear();
+            make_highlight(frontieres,false);
+            frontieres->clear();
+            if ((*_terrain)[index]->get_type() == TT::PLAYER) {
                 #ifdef DEBUG
                 strongest_neighbour((*_terrain)[_indexClicked]);
                 stronghold_neighbour((*_terrain)[_indexClicked]);
                 #endif
-                compute_related_neighbours(relatedNeighbours, frontieres, (*_terrain)[_indexClicked]);
+                compute_related_neighbours(relatedNeighbours, frontieres, (*_terrain)[index]);
                 if(closest_city(relatedNeighbours))
                 {
-                    make_highlight(relatedNeighbours);
-                    make_highlight(frontieres);
+                    make_highlight(relatedNeighbours,true);
+                    // temporary
+                    make_highlight(frontieres,true);
                 }
             } 
             // TEST purpose only
