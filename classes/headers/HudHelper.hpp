@@ -92,26 +92,24 @@ class Hud{
 
 class HudMoving : public Hud{
     public:
-        HudMoving(bool statusOpenClose, bool statusAnimation, Axis axis, i16Point topLeftPosOpen, i16Point size)
+        HudMoving(bool statusOpenClose, bool statusAnimation, Axis axis, i16Point topLeftPosClose, i16Point size)
         : _size(size),
         _animAxis(axis),
         _statusAnim(statusAnimation),
-        Hud(statusOpenClose, topLeftPosOpen)
+        Hud(statusOpenClose, topLeftPosClose)
         {   
-            int16_t pos = 0;
-            if(_statusAnim){
+            if(_statusOpenClose)
+                _currentPosMovingAxis = {_topLeftPos.x, _topLeftPos.y};
+            else{
                 switch(_animAxis){
                     case X:
-                        std::cout << "hello" << std::endl;
                         _currentPosMovingAxis = {static_cast<int16_t>(_topLeftPos.x - _size.x), _topLeftPos.y};
                         break;
                     case Y:
                         _currentPosMovingAxis = {_topLeftPos.x, static_cast<int16_t>(_topLeftPos.y - _size.y)};
                         break;
                 }
-            }
-            else
-                _currentPosMovingAxis = {_topLeftPos.x, _topLeftPos.y};
+            }                
         }
 
         virtual i16Point get_current_pos() override;
