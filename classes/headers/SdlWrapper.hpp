@@ -20,6 +20,7 @@ typedef struct rtn_inputs{
     iPoint click;
 
     bool newTurn;
+    bool rewind;
 } RtnInputs;
 
 

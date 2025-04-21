@@ -140,7 +140,7 @@ class HudHelper{
 
         std::unique_ptr<Box> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
-        std::unique_ptr<Box> draw_turn_button(SDL_Renderer* renderer);
+        std::unique_ptr<Box> draw_button(SDL_Renderer* renderer, std::string nameTex, BoxName nameBox, bool insertOffset);
         void draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
 
         void changeStatus(BoxName name){

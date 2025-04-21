@@ -24,15 +24,14 @@ HudHelper::HudHelper(
                 (*_hudStatus)[index] = std::make_unique<HudMoving>(false, false, X, topLeft, size);
                 break;
             }
-            case CITY_STAT:{
+            case CITY_STAT:
                 (*_hudStatus)[index] = std::make_unique<HudMoving>(false, false, Y, (i16Point){0,0}, (i16Point){0,0});
                 break;
-            }
             case TURN_BUTTON:
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){static_cast<int16_t>(widthW/2+250),static_cast<int16_t>(heightW*0.9f)});
                 break;
             case REWIND_BUTTON:
-                (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){0,0});
+                (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){static_cast<int16_t>(widthW/2-250),static_cast<int16_t>(heightW*0.9f)});
                 break;
             case POURCENTAGE_BAR:
                 _centerPourcentageBar = {static_cast<int16_t>(widthW/2),static_cast<int16_t>(heightW-_sizePourcentageBar.y/2)};
@@ -162,18 +161,19 @@ void HudHelper::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py
 }
 
 
-std::unique_ptr<Box> HudHelper::draw_turn_button(SDL_Renderer* renderer){
-    std::string texName = "button_next_turn";
-
-    i16Point posTopLeft = (*_hudStatus)[TURN_BUTTON]->get_current_pos();
-    i16Point size = _texHelper->get_size_texture(texName);
+std::unique_ptr<Box> HudHelper::draw_button(SDL_Renderer* renderer, std::string nameTex, BoxName nameBox, bool insertOffset){
+    i16Point posTopLeft = (*_hudStatus)[nameBox]->get_current_pos();
+    i16Point size = _texHelper->get_size_texture(nameTex);
     float widthFactor = 1.f;
     float heightFactor = 1.f;
     size.x = static_cast<int16_t>(size.x*widthFactor);
     size.y = static_cast<int16_t>(size.y*heightFactor);
 
+    if(insertOffset)
+        posTopLeft.x -= size.x;
+
     _texHelper->display_texture(
-        renderer, texName, 
+        renderer, nameTex, 
         posTopLeft + (size/2), // Center
         {0,0},  // Offset
         widthFactor, heightFactor, // width factor and height factor
@@ -186,7 +186,7 @@ std::unique_ptr<Box> HudHelper::draw_turn_button(SDL_Renderer* renderer){
         posTopLeft, 
         posTopLeft+size
     };
-    detectZone->name = TURN_BUTTON;
+    detectZone->name = nameBox;
     return std::move(detectZone);
 }
 
