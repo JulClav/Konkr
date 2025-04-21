@@ -10,11 +10,12 @@
 #include <math.h>
 #include <algorithm>
 #include <cstdlib>
+#include <cmath>
 
 #include <string>
 
 // #define DEBUG
-#define GAP_COLOR_PLAYER 2
+#define GAP_COLOR_PLAYER 3
 
 /// @brief A enumeration of a type of tiles
 enum ColorEnum{
@@ -29,14 +30,19 @@ enum ColorEnum{
     HUD_BACK_DARK,
     NO_LAND,
     NO_LAND_HIGHLIGHT,
+    COLOR1_UNCONNECTED,
     COLOR1, // <-- START_PLAYER_COLOR
     COLOR1_HIGHLIGHT,
+    COLOR2_UNCONNECTED,
     COLOR2, // <-- GAP_COLOR_PLAYER
     COLOR2_HIGHLIGHT,
+    COLOR3_UNCONNECTED,
     COLOR3,
     COLOR3_HIGHLIGHT,
+    COLOR4_UNCONNECTED,
     COLOR4,
-    COLOR4_HIGHLIGHT
+    COLOR4_HIGHLIGHT,
+
 };
 
 /// @brief A template for a vec2 implementation
@@ -66,6 +72,8 @@ struct vec2_t {
     vec2_t& operator-=(vec2_t vect) {x -= vect.x; y -= vect.y; return *this;}
     vec2_t& operator/=(vec2_t vect) {x /= vect.x; y /= vect.y; return *this;}
     vec2_t& operator*=(vec2_t vect) {x *= vect.x; y *= vect.y; return *this;}
+    
+    bool operator==(const vec2_t& vect) const {return (x == vect.x) && (y == vect.y);}
 };
 
 

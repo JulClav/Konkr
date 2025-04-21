@@ -10,6 +10,8 @@
 #include "Tile.hpp"
 #include "PlayerHelper.hpp"
 
+#define DARKENRATIO 0.8
+
 /// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
 typedef struct rtn_inputs{
     /// @brief If the game loop is stopped

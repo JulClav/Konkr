@@ -44,7 +44,7 @@ class TilePlayer: public TileUnit {
         TilePlayer( int8_t player , 
                     std::shared_ptr<Unit> unit = nullptr) : 
                     _player{static_cast<Players>(player)},
-                    TileUnit{static_cast<ColorEnum>(ColorEnum::COLOR1 + (player*GAP_COLOR_PLAYER)),unit}
+                    TileUnit{static_cast<ColorEnum>(ColorEnum::COLOR1_UNCONNECTED + (player*GAP_COLOR_PLAYER)),unit}
         {}
 
         Players get_player() const override { return _player; };

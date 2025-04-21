@@ -32,13 +32,17 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
         {NO_LAND, {75,50,52}},
         {NO_LAND_HIGHLIGHT, {75,50,52}},
         {COLOR1, {0,142,0}}, // GREEN
+        {COLOR1_UNCONNECTED, {0,107,0}},
         {COLOR1_HIGHLIGHT, {242,255,0}},
         {COLOR2, {226,110,75}}, // RED
+        {COLOR2_UNCONNECTED, {170, 83, 56}},
         {COLOR2_HIGHLIGHT, {255,179,137}},
         {COLOR3, {244,188,81}}, // YELLOW
+        {COLOR3_UNCONNECTED, {183, 141, 61}},
         {COLOR3_HIGHLIGHT, {251,243,136}},
         {COLOR4, {90,218,39}},  // LIGHT_GREEN
-        {COLOR4_HIGHLIGHT, {144,255,97}}
+        {COLOR4_UNCONNECTED, {68, 164, 29}},
+        {COLOR4_HIGHLIGHT, {144,255,97}},
     };
  
     _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, nbOfPlayer, _screenWidth, _screenHeight);
@@ -149,7 +153,6 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
 
     int16_t yBackgroundOffset = (drawBackground)?((tileType == TILE_BACK_BORDER)?(yRay/5.f+2):(yRay/5.f)):((tileType == TILE_BORDER)?2:0);
     int16_t yCenter = centroid.y + yBackgroundOffset;
-
     std::unique_ptr<i16PointVector> verticesConstruct = std::make_unique<i16PointVector>(
         std::initializer_list<i16Point>{ // Render from the one in the south of the hexagon, then anti-clockwise
             {               /*x*/ centroid.x, /*y*/ static_cast<int16_t>(yCenter+yRay)},
@@ -165,7 +168,6 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
         std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours->size() << "." << std::endl;
         exit(1);
     }
-
     // Compute vertices for the half sphere shape on the edges of the hexagon (to make look it rounder)
     std::unique_ptr<i16PointVector> verticesHalfSphere = std::make_unique<i16PointVector>();
     
@@ -215,9 +217,11 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
         }
     }
 
+
     // Draw the hexagon
     draw_poly_vertices(
         std::move(verticesHalfSphere),
+        //TODO change to + 2
         (*_colorsUtils)[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))],
         alpha
     );

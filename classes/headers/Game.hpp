@@ -32,7 +32,6 @@ class Game
         std::shared_ptr<std::vector<std::unique_ptr<Box>>> _boxToDetect = std::make_shared<std::vector<std::unique_ptr<Box>>>();
 
         /// @brief Index of the hexagone clicked in the grid of tiles
-        int _indexClicked = NO_CLICK;
         int _previousIndexClicked = NO_CLICK;
 
         /// @brief Width of the 2D grid : _terrain
@@ -117,6 +116,10 @@ class Game
         void overtake(const shrTile& taking ,int takenIndex);
 
         std::unique_ptr<std::vector<float>> get_pourcentage_color();
+
+        void init_turn();
+
+        void end_turn();
 
     public:
         /// @brief Constructor of the class

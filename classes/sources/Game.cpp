@@ -54,7 +54,6 @@ shrTile Game::make_tile(ColorEnum color, i16Point numGrid){
     return std::make_shared<Tile>(color, numGrid);
 }
 
-
 int Game::get_index_click(iPoint click, int nbCol, int nbLines){
     if(!(click.x == click.y && click.x == -1)){ // Test if the user has maded a click
         int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
@@ -192,6 +191,7 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool d
                     typeOfDrawingTile,
                     tile->get_unit()
                 );
+                
             }
         }
     );
@@ -225,6 +225,7 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
             }
 
             relatedNeighbours->push_back(relatedTile);
+            relatedTile->set_connected(true);
         }
 
         while(candidates->size() != 0){
@@ -355,7 +356,7 @@ void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
         {
             return;
         }
-        overtake(src,_indexClicked);
+        overtake(src,destIndex);
     }
 }
 
@@ -416,6 +417,11 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
         taking->set_unit(nullptr);
         ut->disable_move();
     } else {
+        if (targetTile->get_unit_type() == UT::CITY)
+        {
+            _playerHelper->get_player(targetTile->get_player())->remove_city(targetTile);
+        }
+            
         Players ruling = taking->get_player();
 
         // case where unit is in fortified tile and can retreat
@@ -439,13 +445,14 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
         }
         
         targetTile->set_player(ruling);
-        targetTile->set_color(static_cast<ColorEnum>((ColorEnum::COLOR1 + (ruling*GAP_COLOR_PLAYER))) );
+        targetTile->set_color(taking->get_color());
     
         shrUnit ut = taking->get_unit();
         targetTile->set_unit(ut);
         taking->set_unit(nullptr);
         ut->disable_move();
     }
+    (*_terrain)[takenIndex]->set_connected(true);
 
 } 
 
@@ -479,6 +486,27 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
     return std::move(ptrMapPColor);
 }
 
+void Game::init_turn() {
+    std::shared_ptr<vecShrTile> citiesList = _playerHelper->get_player(_playerHelper->get_current_player())->get_cities();
+    std::shared_ptr<vecShrTile> relatedDump = std::make_shared<vecShrTile>();
+    std::shared_ptr<vecShrTile> frontiereDump = std::make_shared<vecShrTile>();
+    for(auto cities : *citiesList)
+    {
+        compute_related_neighbours(relatedDump, frontiereDump, cities);
+    }
+    for(auto tile : *relatedDump){
+        if(tile->get_unit_type() != UT::EMPTY)
+            tile->get_unit()->enable_move();
+    }
+}
+
+void Game::end_turn() {
+    for(auto tile : *_terrain)
+    {
+        tile->set_connected(false);
+    }
+}
+
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
@@ -495,13 +523,13 @@ void Game::run_game_loop(){
         _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
         
-        _playerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos));
+        _playerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos),_terrain);
         std::cout << "OK" << std::endl;
         
         std::cout << "Initialization of the SDL2 window...{" << std::endl;
         _sdlWrapper = std::make_unique<SdlWrapper>(1024, 728, std::get<2>(map_infos));
-        _sdlWrapper->init_window();   
-        temp_init();
+        _sdlWrapper->init_window();
+        init_turn();
         std::cout << "}OK" << std::endl;
     }
     
@@ -523,60 +551,69 @@ void Game::run_game_loop(){
         // Process the inputs with the SDL wrapper
         RtnInputs rtn = _sdlWrapper->process_input(std::move(boxDetection));
         _gameLoop = rtn.gameLoopRun;
-        if(rtn.newTurn)
+        if(rtn.newTurn) {
+            make_highlight(relatedNeighbours,false);
+            relatedNeighbours->clear();
+            make_highlight(frontieres,false);
+            frontieres->clear();
+            end_turn();
             _playerHelper->new_turn();
+            init_turn();
+        }
+            
 
         // Process the click from a mouse
         int index = get_index_click(rtn.click, _widthGrid, _heightGrid);
+        
         // If a click has happened => update click memory
-        if(index > 0){
-            _previousIndexClicked = _indexClicked;
-            _indexClicked = index;
-            std::cout << "_indexClicked: " << _indexClicked << " ,_previousIndexClicked: " << _previousIndexClicked << std::endl;
-            if(_indexClicked == _previousIndexClicked){
-                _indexClicked = 0;
-                _previousIndexClicked = 0;
+        if(index >= VALID_CLICK_LOWER){
+
+            // remove the previous highlight and clear the frontier and neighbours vectors
+            
+            // cancel selection if we click the same tile twice
+            if(index == _previousIndexClicked){
+                // code present at 2 points if possible try to make this in a way it will only be used once 
+                make_highlight(relatedNeighbours,false);
+                relatedNeighbours->clear();
+                make_highlight(frontieres,false);
+                frontieres->clear();
+                _previousIndexClicked = NO_CLICK;
+                index = NO_CLICK;
             }
         } else if(index == EMPTY_CLICK ){
-            _indexClicked = NO_CLICK;
             _previousIndexClicked = NO_CLICK;
-            
         }
-
+    
         // check whether we should move or not
         if(index >= VALID_CLICK_LOWER && _previousIndexClicked >= VALID_CLICK_LOWER) {
             // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
             _prevTile = (*_terrain)[_previousIndexClicked];
-            if(_previousIndexClicked == _indexClicked || _prevTile->get_unit_type() != UT::SUBJECTS)
+            if( _prevTile->get_unit_type() != UT::SUBJECTS)
             {
                 _previousIndexClicked = NO_CLICK;
             } else { // else we check the next condition
-                _currTile = (*_terrain)[_indexClicked];
+                _currTile = (*_terrain)[index];
                 TT currType = _currTile->get_type();
-                if(currType != TT::PLAYER && currType != TT::NPC)
+                if(currType == TT::SCENERY)
                     _previousIndexClicked = NO_CLICK;
             }
             // if _previousIndexClicked is still valid we can try to move the unit
             if(_previousIndexClicked >= VALID_CLICK_LOWER)
             {
                 // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
-                move_unit(_prevTile, _indexClicked, relatedNeighbours, frontieres);
+                move_unit(_prevTile, index, relatedNeighbours, frontieres);
                 // whether it was successfull or not we don't want to repeat this action on the next gameloop 
-                _previousIndexClicked = NO_CLICK;
             }
-        }
-
+        } 
+        
         // Launch the compute of related neighbours on the clicked tile
-        if(index >= VALID_CLICK_LOWER){
+        if(index >= VALID_CLICK_LOWER && (*_terrain)[index]->get_connected()){
             make_highlight(relatedNeighbours,false);
             relatedNeighbours->clear();
             make_highlight(frontieres,false);
             frontieres->clear();
-            if ((*_terrain)[index]->get_type() == TT::PLAYER) {
-                #ifdef DEBUG
-                strongest_neighbour((*_terrain)[_indexClicked]);
-                stronghold_neighbour((*_terrain)[_indexClicked]);
-                #endif
+            if ((*_terrain)[index]->get_player() == _playerHelper->get_current_player() ) {
+
                 compute_related_neighbours(relatedNeighbours, frontieres, (*_terrain)[index]);
                 if(closest_city(relatedNeighbours))
                 {
@@ -584,16 +621,14 @@ void Game::run_game_loop(){
                     // temporary
                     make_highlight(frontieres,true);
                 }
-            } 
-            // TEST purpose only
-            // if ((*_terrain)[_indexClicked]->get_unit_type() == UT::BANDIT) {
-            //     bandit_move((*_terrain)[_indexClicked]);
-            //     _indexClicked = NO_CLICK;
-            // }
+            }
+            // must be done after all click treatments
+            _previousIndexClicked = index;
         }
+        
         // Clear the renderer with the color of the ocean
         _sdlWrapper->clear_renderer(EMPTY);
-
+        
         // Draw the terrain
         draw_terrain(_terrain, true, false, true);   // Border background (Black)
         draw_terrain(_terrain, true, false, false);  // Background (Mud)

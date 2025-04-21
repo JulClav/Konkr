@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <globalInclude.hpp>
+#include "Tile.hpp"
 
 using Turn = i16Point;
 class Player;
@@ -11,7 +12,7 @@ class Player;
 class PlayerHelper{
     public:
         /// @brief Constructor of the class
-        PlayerHelper(int nbOfPlayer);
+        PlayerHelper(int nbOfPlayer, const shrTerrain& terrain);
 
         /// @brief Destructor of the class
         ~PlayerHelper() = default;
@@ -30,10 +31,9 @@ class PlayerHelper{
 
         long int get_num_turn(){return _numTurn;}
 
-        long int get_current_playing_player(){return _numTurn%_nbPlayers;}
+        long int get_current_player(){return _numTurn%_nbPlayers;}
 
         std::unique_ptr<std::vector<Turn>> get_rewind_memory(){return std::move(_rewindMemory);}
-
         
         void add_rewind_memory(Turn numTurn){_rewindMemory->push_back(numTurn);}
 
@@ -49,33 +49,30 @@ class PlayerHelper{
 
 class Player{
     public:
-        Player(ColorEnum color, std::weak_ptr<Player> ptrNextPlayer){
-            _color = color;
-            _nextPlayer = ptrNextPlayer;
-        }
-
-        Player(){}
+        Player(ColorEnum color, std::weak_ptr<Player> ptrNextPlayer, const shrTerrain& terrain);
 
         ~Player() = default;
-
-        void is_conquered(){_isKonkr = true;}
 
 
         ColorEnum get_color(){return _color;}
         std::weak_ptr<Player> get_next_player(){return _nextPlayer;}
 
-        bool get_is_conquered(){return _isKonkr;}
+        bool get_is_conquered(){return _cities->empty();}
         std::string get_name(){return _name;}
         
         void set_name(std::string name){_name = name;}
         void set_color(ColorEnum color){_color = color;}
         void set_next_player(std::weak_ptr<Player> nextPlayer){_nextPlayer = nextPlayer;}
+        void add_city(shrTile city) { _cities->push_back(city); }
+        void remove_city(const shrTile& city );
+
+        std::shared_ptr<vecShrTile> get_cities() { return _cities; }
     
     private:
         std::string _name;
         ColorEnum _color;
-        bool _isKonkr = false;
         std::weak_ptr<Player> _nextPlayer;
+        std::shared_ptr<vecShrTile> _cities;
 };
 
 #endif

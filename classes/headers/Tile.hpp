@@ -33,7 +33,6 @@ using vecShrTile = std::vector<shrTile>;
 /// @brief A "using" type for a shared pointer on vecShrTile (vector of shared pointers pointing at Tile objects)
 using shrTerrain = std::shared_ptr<vecShrTile>;
 
-
 /// @brief A class that represent a tile
 class Tile
 {
@@ -49,6 +48,7 @@ class Tile
 
         bool _alreadySeenGameLoop = false;
         bool _highlight = false;
+        bool _connected = false;
 
 
     public:
@@ -90,6 +90,10 @@ class Tile
         void set_already_seen_gl(bool alreadySeen);
 
         void set_highlight(bool highlight);
+
+        inline void set_connected(bool connected) { _connected = connected; }
+
+        inline bool get_connected() const { return _connected; }
 
         /// @brief return the Type of the tile should be overloaded in inherited tiles
         /// @return No tile should be just a Tile hence is why we return an ERR in TIle
