@@ -140,7 +140,9 @@ void SdlWrapper::draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid)
 }
 
 
-void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit){
+void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, 
+    std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit, bool connectedToCityHall)
+{
     bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
     // Compute vertices of the hexagon
     int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.25f:0.1f);
@@ -222,7 +224,13 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, st
     draw_poly_vertices(
         std::move(verticesHalfSphere),
         //TODO change to + 2
-        (*_colorsUtils)[(tileType == TILE_HIGHLIGHT)?(static_cast<ColorEnum>(color+1)):((tileType == TILE_BORDER)?BLACK_BORDER_TILE:((tileType == TILE_BACK_BORDER)?WAWE_BORDER_TILE:color))],
+        (*_colorsUtils)[
+            (tileType == TILE_HIGHLIGHT) ? (static_cast<ColorEnum>(color+2)) : (
+                (tileType == TILE_BORDER) ? BLACK_BORDER_TILE : (
+                    (tileType == TILE_BACK_BORDER) ? WAWE_BORDER_TILE : (connectedToCityHall && !drawBackground ? static_cast<ColorEnum>(color+1) : color)
+                )
+            )
+        ],
         alpha
     );
 
