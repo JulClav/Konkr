@@ -260,6 +260,7 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     // Status Turn Hud
     detectBoxes->push_back(std::move(_hudHelper->draw_status_hud(_renderer, nbPlayers, players)));
 
+    // Turn button  
     if(_hudHelper != nullptr){
         i16Point topLeftTurnButton = _hudHelper->get_size(TURN_BUTTON);
         i16Point sizeButton = _texHelper->get_size_texture("button_next_turn");
@@ -275,9 +276,11 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
         );
     }
 
-    // Turn button
-    detectBoxes->push_back(std::move(_hudHelper->draw_turn_button(_renderer)));
+    detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_next_turn", TURN_BUTTON, false)));
 
+    // Rewind button
+    detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_undo_clickable", REWIND_BUTTON, true)));
+    
     // Terrain pourcentage bar
     _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
 
