@@ -58,11 +58,7 @@ class Tile
 
         /// @brief copy constructor
         /// @param copy the tile to_copy
-        Tile(const Tile& copy);
-
-        /// @brief move constructor
-        /// @param scrap tile scrapped to build the new one
-        Tile(Tile&& scrap);
+        Tile(const shrTile& copy);
 
         /// @brief Destructor of the class
         ~Tile();

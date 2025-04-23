@@ -5,9 +5,11 @@ Tile::Tile(ColorEnum color, i16Point index){
     _indexGrid = index;
 }
 
-Tile::Tile(const Tile& tile){
-    _color = tile.get_color();
-    _indexGrid = tile._indexGrid;
+Tile::Tile(const shrTile& tile) :
+    _color{tile->get_color()},
+    _indexGrid{tile->get_index_grid()}
+{
+    
 }
 
 Tile::~Tile(){}

@@ -556,22 +556,22 @@ void Game::end_turn() {
             bandit_move(tile);
         }
 
+        shrTile newTile;
         if(!(tile->get_connected()))
         {
-            // if (tile->get_unit_type() == UT::BANDIT && tile->get_type() == TT::PLAYER )
-            // {
-            //     i16Point indx = tile->get_index_grid();
-            //     (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(tile->get_unit()));
-            // // errand subject, we turn it into bandit
-            // } else 
-            if(tile->get_unit_type() == UT::SUBJECTS) {
+            // turn unconnected tile with bandit on it into bandit
+            if (tile->get_unit_type() == UT::BANDIT && tile->get_type() == TT::PLAYER )
+            {
+                i16Point indx = tile->get_index_grid();
+                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(tile->get_unit(),indx));
+            // errand subject, we turn it into bandit
+            } else if(tile->get_unit_type() == UT::SUBJECTS) {
                 tile->set_unit(std::make_shared<UnitBandit>());
-            } 
-            // else if (tile->get_unit_type() == UT::TOWER) {
-            //     i16Point indx = tile->get_index_grid();
-            //     (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(std::make_shared<UnitCamp>(1)));
-            // // turn unconnected tile with bandit on it into bandit
-            // }
+            // turn disconnected towers into bandit camp
+            } else if (tile->get_unit_type() == UT::TOWER) {
+                i16Point indx = tile->get_index_grid();
+                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(std::make_shared<UnitCamp>(1)));
+            }
         }
     }
 

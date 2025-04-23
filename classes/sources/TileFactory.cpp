@@ -100,9 +100,3 @@ void TFactory::copy_pos_infos(shrTile copied,shrTile dest) {
     dest->set_num_grid(copied->get_num_col(),copied->get_num_lines());
     return;
 }
-
-// shrTile TFactory::to_npc_tile(const shrTile& tile)
-// {
-//     shrTile newNPC = make_shared<Tile>()
-// }
-

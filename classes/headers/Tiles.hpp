@@ -17,10 +17,13 @@ class TileUnit: public Tile {
 
     public:
         TileUnit(   ColorEnum color,
-                    std::shared_ptr<Unit> unit = nullptr) : 
+                    std::shared_ptr<Unit> unit = nullptr,
+                    i16Point index = {0,0}) : 
                     _unit{unit},
-                    Tile{color,{0,0}}
+                    Tile{color,index}
         {}
+
+        TileUnit(const shrTile& tileUnit);
 
         ~TileUnit() = default;
 
@@ -42,9 +45,10 @@ class TilePlayer: public TileUnit {
     
     public:
         TilePlayer( int8_t player , 
-                    std::shared_ptr<Unit> unit = nullptr) : 
+                    std::shared_ptr<Unit> unit = nullptr,
+                    i16Point index = {0,0}) : 
                     _player{static_cast<Players>(player)},
-                    TileUnit{static_cast<ColorEnum>(ColorEnum::COLOR1_UNCONNECTED + (player*GAP_COLOR_PLAYER)),unit}
+                    TileUnit{static_cast<ColorEnum>(ColorEnum::COLOR1_UNCONNECTED + (player*GAP_COLOR_PLAYER)),unit,index}
         {}
 
         Players get_player() const override { return _player; };
@@ -61,11 +65,14 @@ class TileScenery : public Tile {
         //TODO use something to differentiate forest and ocean
         
     public:
-        TileScenery(Biome biome) :
+        TileScenery(Biome biome,
+                    i16Point index = {0,0}
+            ) :
             _biome{biome},
-            //TODO change this so it's not necessary to set the index here
-            Tile(ColorEnum::EMPTY,{0,0})
+            //TODO change this so it's not necessary to set the index here,
+            Tile(ColorEnum::EMPTY,index)
         {}
+
         ~TileScenery() = default;
 
         TT get_type() const override { return TT::SCENERY; };
@@ -74,8 +81,13 @@ class TileScenery : public Tile {
 /// @brief Tile unowned by players, bandit can set their camp in these
 class TileUnowned : public TileUnit {
     public:
-        TileUnowned(std::shared_ptr<Unit> unit = nullptr) : 
-            TileUnit{ColorEnum::NO_LAND,unit}
+        TileUnowned(std::shared_ptr<Unit> unit = nullptr,
+                    i16Point index = {0,0}) : 
+            TileUnit{ColorEnum::NO_LAND,unit,index}
+        {}
+
+        TileUnowned(const shrTile& tileUnit) :
+            TileUnit{tileUnit}
         {}
 
         ~TileUnowned() = default;
