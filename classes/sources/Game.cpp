@@ -190,7 +190,8 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool d
                     color, 255,
                     std::move(neighbours),
                     typeOfDrawingTile,
-                    tile->get_unit()
+                    tile->get_unit(),
+                    tile->get_connected()
                 );
                 
             }

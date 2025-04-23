@@ -141,6 +141,7 @@ std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t n
         draw_rounded_rect(renderer, pxHud, pyHud, _sizeHudStatusBar.x, _sizeHudStatusBar.y, _radiusRoundedRect, color, 255);
     }
 
+    // Close/Open detection box button
     std::unique_ptr<Box> detectZone = std::make_unique<Box>();
     detectZone->coords = {
         {static_cast<int16_t>(pxButton+_brownBorder.x), static_cast<int16_t>(pyB2+_brownBorder.y)}, 
