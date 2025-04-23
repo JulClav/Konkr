@@ -49,27 +49,29 @@ class PlayerHelper{
 
 class Player{
     public:
-        Player(ColorEnum color, std::weak_ptr<Player> ptrNextPlayer, const shrTerrain& terrain);
+        Player(int8_t id, std::weak_ptr<Player> ptrNextPlayer, const shrTerrain& terrain);
 
         ~Player() = default;
 
 
-        ColorEnum get_color(){return _color;}
-        std::weak_ptr<Player> get_next_player(){return _nextPlayer;}
+        ColorEnum get_color(){ return _color; }
+        std::weak_ptr<Player> get_next_player(){ return _nextPlayer; }
 
-        bool get_is_conquered(){return _cities->empty();}
-        std::string get_name(){return _name;}
+        bool get_is_conquered(){ return _cities->empty(); }
+        std::string get_name(){ return _name; }
         
         void set_name(std::string name){_name = name;}
         void set_color(ColorEnum color){_color = color;}
         void set_next_player(std::weak_ptr<Player> nextPlayer){_nextPlayer = nextPlayer;}
         void add_city(shrTile city) { _cities->push_back(city); }
         void remove_city(const shrTile& city );
+        inline int8_t get_id() const { return _id; }
 
         std::shared_ptr<vecShrTile> get_cities() { return _cities; }
     
     private:
         std::string _name;
+        const int8_t _id;
         ColorEnum _color;
         std::weak_ptr<Player> _nextPlayer;
         std::shared_ptr<vecShrTile> _cities;

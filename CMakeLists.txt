@@ -52,7 +52,6 @@ target_sources(${PROJECT_NAME} PRIVATE konkr.cpp)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/globalInclude.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/FontHershey.hpp)
-target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tiles.hpp)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/TileFactory.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/TileFactory.cpp)
@@ -62,6 +61,9 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/Game.cpp)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tile.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tile.cpp)
+
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/Tiles.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tiles.cpp)
 
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/HudHelper.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/HudHelper.cpp)

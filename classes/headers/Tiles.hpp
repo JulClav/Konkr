@@ -51,8 +51,8 @@ class TilePlayer: public TileUnit {
 
         void set_player(Players player) override { _player = player; };
 
+        bool turn_bandit() const override;
 };
-
 
 /// @brief Tile which cannot hold units nor be interacted with only deserve decoration purposes
 class TileScenery : public Tile {

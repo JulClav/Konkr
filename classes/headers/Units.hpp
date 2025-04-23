@@ -57,6 +57,7 @@ class Unit {
     virtual int16_t get_upkeep() const { return 0; };
 
     virtual void set_upkeep(int16_t upkeep) {};
+
 }; 
 
 /// @brief  Parent Class of units having a maintanance cost

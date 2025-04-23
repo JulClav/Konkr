@@ -56,6 +56,14 @@ class Tile
         /// @param color Color of the tile
         Tile(ColorEnum color, i16Point index);
 
+        /// @brief copy constructor
+        /// @param copy the tile to_copy
+        Tile(const Tile& copy);
+
+        /// @brief move constructor
+        /// @param scrap tile scrapped to build the new one
+        Tile(Tile&& scrap);
+
         /// @brief Destructor of the class
         ~Tile();
 
@@ -120,6 +128,10 @@ class Tile
         /// @brief set the player on the tile
         /// @param player the new player owning the tile
         virtual void set_player(Players player) { };
+
+        /// @brief help determine whether the unit will turn to bandit at the end of turn
+        /// @return true if unit is goign to turn into bandit
+        virtual bool turn_bandit() const { return false; }
 
 };
 

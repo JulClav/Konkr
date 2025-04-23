@@ -101,5 +101,8 @@ void TFactory::copy_pos_infos(shrTile copied,shrTile dest) {
     return;
 }
 
-
+// shrTile TFactory::to_npc_tile(const shrTile& tile)
+// {
+//     shrTile newNPC = make_shared<Tile>()
+// }
 

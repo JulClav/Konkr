@@ -11,7 +11,7 @@ PlayerHelper::PlayerHelper(int nbOfPlayer,const shrTerrain& terrain){
     _players->resize(nbOfPlayer);
     
     for(int i=nbOfPlayer-1; i>=0; --i){
-        (*_players)[i] = std::make_shared<Player>(static_cast<ColorEnum>((i*GAP_COLOR_PLAYER)+COLOR1),(*_players)[(i+1)%nbOfPlayer], terrain);
+        (*_players)[i] = std::make_shared<Player>(i,(*_players)[(i+1)%nbOfPlayer], terrain);
         (*_players)[i]->set_name("Player"+std::to_string(i+1));
 
         // (*_players)[i]->set_color(static_cast<ColorEnum>((i*GAP_COLOR_PLAYER)+COLOR1));
@@ -24,9 +24,10 @@ PlayerHelper::PlayerHelper(int nbOfPlayer,const shrTerrain& terrain){
     }
 }
 
-Player::Player(ColorEnum color, std::weak_ptr<Player> ptrNextPlayer, const shrTerrain& terrain)
+Player::Player(int8_t id, std::weak_ptr<Player> ptrNextPlayer, const shrTerrain& terrain)
 :
-    _color{color},
+    _id{id},
+    _color{static_cast<ColorEnum>((id*GAP_COLOR_PLAYER)+COLOR1)},
     _nextPlayer{ptrNextPlayer}
 {
     _cities = std::make_shared<vecShrTile>();

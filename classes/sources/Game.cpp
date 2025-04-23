@@ -173,7 +173,8 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool d
                 bool tileClicked = tile->get_highlight();
                 
                 // Clear click memory for the next game loop occurrence
-                tile->set_already_seen_gl(false);
+                // NB already done at the end of  compute related neighbour
+                // tile->set_already_seen_gl(false);
                     
                 // Draw the tile
                 TileType typeOfDrawingTile = (drawBackground && drawBorder) ? 
@@ -240,6 +241,13 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
         }
     }
 
+    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(), [](const shrTile& tile){
+        tile->set_already_seen_gl(false);
+    });
+    std::for_each(frontieres->begin(),frontieres->end(), [](const shrTile& tile){
+        tile->set_already_seen_gl(false);
+    });
+
 }
 
 std::shared_ptr<Tile> Game::closest_city(const std::shared_ptr<vecShrTile>& compoConnexe) {
@@ -264,6 +272,9 @@ void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, bool
 
 int8_t Game::strongest_neighbour(const shrTile& currTile)
 {
+    if(currTile->get_type() == TT::NPC || !currTile->get_connected())
+        return currTile->get_strength();
+
     auto neighboursPtr = get_6_neighbours(currTile);
     auto neighbours = *neighboursPtr;
     neighbours.insert(neighbours.begin(),currTile);
@@ -361,8 +372,6 @@ void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
 }
 
 void Game::bandit_move(const shrTile& banditTile){
-    if(! (banditTile->get_unit()->can_move()) )
-        return;
     
     std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(banditTile);
     neighbours->push_back(banditTile);
@@ -391,7 +400,6 @@ void Game::bandit_move(const shrTile& banditTile){
 
     if(destTile != nullptr) {
         const shrUnit& ut = banditTile->get_unit();
-        ut->disable_move();
         banditTile->set_unit(nullptr);
         destTile->set_unit(ut);
         
@@ -454,7 +462,38 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
     }
     (*_terrain)[takenIndex]->set_connected(true);
 
-} 
+}
+
+void Game::game_update_connections(bool init){
+    // remove all connections
+    for(auto tile : *_terrain)
+    {
+        tile->set_connected(false);
+    }
+
+    std::shared_ptr<vecShrTile> allPlayerTerritories = std::make_shared<vecShrTile>();
+    std::shared_ptr<vecShrTile> allPlayerFrontieres = std::make_shared<vecShrTile>();
+
+    // compute connected territory of each players
+    for( auto player: *(_playerHelper->get_players()))
+    {
+        allPlayerTerritories->clear();
+        allPlayerFrontieres->clear();
+        for( auto city : *(player->get_cities()))
+        {
+            compute_related_neighbours(allPlayerTerritories, allPlayerFrontieres, city);
+        }
+
+        if(init && player->get_id() == _playerHelper->get_current_player())
+        {
+            for(auto tile : *allPlayerTerritories){
+                if(tile->get_unit_type() != UT::EMPTY)
+                    tile->get_unit()->enable_move();
+            }
+        }
+            
+    }
+}
 
 
 std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
@@ -487,25 +526,57 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
 }
 
 void Game::init_turn() {
+    game_update_connections(true);
+
+
+}
+void Game::end_turn() {
     std::shared_ptr<vecShrTile> citiesList = _playerHelper->get_player(_playerHelper->get_current_player())->get_cities();
-    std::shared_ptr<vecShrTile> relatedDump = std::make_shared<vecShrTile>();
+    
+    std::shared_ptr<vecShrTile> territory = std::make_shared<vecShrTile>();
     std::shared_ptr<vecShrTile> frontiereDump = std::make_shared<vecShrTile>();
+
     for(auto cities : *citiesList)
     {
-        compute_related_neighbours(relatedDump, frontiereDump, cities);
+        compute_related_neighbours(territory, frontiereDump, cities);
     }
-    for(auto tile : *relatedDump){
-        if(tile->get_unit_type() != UT::EMPTY)
-            tile->get_unit()->enable_move();
-    }
-}
 
-void Game::end_turn() {
+    for(auto tile : *territory){
+        if(tile->get_unit_type() != UT::EMPTY)
+            tile->get_unit()->disable_move();
+    }
+
+    // remove all stray units
     for(auto tile : *_terrain)
     {
-        tile->set_connected(false);
+        // bandit moving
+        if(tile->get_unit_type() == UT::BANDIT)
+        {
+            bandit_move(tile);
+        }
+
+        if(!(tile->get_connected()))
+        {
+            // if (tile->get_unit_type() == UT::BANDIT && tile->get_type() == TT::PLAYER )
+            // {
+            //     i16Point indx = tile->get_index_grid();
+            //     (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(tile->get_unit()));
+            // // errand subject, we turn it into bandit
+            // } else 
+            if(tile->get_unit_type() == UT::SUBJECTS) {
+                tile->set_unit(std::make_shared<UnitBandit>());
+            } 
+            // else if (tile->get_unit_type() == UT::TOWER) {
+            //     i16Point indx = tile->get_index_grid();
+            //     (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(std::make_shared<UnitCamp>(1)));
+            // // turn unconnected tile with bandit on it into bandit
+            // }
+        }
     }
+
+    _playerHelper->new_turn();
 }
+
 
 
 void Game::run_game_loop(){
@@ -557,7 +628,6 @@ void Game::run_game_loop(){
             make_highlight(frontieres,false);
             frontieres->clear();
             end_turn();
-            _playerHelper->new_turn();
             init_turn();
         }
             
@@ -604,7 +674,8 @@ void Game::run_game_loop(){
             {
                 // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
                 move_unit(_prevTile, index, relatedNeighbours, frontieres);
-                // whether it was successfull or not we don't want to repeat this action on the next gameloop 
+                // whether it was successfull or not we don't want to repeat this action on the next gameloop
+                game_update_connections(false);
             }
         } 
         

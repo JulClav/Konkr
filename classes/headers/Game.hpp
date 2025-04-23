@@ -119,6 +119,8 @@ class Game
 
         void init_turn();
 
+        void game_update_connections(bool init);
+
         void end_turn();
 
     public:
