@@ -38,13 +38,9 @@ class Unit {
 
     inline void set_strength(int8_t strength) { _strength = strength; };
 
-    virtual bool can_move() const {return false;};
+    virtual int get_move() const {return 0;};
 
-    /// @brief restore the unit's move
-    virtual void enable_move() {};
-
-    /// @brief use the unit's move
-    virtual void disable_move() {};
+    virtual void set_move(int turn) {};
 
     /// @brief return the type of the unit
     /// @return UT enum type
@@ -100,17 +96,15 @@ class UnitVault : public Unit {
 /// @brief Bandit
 class UnitBandit : public Unit {
     private:
-        bool _alreadyMoved;
+       int _lastMove;
 
     public:
         UnitBandit() : Unit(0) {};
         ~UnitBandit() = default;
 
-        bool can_move() const override { return _alreadyMoved; };
+        int get_move() const override { return _lastMove; };
 
-        void enable_move() override { _alreadyMoved = true; };
-
-        void disable_move() override { _alreadyMoved = false; };
+        void set_move(int turn) override { _lastMove = turn; };
 
         UT get_type() const override  { return UT::BANDIT; };
 };
@@ -163,13 +157,9 @@ class UnitSubjects : public UnitUpkeep {
         {};
         ~UnitSubjects() = default;
 
-        bool can_move() const override { return _moveAvailable; };
+        int get_move() const override { return _moveAvailable; };
 
-        /// @brief restore the unit's move
-        void enable_move() override { _moveAvailable = true; };
-
-        /// @brief use the unit's move
-        void disable_move() override { _moveAvailable = false; };
+        void set_move(int boolean) override { _moveAvailable = boolean; };
 
         UT get_type() const override { return UT::SUBJECTS; };
 

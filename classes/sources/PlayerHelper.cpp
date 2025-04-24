@@ -6,6 +6,7 @@
 PlayerHelper::PlayerHelper(int nbOfPlayer,const shrTerrain& terrain){
     _rewindMemory = std::make_unique<std::vector<Turn>>();
     _nbPlayers = nbOfPlayer;
+    _numTurn = 0;
 
     _players = std::make_shared<std::vector<std::shared_ptr<Player>>>();
     _players->resize(nbOfPlayer);

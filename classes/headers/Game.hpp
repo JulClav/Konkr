@@ -24,6 +24,7 @@ class Game
         /// @brief Wrapper that contain methods to draw the game with SDL2
         std::unique_ptr<SdlWrapper> _sdlWrapper;
 
+        /// @brief 
         std::unique_ptr<PlayerHelper> _playerHelper;
 
         /// @brief 1 dimensional vector of shared pointer of tiles that represent a 2D grid of hexagons
@@ -117,10 +118,14 @@ class Game
 
         std::unique_ptr<std::vector<float>> get_pourcentage_color();
 
+        /// @brief initiate _playerHelper current player turn
         void init_turn();
 
+        /// @brief update connections of each players cities 
+        /// @param init 
         void game_update_connections(bool init);
 
+        /// @brief end _playerHelper current player turn
         void end_turn();
 
     public:

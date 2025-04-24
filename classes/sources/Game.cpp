@@ -273,6 +273,7 @@ void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, bool
 
 int8_t Game::strongest_neighbour(const shrTile& currTile)
 {
+    // if npc tile we don't use the strongest neighbour only the current tile
     if(currTile->get_type() == TT::NPC)
         return currTile->get_strength();
 
@@ -325,7 +326,7 @@ void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
     shrTile dest = (*_terrain)[destIndex];
 
     //maybe check this before calling the method too ?
-    if(!movingUnit->can_move())
+    if(!movingUnit->get_move())
         return;
 
     Players srcPlayer = src->get_player();
@@ -353,7 +354,7 @@ void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
         } else if (destUT == UT::BANDIT){
             dest->set_unit(movingUnit);
             src->set_unit(nullptr);
-            movingUnit->disable_move();
+            movingUnit->set_move(0);
             return;
         }
     } else { // trying to prey on ennemy territory
@@ -382,7 +383,7 @@ void Game::bandit_move(const shrTile& banditTile){
     for(const shrTile& tile : *neighbours) {
         if( tile->get_type()!= TT::SCENERY && (tile->get_unit_type() == UT::EMPTY || tile == banditTile ) && stronghold_neighbour(tile) == false)
         {
-            if( /* check connection to a city */ tile->get_type() != TT::NPC) {
+            if(tile->get_type() != TT::NPC) {
                 bestTiles->push_back(tile);
             } else {
                 possibleTiles->push_back(tile);
@@ -411,7 +412,7 @@ void Game::temp_init(){
     std::for_each((*_terrain).begin(),(*_terrain).end(),
                 [](shrTile tile){
                 if(tile->get_unit_type() != UT::EMPTY)
-                    tile->get_unit()->enable_move();
+                    tile->get_unit()->set_move(1);
             }
         );  
 }
@@ -424,7 +425,7 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
         TFactory::copy_pos_infos(targetTile,(*_terrain)[takenIndex]);
 
         taking->set_unit(nullptr);
-        ut->disable_move();
+        ut->set_move(0);
     } else {
         if (targetTile->get_unit_type() == UT::CITY)
         {
@@ -459,7 +460,7 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
         shrUnit ut = taking->get_unit();
         targetTile->set_unit(ut);
         taking->set_unit(nullptr);
-        ut->disable_move();
+        ut->set_move(0);
     }
     (*_terrain)[takenIndex]->set_connected(true);
 
@@ -489,7 +490,7 @@ void Game::game_update_connections(bool init){
         {
             for(auto tile : *allPlayerTerritories){
                 if(tile->get_unit_type() != UT::EMPTY)
-                    tile->get_unit()->enable_move();
+                    tile->get_unit()->set_move(1);
             }
         }
             
@@ -529,8 +530,37 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
 void Game::init_turn() {
     game_update_connections(true);
 
+    // remove all stray units
+    for(auto tile : *_terrain)
+    {
+        // bandit moving
+        if( _playerHelper->get_current_player() == 0  && tile->get_unit_type() == UT::BANDIT && tile->get_unit()->get_move() != _playerHelper->get_num_turn() )
+        {
+            tile->get_unit()->set_move(_playerHelper->get_num_turn());
+            bandit_move(tile);
+        }
 
+
+        if(!(tile->get_connected()))
+        {
+            // turn unconnected tile with bandit on it into bandit
+            if (tile->get_unit_type() == UT::BANDIT && tile->get_player() ==  _playerHelper->get_current_player() )
+            {
+                i16Point indx = tile->get_index_grid();
+                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(tile->get_unit(),indx));
+            // errand subject, we turn it into bandit
+            } else if(tile->get_unit_type() == UT::SUBJECTS) {
+                tile->set_unit(std::make_shared<UnitBandit>());
+            // turn disconnected towers into bandit camp
+            } else if (tile->get_unit_type() == UT::TOWER) {
+                i16Point indx = tile->get_index_grid();
+                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(std::make_shared<UnitCamp>(1),indx));
+            }
+        }
+    }
 }
+
+
 void Game::end_turn() {
     std::shared_ptr<vecShrTile> citiesList = _playerHelper->get_player(_playerHelper->get_current_player())->get_cities();
     
@@ -544,35 +574,7 @@ void Game::end_turn() {
 
     for(auto tile : *territory){
         if(tile->get_unit_type() != UT::EMPTY)
-            tile->get_unit()->disable_move();
-    }
-
-    // remove all stray units
-    for(auto tile : *_terrain)
-    {
-        // bandit moving
-        if(tile->get_unit_type() == UT::BANDIT)
-        {
-            bandit_move(tile);
-        }
-
-        shrTile newTile;
-        if(!(tile->get_connected()))
-        {
-            // turn unconnected tile with bandit on it into bandit
-            if (tile->get_unit_type() == UT::BANDIT && tile->get_type() == TT::PLAYER )
-            {
-                i16Point indx = tile->get_index_grid();
-                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(tile->get_unit(),indx));
-            // errand subject, we turn it into bandit
-            } else if(tile->get_unit_type() == UT::SUBJECTS) {
-                tile->set_unit(std::make_shared<UnitBandit>());
-            // turn disconnected towers into bandit camp
-            } else if (tile->get_unit_type() == UT::TOWER) {
-                i16Point indx = tile->get_index_grid();
-                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(std::make_shared<UnitCamp>(1),indx));
-            }
-        }
+            tile->get_unit()->set_move(0);
     }
 
     _playerHelper->new_turn();
@@ -627,8 +629,11 @@ void Game::run_game_loop(){
             relatedNeighbours->clear();
             make_highlight(frontieres,false);
             frontieres->clear();
-            end_turn();
-            init_turn();
+            do  {
+                end_turn();
+                init_turn();
+            } while(_playerHelper->get_player(_playerHelper->get_current_player())->get_is_conquered());
+
         }
             
         if(rtn.rewind)
