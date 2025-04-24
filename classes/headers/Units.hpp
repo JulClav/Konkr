@@ -1,9 +1,8 @@
-#ifndef UNITS_H
-#define UNITS_H
+#ifndef UNITS_HPP
+#define UNITS_HPP
 
 #include <cstdint>
 #include <string>
-
 
 enum class UnitType {
     EMPTY,
@@ -150,6 +149,8 @@ class UnitTower : public UnitUpkeep {
 class UnitSubjects : public UnitUpkeep {
     private:
         bool _moveAvailable;
+        double _lastOffset = 0;
+        bool _dirTopOffset = true;
 
     public:
         UnitSubjects(
@@ -167,6 +168,13 @@ class UnitSubjects : public UnitUpkeep {
 
         UT get_type() const override { return UT::SUBJECTS; };
 
+        int16_t get_anim_pos() const { return _lastOffset; }
+
+        void set_anim_pos(int16_t newOffset) { _lastOffset = newOffset; }
+
+        bool get_anim_dir() const { return _dirTopOffset; }
+
+        void change_anim_dir() { _dirTopOffset = !_dirTopOffset; }
 };
 
 

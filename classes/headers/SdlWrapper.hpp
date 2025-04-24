@@ -1,5 +1,5 @@
-#ifndef SDL_WRAPPER_H
-#define SDL_WRAPPER_H
+#ifndef SDL_WRAPPER_HPP
+#define SDL_WRAPPER_HPP
 
 #include <SDL.h>
 #include <SDL2_gfxPrimitives.h>
@@ -10,7 +10,12 @@
 #include "Tile.hpp"
 #include "PlayerHelper.hpp"
 
-#define DARKENRATIO 0.8
+#define __DARKENRATIO 0.8
+#define __ANIM_UNITS_MAX_OFFSET_GENTLE 10
+#define __ANIM_UNITS_MAX_OFFSET 6
+#define __ANIM_UNITS_STEP 3
+#define __ANIM_UNITS_STEP_GENTLE 1
+#define __ANIM_UNITS_CLOCK_UPDATE 6
 
 /// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
 typedef struct rtn_inputs{
@@ -61,6 +66,8 @@ class SdlWrapper{
         /// @brief Radius of the arc between the 6 points of a hexagon (tile)
         float _radiusHalfCircle = 0.35f;
 
+        int _animClock = -1;
+
         /// @brief Draw a hexagone from a vector of vertex
         /// @param vertices A vector of vertex, shape of the hexagon
         /// @param color Color RGB [0,255]
@@ -74,7 +81,7 @@ class SdlWrapper{
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<i16PointVector>& vertices, float factorVect);
 
-        void draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid);
+        void draw_units(std::shared_ptr<Unit> unit, i16Point centroid);
 
     public:
         /// @brief Constructor of the class SdlWrapper
@@ -94,6 +101,8 @@ class SdlWrapper{
             // Draw the ocean in the background
             SDL_SetRenderDrawColor(_renderer,(*_colorsUtils)[color][0],(*_colorsUtils)[color][1],(*_colorsUtils)[color][2],255);
             SDL_RenderClear(_renderer);
+            _animClock = (_animClock+1)%__ANIM_UNITS_CLOCK_UPDATE;
+            //std::cout << _animClock << std::endl;
         }
 
         /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)

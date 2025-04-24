@@ -92,7 +92,7 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 }
 
 
-void SdlWrapper::draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid){
+void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
     UT object = unit->get_type();
 
     switch(object){
@@ -114,22 +114,46 @@ void SdlWrapper::draw_tile_object(std::shared_ptr<Unit> unit, i16Point centroid)
             break;
         case UT::SUBJECTS: {
             int16_t strength = unit->get_strength();
+            int16_t yAnimOffset = 0;
+
+            // Unit can move
+            if(unit->get_move()){
+                std::shared_ptr<UnitSubjects> unitSubject = std::dynamic_pointer_cast<UnitSubjects>(unit);
+                yAnimOffset = unitSubject->get_anim_pos();
+
+                if(!_animClock){
+                    int8_t dir = unitSubject->get_anim_dir();
+
+                    int16_t step = (yAnimOffset >= __ANIM_UNITS_MAX_OFFSET)?__ANIM_UNITS_STEP_GENTLE:__ANIM_UNITS_STEP;
+
+                    if(dir)
+                        yAnimOffset += step;
+                    else
+                        yAnimOffset -= step;
+                        
+
+                    if(yAnimOffset >= __ANIM_UNITS_MAX_OFFSET_GENTLE || yAnimOffset <= 0)
+                        unitSubject->change_anim_dir();
+                    
+                    unitSubject->set_anim_pos(yAnimOffset);
+                }
+            } 
 
             switch(strength){
                 case 1:
-                    _texHelper->display_texture(_renderer, "villager", centroid, {0.f,-0.25f}, 0.85f, 0.85f, true, 0.65f);
+                    _texHelper->display_texture(_renderer, "villager", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.85f, 0.85f, true, 0.65f);
                     break;
                 case 2:
-                    _texHelper->display_texture(_renderer, "pikemen", centroid, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
+                    _texHelper->display_texture(_renderer, "pikemen", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 case 3:
-                    _texHelper->display_texture(_renderer, "knight", centroid, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
+                    _texHelper->display_texture(_renderer, "knight", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 case 4:
-                    _texHelper->display_texture(_renderer, "hero", centroid, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
+                    _texHelper->display_texture(_renderer, "hero", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 default:
-                    std::cerr << "SdlWrapper::draw_tile_object -> Try to display a unit with a strength not in [1,4]." << std::endl;
+                    std::cerr << "SdlWrapper::draw_units -> Try to display a unit with a strength not in [1,4]." << std::endl;
                     break;
             }
             break;
@@ -236,7 +260,7 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha,
 
     // Draw assets on the hexagon
     if((tileType == TILE_NORMAL || tileType == TILE_SHRINK) && unit != nullptr)
-        draw_tile_object(unit, centroid);
+        draw_units(unit, centroid);
 }
 
 
