@@ -116,7 +116,7 @@ void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
             int16_t strength = unit->get_strength();
             int16_t yAnimOffset = 0;
 
-            // Unit can move
+            // Animation if the unit didn't already move
             if(unit->get_move()){
                 std::shared_ptr<UnitSubjects> unitSubject = std::dynamic_pointer_cast<UnitSubjects>(unit);
                 yAnimOffset = unitSubject->get_anim_pos();
@@ -130,7 +130,6 @@ void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
                         yAnimOffset += step;
                     else
                         yAnimOffset -= step;
-                        
 
                     if(yAnimOffset >= __ANIM_UNITS_MAX_OFFSET_GENTLE || yAnimOffset <= 0)
                         unitSubject->change_anim_dir();
@@ -156,6 +155,11 @@ void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
                     std::cerr << "SdlWrapper::draw_units -> Try to display a unit with a strength not in [1,4]." << std::endl;
                     break;
             }
+
+            // // Icon wtf if the unit will insurgents next turn
+            // if(unit->)
+            //     _texHelper->display_texture(_renderer, "wtf", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f)
+
             break;
         }
         default:
