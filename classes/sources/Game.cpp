@@ -273,7 +273,7 @@ void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, bool
 
 int8_t Game::strongest_neighbour(const shrTile& currTile)
 {
-    if(currTile->get_type() == TT::NPC || !currTile->get_connected())
+    if(currTile->get_type() == TT::NPC)
         return currTile->get_strength();
 
     auto neighboursPtr = get_6_neighbours(currTile);
@@ -570,7 +570,7 @@ void Game::end_turn() {
             // turn disconnected towers into bandit camp
             } else if (tile->get_unit_type() == UT::TOWER) {
                 i16Point indx = tile->get_index_grid();
-                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(std::make_shared<UnitCamp>(1)));
+                (*_terrain)[indx.x+indx.y*_widthGrid].reset(new TileUnowned(std::make_shared<UnitCamp>(1),indx));
             }
         }
     }
@@ -617,8 +617,7 @@ void Game::run_game_loop(){
         };
         _boxToDetect->clear();
 
-        // Compute the centroid (dependency of the zoom from the SdlWrapper)
-        compute_centroid();
+        
             
         // Process the inputs with the SDL wrapper
         RtnInputs rtn = _sdlWrapper->process_input(std::move(boxDetection));
@@ -699,6 +698,9 @@ void Game::run_game_loop(){
             // must be done after all click treatments
             _previousIndexClicked = index;
         }
+
+        // Compute the centroid (dependency of the zoom from the SdlWrapper)
+        compute_centroid();
         
         // Clear the renderer with the color of the ocean
         _sdlWrapper->clear_renderer(EMPTY);
