@@ -38,8 +38,12 @@ class Unit {
 
     inline void set_strength(int8_t strength) { _strength = strength; };
 
+    /// @brief get the move variable of the specified unit, for all units except subjets if == 0 unit can't move
+    /// @return the move value of the unit
     virtual int get_move() const {return 0;};
 
+    /// @brief set the move variable of specified units having one
+    /// @param turn value to set the turn variable
     virtual void set_move(int turn) {};
 
     /// @brief return the type of the unit
