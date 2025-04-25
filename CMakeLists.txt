@@ -68,6 +68,9 @@ target_sources(${PROJECT_NAME} PRIVATE classes/sources/Tiles.cpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/HudHelper.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/HudHelper.cpp)
 
+target_sources(${PROJECT_NAME} PRIVATE classes/headers/PolyHelper.hpp)
+target_sources(${PROJECT_NAME} PRIVATE classes/sources/PolyHelper.cpp)
+
 target_sources(${PROJECT_NAME} PRIVATE classes/headers/SdlWrapper.hpp)
 target_sources(${PROJECT_NAME} PRIVATE classes/sources/SdlWrapper.cpp)
 
