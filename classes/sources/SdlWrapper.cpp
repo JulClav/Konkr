@@ -263,10 +263,8 @@ void SdlWrapper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
             colorFinal = color;
             drawUnit = true;
 
-            if(highlight)
+            if(connectedToCityHall)
                 colorFinal = static_cast<ColorEnum>(color+1);
-            else if(!connectedToCityHall)
-                colorFinal = static_cast<ColorEnum>(color+2);
             break;
         }
         case DRAW_BORDER_W:{
@@ -281,6 +279,8 @@ void SdlWrapper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
         }
         case DRAW_HIGHLIGHT:
             colorFinal = color;
+            if(highlight)
+                    colorFinal = static_cast<ColorEnum>(color+2);
             break;
     }
     
