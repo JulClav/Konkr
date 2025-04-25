@@ -92,7 +92,7 @@ void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 }
 
 
-void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
+void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit){
     UT object = unit->get_type();
 
     switch(object){
@@ -156,10 +156,9 @@ void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
                     break;
             }
 
-            // // Icon wtf if the unit will insurgents next turn
-            // if(unit->)
-            //     _texHelper->display_texture(_renderer, "wtf", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f)
-
+            // Icon wtf if the unit will insurgents next turn
+            if(turnBandit)
+                _texHelper->display_texture(_renderer, "wtf", {centroid.x,centroid.y-yAnimOffset}, {0.8f,-1.3f}, 0.70f, 0.70f, true, 0.375f);
             break;
         }
         default:
@@ -168,39 +167,14 @@ void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
 }
 
 
-void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, 
-    std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit, bool connectedToCityHall)
+std::unique_ptr<i16PointVector> SdlWrapper::compute_vertices(
+    std::unique_ptr<vecShrTile> neighbours, bool drawBackground, ColorEnum color,
+    i16Point centroid, std::unique_ptr<i16PointVector> verticesConstruct
+)
 {
-    bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
-    // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.25f:0.1f);
-    if(tileType == TILE_BACK_BORDER){
-        shrinkNb = _rayHexagon*0.11f;
-    }
-    int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
-    int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
-    int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
-
-    int16_t yBackgroundOffset = (drawBackground)?((tileType == TILE_BACK_BORDER)?(yRay/5.f+2):(yRay/5.f)):((tileType == TILE_BORDER)?2:0);
-    int16_t yCenter = centroid.y + yBackgroundOffset;
-    std::unique_ptr<i16PointVector> verticesConstruct = std::make_unique<i16PointVector>(
-        std::initializer_list<i16Point>{ // Render from the one in the south of the hexagon, then anti-clockwise
-            {               /*x*/ centroid.x, /*y*/ static_cast<int16_t>(yCenter+yRay)},
-            {static_cast<int16_t>(centroid.x+adj) , static_cast<int16_t>(yCenter+opp)},
-            {static_cast<int16_t>(centroid.x+adj) , static_cast<int16_t>(yCenter-opp)},
-            {                     centroid.x      , static_cast<int16_t>(yCenter-yRay)},
-            {static_cast<int16_t>(centroid.x-adj) , static_cast<int16_t>(yCenter-opp)},
-            {static_cast<int16_t>(centroid.x-adj) , static_cast<int16_t>(yCenter+opp)}
-        }
-    );
-
-    if(neighbours->size() != verticesConstruct->size()){
-        std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours->size() << "." << std::endl;
-        exit(1);
-    }
     // Compute vertices for the half sphere shape on the edges of the hexagon (to make look it rounder)
     std::unique_ptr<i16PointVector> verticesHalfSphere = std::make_unique<i16PointVector>();
-    
+
     int i=0;
     for(i16PointVector::iterator it = verticesConstruct->begin(); it!=verticesConstruct->end(); ++it,i++){
         i16Point p1 = *it; i16Point p2 = *(std::next(it) == verticesConstruct->end() ? verticesConstruct->begin() : std::next(it));
@@ -247,24 +221,97 @@ void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha,
         }
     }
 
+    return std::move(verticesHalfSphere);
+}
 
-    // Draw the hexagon
-    draw_poly_vertices(
-        std::move(verticesHalfSphere),
-        //TODO change to + 2
-        (*_colorsUtils)[
-            (tileType == TILE_HIGHLIGHT) ? (static_cast<ColorEnum>(color+2)) : (
-                (tileType == TILE_BORDER) ? BLACK_BORDER_TILE : (
-                    (tileType == TILE_BACK_BORDER) ? WAWE_BORDER_TILE : (connectedToCityHall && !drawBackground ? static_cast<ColorEnum>(color+1) : color)
-                )
-            )
-        ],
-        alpha
+
+void SdlWrapper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours)
+{
+    bool drawBackground = (location == DRAW_PERSPECTIVE);
+    ColorEnum color = tile->get_color();
+    ColorEnum colorFinal;
+
+    bool drawUnit = false;
+    bool highlight = tile->get_highlight();
+    bool connectedToCityHall = tile->get_connected();
+
+    int16_t shrinkNb;
+    if(highlight && drawType == DRAW_NORMAL)
+        shrinkNb = _rayHexagon*0.25f;
+    else
+        shrinkNb = _rayHexagon*0.10f;
+    int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
+    int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
+    int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
+    i16Point centroid = tile->get_centroid();
+    int16_t yBackgroundOffset = 0;
+
+    switch(location){
+        case DRAW_PERSPECTIVE:
+            yBackgroundOffset = yRay/5.f;
+            break;
+        default:
+            break;
+    }
+
+    switch(drawType){
+        case DRAW_BACK:
+            colorFinal = MUD;
+            yBackgroundOffset = yRay/5.f;
+            break;
+        case DRAW_NORMAL:{
+            colorFinal = color;
+            drawUnit = true;
+
+            if(highlight)
+                colorFinal = static_cast<ColorEnum>(color+1);
+            else if(!connectedToCityHall)
+                colorFinal = static_cast<ColorEnum>(color+2);
+            break;
+        }
+        case DRAW_BORDER_W:{
+            colorFinal = WAWE_BORDER_TILE;
+            yBackgroundOffset += 2;
+            break;
+        }
+        case DRAW_BORDER_B:{
+            colorFinal = BLACK_BORDER_TILE;
+            yBackgroundOffset += 2;
+            break;
+        }
+        case DRAW_HIGHLIGHT:
+            colorFinal = color;
+            break;
+    }
+    
+
+    // Compute vertices of the hexagon
+    int16_t yCenter = centroid.y + yBackgroundOffset;
+    std::unique_ptr<i16PointVector> verticesConstruct = std::make_unique<i16PointVector>(
+        std::initializer_list<i16Point>{ // Render from the one in the south of the hexagon, then anti-clockwise
+            {               /*x*/ centroid.x, /*y*/ static_cast<int16_t>(yCenter+yRay)},
+            {static_cast<int16_t>(centroid.x+adj) , static_cast<int16_t>(yCenter+opp)},
+            {static_cast<int16_t>(centroid.x+adj) , static_cast<int16_t>(yCenter-opp)},
+            {                     centroid.x      , static_cast<int16_t>(yCenter-yRay)},
+            {static_cast<int16_t>(centroid.x-adj) , static_cast<int16_t>(yCenter-opp)},
+            {static_cast<int16_t>(centroid.x-adj) , static_cast<int16_t>(yCenter+opp)}
+        }
     );
 
-    // Draw assets on the hexagon
-    if((tileType == TILE_NORMAL || tileType == TILE_SHRINK) && unit != nullptr)
-        draw_units(unit, centroid);
+    if(neighbours->size() != verticesConstruct->size()){
+        std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours->size() << "." << std::endl;
+        exit(1);
+    }
+
+    // Draw the hexagon
+    std::unique_ptr<i16PointVector> newVertices = compute_vertices(std::move(neighbours), drawBackground, color, centroid, std::move(verticesConstruct));
+    draw_poly_vertices(std::move(newVertices), (*_colorsUtils)[colorFinal], 255);
+
+    // Draw units on the hexagon
+    std::shared_ptr<Unit> unit = tile->get_unit();
+
+    if(drawUnit && unit != nullptr)
+        draw_units(unit, centroid, tile->turn_bandit());
 }
 
 

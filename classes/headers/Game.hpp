@@ -60,11 +60,7 @@ class Game
         /// @return Index for an 1D container, -1 if the click point nowhere
         int get_index_click(iPoint click, int nbCol, int nbLines);
 
-        /// @brief Draw with the SDLWrapper a grid of hexagons
-        /// @param terrainToDraw Reference to a shared pointers vector of Tiles that represent a part or all the terrain of the game in 1 dimension
-        /// @param drawBackground If set to true, draws the same terrain as if the argument is false, but with the Mud color and with a y offset
-        /// @param drawHighlight If set to true, the terrain will have the highlight color if the _highlight Tile attribut is set to true 
-        void draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder);
+        void draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawType typeOfDrawingTile, DrawTypeLocation location);
 
         /// @brief Create a shared pointer a tile
         /// @param color Color of the tile

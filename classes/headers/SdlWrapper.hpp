@@ -29,13 +29,17 @@ typedef struct rtn_inputs{
 } RtnInputs;
 
 
-enum TileType{
-    TILE_NORMAL,
-    TILE_HIGHLIGHT,
-    TILE_SHRINK,
-    TILE_BACKGROUND,
-    TILE_BORDER,
-    TILE_BACK_BORDER
+enum DrawType{
+    DRAW_BACK,
+    DRAW_NORMAL,
+    DRAW_BORDER_W,
+    DRAW_BORDER_B,
+    DRAW_HIGHLIGHT
+};
+
+enum DrawTypeLocation{
+    DRAW_FLAT,
+    DRAW_PERSPECTIVE
 };
 
 
@@ -81,7 +85,12 @@ class SdlWrapper{
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<i16PointVector>& vertices, float factorVect);
 
-        void draw_units(std::shared_ptr<Unit> unit, i16Point centroid);
+        void draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit);
+
+        std::unique_ptr<i16PointVector> compute_vertices(
+            std::unique_ptr<vecShrTile> neighbours, bool drawBackground, ColorEnum color,
+            i16Point centroid, std::unique_ptr<i16PointVector> verticesConstruct
+        );
 
     public:
         /// @brief Constructor of the class SdlWrapper
@@ -105,17 +114,7 @@ class SdlWrapper{
             //std::cout << _animClock << std::endl;
         }
 
-        /// @brief Draw a hexagon with the centroid at (xCenter,yCenter)
-        /// @param centroid XY coordinate of the centroid of the hexagon (the origin (0,0) is in the top left of the window)
-        /// @param color ColorEnum value that refer to a color in the game
-        /// @param alpha Alpha [0,255]
-        /// @param neighbours Pointer to a vector of shared pointers to the 6-neighbourhoods
-        /// @param tileType
-        /// @param unit
-        /// @param connectedToCityHall
-        void draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, 
-            std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit, bool connectedToCityHall
-        );
+        void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours);
 
         void write_with_hershey_font(i16Point center, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, ColorEnum color, uint8_t alpha);
 

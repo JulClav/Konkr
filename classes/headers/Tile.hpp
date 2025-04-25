@@ -126,7 +126,7 @@ class Tile
         virtual void set_player(Players player) { };
 
         /// @brief help determine whether the unit will turn to bandit at the end of turn
-        /// @return true if unit is goign to turn into bandit
+        /// @return true if unit is going to turn into bandit
         virtual bool turn_bandit() const { return false; }
 
 };
