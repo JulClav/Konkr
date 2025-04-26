@@ -46,6 +46,8 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
     };
  
     _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, nbOfPlayer, _screenWidth, _screenHeight);
+    (*_animClock) = -1;
+    (*_rayHexagon) = 50;
 }
 
 
@@ -57,222 +59,17 @@ void SdlWrapper::init_window(){
     SDL_RenderSetLogicalSize(_renderer, _screenWidth, _screenHeight);
 
     _texHelper->load_all(_renderer);
-}
-
-
-void SdlWrapper::draw_poly_vertices(std::unique_ptr<i16PointVector> vertices, std::vector<uint8_t> color, uint8_t alpha){
-    std::vector<int16_t> vx;
-    std::vector<int16_t> vy;
-
-    std::for_each(vertices->begin(),vertices->end(),[&vx, &vy](i16Point p){
-        //std::cout<<"(x,y) -> ("<<p.x<<","<<p.y<<")"<<std::endl;
-        vx.push_back(p.x);
-        vy.push_back(p.y);
-    });
-
-    filledPolygonRGBA(_renderer,vx.data(),vy.data(),vx.size(),color[0],color[1],color[2],alpha);
-}
-
-
-void SdlWrapper::construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<i16PointVector>& vertices, float factorVect){
-    vect vectHalfP1P3 = {static_cast<int16_t>((p2.x-p1.x)*factorVect),static_cast<int16_t>((p2.y-p1.y)*factorVect)};
-    i16Point pHalf = {static_cast<int16_t>(vectHalfP1P3.x + p1.x),static_cast<int16_t>(vectHalfP1P3.y + p1.y)}; // Center of the edge between p1 and p3
-    
-    vect vectOrtho = {static_cast<int16_t>(-vectHalfP1P3.y),vectHalfP1P3.x}; // vect orthogonal of the factorVect*vector p1p3
-    // Displacement of pHalf
-    pHalf.x += vectOrtho.x * _radiusHalfCircle;
-    pHalf.y += vectOrtho.y * _radiusHalfCircle;
-
-    for(double t=0.f;t<=1.f;t+=0.2f){
-        i16Point p12 = {static_cast<int16_t>((1-t)*p1.x + t*pHalf.x) , static_cast<int16_t>((1-t)*p1.y + t*pHalf.y)};
-        i16Point p23 = {static_cast<int16_t>((1-t)*pHalf.x + t*p2.x) , static_cast<int16_t>((1-t)*pHalf.y + t*p2.y)};
-        i16Point p123 = {static_cast<int16_t>((1-t)*p12.x + t*p23.x) , static_cast<int16_t>((1-t)*p12.y + t*p23.y)};
-        vertices->push_back(p123);
-    }
-}
-
-
-void SdlWrapper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid){
-    UT object = unit->get_type();
-
-    switch(object){
-        case UT::EMPTY:
-            break;
-        case UT::ERR:
-            break;
-        case UT::BANDIT:
-            _texHelper->display_texture(_renderer, "bandit", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
-            break;
-        case UT::CAMP:
-            _texHelper->display_texture(_renderer, "bandit_camp", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
-            break;
-        case UT::CITY:
-            _texHelper->display_texture(_renderer, "city_hall_lvl1", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
-            break;
-        case UT::TOWER:
-            _texHelper->display_texture(_renderer, "tower", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 1.f);
-            break;
-        case UT::SUBJECTS: {
-            int16_t strength = unit->get_strength();
-            int16_t yAnimOffset = 0;
-
-            // Animation if the unit didn't already move
-            if(unit->get_move()){
-                std::shared_ptr<UnitSubjects> unitSubject = std::dynamic_pointer_cast<UnitSubjects>(unit);
-                yAnimOffset = unitSubject->get_anim_pos();
-
-                if(!_animClock){
-                    int8_t dir = unitSubject->get_anim_dir();
-
-                    int16_t step = (yAnimOffset >= __ANIM_UNITS_MAX_OFFSET)?__ANIM_UNITS_STEP_GENTLE:__ANIM_UNITS_STEP;
-
-                    if(dir)
-                        yAnimOffset += step;
-                    else
-                        yAnimOffset -= step;
-
-                    if(yAnimOffset >= __ANIM_UNITS_MAX_OFFSET_GENTLE || yAnimOffset <= 0)
-                        unitSubject->change_anim_dir();
-                    
-                    unitSubject->set_anim_pos(yAnimOffset);
-                }
-            } 
-
-            switch(strength){
-                case 1:
-                    _texHelper->display_texture(_renderer, "villager", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.85f, 0.85f, true, 0.65f);
-                    break;
-                case 2:
-                    _texHelper->display_texture(_renderer, "pikemen", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
-                    break;
-                case 3:
-                    _texHelper->display_texture(_renderer, "knight", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
-                    break;
-                case 4:
-                    _texHelper->display_texture(_renderer, "hero", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
-                    break;
-                default:
-                    std::cerr << "SdlWrapper::draw_units -> Try to display a unit with a strength not in [1,4]." << std::endl;
-                    break;
-            }
-
-            // // Icon wtf if the unit will insurgents next turn
-            // if(unit->)
-            //     _texHelper->display_texture(_renderer, "wtf", {centroid.x,centroid.y-yAnimOffset}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f)
-
-            break;
-        }
-        default:
-            break;
-    };
-}
-
-
-void SdlWrapper::draw_poly(i16Point centroid, ColorEnum color, uint8_t alpha, 
-    std::unique_ptr<vecShrTile> neighbours, TileType tileType, std::shared_ptr<Unit> unit, bool connectedToCityHall)
-{
-    bool drawBackground = (tileType == TILE_BACKGROUND || tileType == TILE_BACK_BORDER);
-    // Compute vertices of the hexagon
-    int16_t shrinkNb = _rayHexagon*((tileType == TILE_SHRINK)?0.25f:0.1f);
-    if(tileType == TILE_BACK_BORDER){
-        shrinkNb = _rayHexagon*0.11f;
-    }
-    int16_t adj = _rayHexagon * cos(M_PI/6) - shrinkNb;
-    int16_t opp = _rayHexagon * sin(M_PI/6) * sqrt(3)/2.f - shrinkNb;
-    int16_t yRay = _rayHexagon*sqrt(3)/2.f - shrinkNb;
-
-    int16_t yBackgroundOffset = (drawBackground)?((tileType == TILE_BACK_BORDER)?(yRay/5.f+2):(yRay/5.f)):((tileType == TILE_BORDER)?2:0);
-    int16_t yCenter = centroid.y + yBackgroundOffset;
-    std::unique_ptr<i16PointVector> verticesConstruct = std::make_unique<i16PointVector>(
-        std::initializer_list<i16Point>{ // Render from the one in the south of the hexagon, then anti-clockwise
-            {               /*x*/ centroid.x, /*y*/ static_cast<int16_t>(yCenter+yRay)},
-            {static_cast<int16_t>(centroid.x+adj) , static_cast<int16_t>(yCenter+opp)},
-            {static_cast<int16_t>(centroid.x+adj) , static_cast<int16_t>(yCenter-opp)},
-            {                     centroid.x      , static_cast<int16_t>(yCenter-yRay)},
-            {static_cast<int16_t>(centroid.x-adj) , static_cast<int16_t>(yCenter-opp)},
-            {static_cast<int16_t>(centroid.x-adj) , static_cast<int16_t>(yCenter+opp)}
-        }
-    );
-
-    if(neighbours->size() != verticesConstruct->size()){
-        std::cerr << "SdlWrapper::draw_poly : The list of neighbours isn't equal to 6 but to "<< neighbours->size() << "." << std::endl;
-        exit(1);
-    }
-    // Compute vertices for the half sphere shape on the edges of the hexagon (to make look it rounder)
-    std::unique_ptr<i16PointVector> verticesHalfSphere = std::make_unique<i16PointVector>();
-    
-    int i=0;
-    for(i16PointVector::iterator it = verticesConstruct->begin(); it!=verticesConstruct->end(); ++it,i++){
-        i16Point p1 = *it; i16Point p2 = *(std::next(it) == verticesConstruct->end() ? verticesConstruct->begin() : std::next(it));
-
-        i16Point centroidNeighbourI = (*neighbours)[i]->get_centroid();
-        ColorEnum typeNeighbourI = (*neighbours)[i]->get_color();
-        i16Point centroidNeighbourII = (*neighbours)[(i+1)%6]->get_centroid();
-        ColorEnum typeNeighbourII = (*neighbours)[(i+1)%6]->get_color();
-        
-        // Interpolation to make borders more round if the neighbour next to the edge p1p2 is transparent
-        if(typeNeighbourI == EMPTY || (typeNeighbourI != color && !drawBackground)){
-            construct_interpolation(p1, p2, verticesHalfSphere, 0.5f);
-            verticesHalfSphere->push_back(p2);
-        }
-
-        // Need to connect the vertex to the neighbours if same colors
-        if(typeNeighbourII == color || (drawBackground && typeNeighbourII != EMPTY)){
-
-            // The vertex is surrounded by related neighbours
-            if(typeNeighbourI == color || (drawBackground && typeNeighbourI != EMPTY)){
-                vect vectToCentroidI = (centroidNeighbourI - centroid)/5;
-                vect vectToCentroidII = (centroidNeighbourII - centroid)/5;
-
-                i16Point p = p2 + vectToCentroidI + vectToCentroidII;
-                verticesHalfSphere->push_back(p);
-            } 
-
-            // The vertex is surrounded by a unrelated neighhbour and a related neighbour (anticlockwise)
-            else{
-                vect vectToCentroidII = (centroidNeighbourII - p2)/3;
-
-                i16Point p = p2 + vectToCentroidII;
-                verticesHalfSphere->push_back(p);
-            }
-        }
-
-        // The vertex is surrounded by a related neighhbour and a unrelated neighbour (anticlockwise)
-        if((typeNeighbourI == color && typeNeighbourII != color) || (typeNeighbourI != EMPTY && typeNeighbourII == EMPTY && drawBackground)){
-            vect vectToCentroidI = (centroidNeighbourI - p2)/3;
-
-            i16Point p = p2 + vectToCentroidI;
-            verticesHalfSphere->push_back(p);
-            verticesHalfSphere->push_back(p2);
-        }
-    }
-
-
-    // Draw the hexagon
-    draw_poly_vertices(
-        std::move(verticesHalfSphere),
-        //TODO change to + 2
-        (*_colorsUtils)[
-            (tileType == TILE_HIGHLIGHT) ? (static_cast<ColorEnum>(color+2)) : (
-                (tileType == TILE_BORDER) ? BLACK_BORDER_TILE : (
-                    (tileType == TILE_BACK_BORDER) ? WAWE_BORDER_TILE : (connectedToCityHall && !drawBackground ? static_cast<ColorEnum>(color+1) : color)
-                )
-            )
-        ],
-        alpha
-    );
-
-    // Draw assets on the hexagon
-    if((tileType == TILE_NORMAL || tileType == TILE_SHRINK) && unit != nullptr)
-        draw_units(unit, centroid);
+    _polyHelper = std::make_unique<PolyHelper>(_renderer, _animClock, _texHelper, _rayHexagon, _colorsUtils);
 }
 
 
 std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
-    int8_t nbPlayers, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, long int numTurn,
-    std::unique_ptr<std::vector<float>> pourcentage, std::string mapName
+    std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName, bool drawStatHud
 )
 {   
+    int8_t nbPlayers = playerHelper->get_nb_players();
+    std::shared_ptr<std::vector<std::shared_ptr<Player>>> players = playerHelper->get_players();
+    long int numTurn = playerHelper->get_num_turn();
     std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes = std::make_shared<std::vector<std::unique_ptr<Box>>>();
 
     // Icon + Title
@@ -320,7 +117,21 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
 
     // Rewind button
     detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_undo_clickable", REWIND_BUTTON, true)));
-    
+
+    // Stats bar
+    std::vector<std::unique_ptr<Box>> statBarBoxes = _hudHelper->draw_stat_bar(_renderer);
+    for(std::vector<std::unique_ptr<Box>>::iterator it = statBarBoxes.begin(); it != statBarBoxes.end(); ++it){
+        detectBoxes->push_back(std::move((*it)));
+    }
+
+    if(_cityStatAlreadyDisplay == NEED_TO_OPEN){
+        _hudHelper->change_status(CITY_STAT);
+        _cityStatAlreadyDisplay = OPEN;        
+    } else if(_cityStatAlreadyDisplay == NEED_TO_CLOSE){
+        _hudHelper->change_status(CITY_STAT);
+        _cityStatAlreadyDisplay = CLOSE;        
+    }
+
     // Terrain pourcentage bar
     _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
 
@@ -401,7 +212,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
                 bool isClicked = lambda_click_inside_box(std::move(*it), x, y);
                 if(isClicked){
                     boxClicked = true;
-                    _hudHelper->changeStatus(name);
+                    _hudHelper->change_status(name);
                     
                     switch(name){
                         case TURN_BUTTON:
@@ -420,33 +231,33 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
         }
         else if(event.type == SDL_MOUSEWHEEL){ 
             if(event.wheel.y < 0){ // Mouse wheel go down
-                if(_minZoomRayHexagon < _rayHexagon)
+                if(_minZoomRayHexagon < (*_rayHexagon))
                     _texHelper->decrease_zoom(_rayStep);
 
-                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<int16_t>(_rayHexagon-_rayStep));
+                (*_rayHexagon) = std::max(_minZoomRayHexagon,static_cast<int16_t>((*_rayHexagon)-_rayStep));
             }
 
             if(event.wheel.y > 0){ // Mouse wheel go up
-                if(_maxZoomRayHexagon > _rayHexagon)
+                if(_maxZoomRayHexagon > (*_rayHexagon))
                     _texHelper->increase_zoom(_rayStep);
 
-                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<int16_t>(_rayHexagon+_rayStep));
+                (*_rayHexagon) = std::min(_maxZoomRayHexagon,static_cast<int16_t>((*_rayHexagon)+_rayStep));
                 
             }
         }
         else if(event.type == SDL_KEYDOWN){ 
             if(event.key.keysym.sym == SDLK_KP_MINUS){
-                if(_minZoomRayHexagon < _rayHexagon)
+                if(_minZoomRayHexagon < (*_rayHexagon))
                     _texHelper->decrease_zoom(_rayStep);
 
-                _rayHexagon = std::max(_minZoomRayHexagon,static_cast<int16_t>(_rayHexagon-_rayStep));
+                (*_rayHexagon) = std::max(_minZoomRayHexagon,static_cast<int16_t>((*_rayHexagon)-_rayStep));
             }
 
             if(event.key.keysym.sym == SDLK_KP_PLUS){
-                if(_maxZoomRayHexagon > _rayHexagon)
+                if(_maxZoomRayHexagon > (*_rayHexagon))
                     _texHelper->increase_zoom(_rayStep);
 
-                _rayHexagon = std::min(_maxZoomRayHexagon,static_cast<int16_t>(_rayHexagon+_rayStep));
+                (*_rayHexagon) = std::min(_maxZoomRayHexagon,static_cast<int16_t>((*_rayHexagon)+_rayStep));
             }
         } 
     }
@@ -455,7 +266,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
     return rtn;
 }
 
-int16_t SdlWrapper::get_ray_hexa(){return _rayHexagon;}
+int16_t SdlWrapper::get_ray_hexa(){return (*_rayHexagon);}
 
 uint SdlWrapper::get_screen_width(){return _screenWidth;}
 

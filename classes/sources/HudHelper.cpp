@@ -24,9 +24,22 @@ HudHelper::HudHelper(
                 (*_hudStatus)[index] = std::make_unique<HudMoving>(false, false, X, topLeft, size);
                 break;
             }
-            case CITY_STAT:
-                (*_hudStatus)[index] = std::make_unique<HudMoving>(false, false, Y, (i16Point){0,0}, (i16Point){0,0});
+            case CITY_STAT:{
+                _centerCityStat = {static_cast<int16_t>(widthW/2),static_cast<int16_t>(heightW-_sizeCityStat.y/2)};
+                (*_hudStatus)[index] = std::make_unique<HudMoving>(true, true, Y,
+                    (i16Point){static_cast<int16_t>(_centerCityStat.x-_sizeCityStat.x/2), static_cast<int16_t>(_centerCityStat.y+_sizeCityStat.y/2)},
+                    _sizeCityStat
+                );
                 break;
+            }
+            case SHOP:{
+                _centerShop = {static_cast<int16_t>(widthW/2),static_cast<int16_t>(heightW-_sizeShop.y/2)};
+                (*_hudStatus)[index] = std::make_unique<HudMoving>(true, true, Y,
+                    (i16Point){static_cast<int16_t>(_centerShop.x-_sizeShop.x/2), static_cast<int16_t>(_centerShop.y+_sizeShop.y/2)},
+                    _sizeShop
+                );
+                break;
+            }
             case TURN_BUTTON:
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){static_cast<int16_t>(widthW/2+250),static_cast<int16_t>(heightW*0.9f)});
                 break;
@@ -34,7 +47,7 @@ HudHelper::HudHelper(
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, (i16Point){static_cast<int16_t>(widthW/2-250),static_cast<int16_t>(heightW*0.9f)});
                 break;
             case POURCENTAGE_BAR:
-                _centerPourcentageBar = {static_cast<int16_t>(widthW/2),static_cast<int16_t>(heightW-_sizePourcentageBar.y/2)};
+                _centerPourcentageBar = {static_cast<int16_t>(widthW/2), static_cast<int16_t>(heightW-_sizePourcentageBar.y/2)};
 
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, _centerPourcentageBar-_sizePourcentageBar/2);
                 break;
@@ -89,6 +102,32 @@ void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, s
             offsetX = static_cast<int16_t>(offsetX + _sizePourcentageBar.x * (*pourcentage)[i]);
         }
     }
+}
+
+
+std::vector<std::unique_ptr<Box>> HudHelper::draw_stat_bar(SDL_Renderer* renderer){
+    i16Point topLeftPos = (*_hudStatus)[CITY_STAT]->get_current_pos();
+    int16_t widthB1  = _blackBorder.x*2 + _brownBorder.x*2 + _sizeCityStat.x;
+    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeCityStat.y;
+    int16_t pxB1 = topLeftPos.x;
+    int16_t pyB1 = topLeftPos.y;
+
+    int16_t widthB2  = widthB1 - _blackBorder.x*2;
+    int16_t heightB2 = heightB1 - _blackBorder.y*2;
+    int16_t pxB2 = pxB1 + _blackBorder.y;
+    int16_t pyB2 = pyB1 + _blackBorder.y;
+
+    int16_t widthB3  = widthB2 - _brownBorder.x*2;
+    int16_t heightB3 = heightB2 - _brownBorder.y*2;
+    int16_t pxB3 = pxB2 + _brownBorder.y;
+    int16_t pyB3 = pyB2 + _brownBorder.y;
+
+    draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(renderer, pxB3, pyB3, widthB3, heightB3, _radiusRoundedRect, (*_colorsUtils)[HUD_BACK_BRIGHT], 255);
+
+    std::vector<std::unique_ptr<Box>> boxes;
+    return boxes;
 }
 
 

@@ -158,42 +158,19 @@ std::unique_ptr<vecShrTile> Game::get_6_neighbours(const shrTile& currTile){
 }
 
 
-void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, bool drawBackground, bool drawHighlight, bool drawBorder){
+void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawType typeOfDrawingTile, DrawTypeLocation location){
     // Draw the terrain in argument
     std::for_each(terrainToDraw->begin(), terrainToDraw->end(),
-        [this, drawBackground, drawHighlight, drawBorder](shrTile tile){
+        [this, typeOfDrawingTile, location](shrTile tile){
             if(tile->get_color() != EMPTY){
-                // Check 6-neighbours
-                std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(tile);
-                
-                i16Point centroid = tile->get_centroid();
-                ColorEnum color = (drawBackground)?(drawBorder?BLACK_BORDER_TILE:MUD):(tile->get_color());
 
-                // If tile clicked -> highlight
-                bool tileClicked = tile->get_highlight();
-                
-                // Clear click memory for the next game loop occurrence
-                // NB already done at the end of  compute related neighbour
-                // tile->set_already_seen_gl(false);
-                    
-                // Draw the tile
-                TileType typeOfDrawingTile = (drawBackground && drawBorder) ? 
-                                                TILE_BACK_BORDER : drawBackground ? 
-                                                        TILE_BACKGROUND : (drawBorder ?
-                                                            TILE_BORDER : (tileClicked ? 
-                                                                ( drawHighlight ? 
-                                                                    TILE_HIGHLIGHT : TILE_SHRINK
-                                                                ) 
-                                                                : TILE_NORMAL));
-                _sdlWrapper->draw_poly(
-                    centroid,
-                    color, 255,
-                    std::move(neighbours),
-                    typeOfDrawingTile,
-                    tile->get_unit(),
-                    tile->get_connected()
-                );
-                
+                if(!(typeOfDrawingTile == DRAW_HIGHLIGHT) || tile->get_highlight())
+                    _sdlWrapper->draw_poly(
+                        tile,
+                        typeOfDrawingTile,
+                        location,
+                        std::move(get_6_neighbours(tile))
+                    );
             }
         }
     );
@@ -658,7 +635,7 @@ void Game::run_game_loop(){
         _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
         
-        _playerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos),_terrain);
+        _playerHelper = std::make_shared<PlayerHelper>(std::get<2>(map_infos),_terrain);
         std::cout << "OK" << std::endl;
         
         std::cout << "Initialization of the SDL2 window...{" << std::endl;
@@ -772,18 +749,21 @@ void Game::run_game_loop(){
         _sdlWrapper->clear_renderer(EMPTY);
         
         // Draw the terrain
-        draw_terrain(_terrain, true, false, true);   // Border background (Black)
-        draw_terrain(_terrain, true, false, false);  // Background (Mud)
-        draw_terrain(_terrain, false, false, true);  // Border (White)
-        if(relatedNeighbours->size() != 0)
-            draw_terrain(relatedNeighbours, false, true, false); // Highlight (with highlight color)
-        draw_terrain(_terrain, false, false, false); // Foreground (with colors)
+        draw_terrain(_terrain, DRAW_BORDER_W, DRAW_PERSPECTIVE);  // Border (White)
+        draw_terrain(_terrain, DRAW_BACK, DRAW_PERSPECTIVE);  // Background (Mud)
+        draw_terrain(_terrain, DRAW_BORDER_B, DRAW_FLAT);   // Border background (Black)
+        if(relatedNeighbours->size() != 0){
+            draw_terrain(relatedNeighbours, DRAW_HIGHLIGHT, DRAW_FLAT); // Highlight (with highlight color)
+            _sdlWrapper->set_city_stat_open();
+        }
+        else
+            _sdlWrapper->set_city_stat_close();
+        draw_terrain(_terrain, DRAW_NORMAL, DRAW_FLAT); // Foreground (with colors)
 
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
-            _playerHelper->get_nb_players(), _playerHelper->get_players(), _playerHelper->get_num_turn(),
-            std::move(colorPourcentage), mapName
+            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0)
         );
 
         // Update the renderer
