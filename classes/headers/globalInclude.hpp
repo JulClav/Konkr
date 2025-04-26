@@ -51,7 +51,7 @@ template <typename T>
 struct vec2_t {
     T x, y;
 
-    vec2_t(T x = 0, T y = 0) : x(x), y(y) {}
+    constexpr vec2_t(T x = 0, T y = 0) : x(x), y(y) {}
 
     vec2_t operator+(T scalar) const {return vec2_t(x+scalar, y+scalar);}
     vec2_t operator-(T scalar) const {return vec2_t(x-scalar, y-scalar);}

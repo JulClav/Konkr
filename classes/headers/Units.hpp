@@ -57,6 +57,10 @@ class Unit {
 
     virtual void set_upkeep(int16_t upkeep) {};
 
+    virtual bool is_rebelling() const {return false;};
+
+    virtual void set_rebelling(bool rebelling) {};
+
 }; 
 
 /// @brief  Parent Class of units having a maintanance cost
@@ -149,6 +153,7 @@ class UnitTower : public UnitUpkeep {
 class UnitSubjects : public UnitUpkeep {
     private:
         bool _moveAvailable;
+        bool _rebelling;
         double _lastOffset = 0;
         bool _dirTopOffset = true;
 
@@ -158,15 +163,16 @@ class UnitSubjects : public UnitUpkeep {
             int16_t upkeep
         ):  
             _moveAvailable{false},
+            _rebelling{false},
             UnitUpkeep{strength,upkeep}
         {};
         ~UnitSubjects() = default;
 
-        int get_move() const override { return _moveAvailable; };
+        int get_move() const override { return _moveAvailable; }
 
-        void set_move(int boolean) override { _moveAvailable = boolean; };
+        void set_move(int boolean) override { _moveAvailable = boolean; }
 
-        UT get_type() const override { return UT::SUBJECTS; };
+        UT get_type() const override { return UT::SUBJECTS; }
 
         int16_t get_anim_pos() const { return _lastOffset; }
 
@@ -175,6 +181,11 @@ class UnitSubjects : public UnitUpkeep {
         bool get_anim_dir() const { return _dirTopOffset; }
 
         void change_anim_dir() { _dirTopOffset = !_dirTopOffset; }
+        
+        bool is_rebelling() const override {return _rebelling;}
+
+        void set_rebelling(bool rebelling) override { _rebelling = rebelling; }
+    
 };
 
 

@@ -208,6 +208,10 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
     ColorEnum targetColor = target->get_color();
     target->set_already_seen_gl(true);
 
+    reset_coin_stock();
+    reset_nb_bandits();
+    reset_total_upkeep();
+
     while(validated->size() != 0){
         while(validated->size() != 0){
             shrTile relatedTile = validated->back();
@@ -224,6 +228,16 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
                         candidates->push_back(neighbour);
                     }
                 }
+            }
+            /// based on the UT on the till we update info on the whole connexe territory
+            UT utType = relatedTile->get_unit_type();
+            if( utType == UT::BANDIT) {
+                increase_nb_bandits();
+                /// if not used anywhere else juste increase the total upkeep by 1 unit
+            } else if (utType == UT::TOWER || utType == UT::SUBJECTS) {
+                increase_total_upkeep(relatedTile->get_unit()->get_upkeep());
+            } else if (utType == UT::CITY) {
+                increase_coin_stock(relatedTile->get_unit()->get_gold());
             }
 
             relatedNeighbours->push_back(relatedTile);
@@ -242,8 +256,14 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
         }
     }
 
-    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(), [](const shrTile& tile){
+    bool rebelling = (get_coin_stock() + relatedNeighbours->size() - get_nb_bandits()) < get_total_upkeep() ;
+
+    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(), [rebelling](const shrTile& tile){
         tile->set_already_seen_gl(false);
+        if(tile->get_unit_type() == UT::SUBJECTS)
+        {
+            tile->get_unit()->set_rebelling(rebelling);
+        }   
     });
     std::for_each(frontieres->begin(),frontieres->end(), [](const shrTile& tile){
         tile->set_already_seen_gl(false);
@@ -481,10 +501,12 @@ void Game::game_update_connections(bool init){
     {
         allPlayerTerritories->clear();
         allPlayerFrontieres->clear();
+        // this part must be updated with a compute related_neighbours removing encountered cities from the list 
         for( auto city : *(player->get_cities()))
         {
             compute_related_neighbours(allPlayerTerritories, allPlayerFrontieres, city);
         }
+        
 
         if(init && player->get_id() == _playerHelper->get_current_player())
         {
@@ -578,6 +600,45 @@ void Game::end_turn() {
     }
 
     _playerHelper->new_turn();
+}
+
+std::unique_ptr<vecShrTile> Game::get_neighbours(const shrTile& currTile){
+    i16Point index = currTile->get_index_grid();
+    int numCol = index.x;
+    int numLines = index.y;
+    std::vector<i16Point> neighboursCoord;
+    neighboursCoord.reserve(6);
+    if(numLines%2 == 0) {
+        neighboursCoord.push_back(index + i16Point{1, 1});
+        neighboursCoord.push_back(index + i16Point{1, 0});
+        neighboursCoord.push_back(index + i16Point{1, -1});
+        neighboursCoord.push_back(index + i16Point{0, -1});
+        neighboursCoord.push_back(index + i16Point{-1, 0});
+        neighboursCoord.push_back(index + i16Point{0, 1});
+    } else {
+        neighboursCoord.push_back(index + i16Point{0, 1});
+        neighboursCoord.push_back(index + i16Point{1, 0});
+        neighboursCoord.push_back(index + i16Point{0, -1});
+        neighboursCoord.push_back(index + i16Point{-1, -1});
+        neighboursCoord.push_back(index + i16Point{-1, 0});
+        neighboursCoord.push_back(index + i16Point{-1, 1});
+    }
+
+    std::unique_ptr<vecShrTile> neighbours = std::make_unique<vecShrTile>(); // Start the one at South East then anti clockwise
+    for( const auto& coord :  neighboursCoord)
+    {
+        if(coord_in_map(coord) && (*_terrain)[coord_to_index(coord)]->get_type()!=TT::SCENERY)
+            neighbours->push_back( (*_terrain)[coord_to_index(coord)]);
+    }
+
+
+    
+    return std::move(neighbours);
+}
+
+bool Game::coord_in_map(i16Point coord) {
+    if( coord.x > _widthGrid-1 || coord.x < 1 || coord.y > _heightGrid-1 || coord.y < 1 ) { return false;}
+    return true;
 }
 
 

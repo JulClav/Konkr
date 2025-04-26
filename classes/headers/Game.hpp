@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include "globalInclude.hpp"
 #include "SdlWrapper.hpp"
 #include "PlayerHelper.hpp"
 #include "Tile.hpp"
@@ -12,7 +13,8 @@
 #define EMPTY_CLICK -1
 #define VALID_CLICK_LOWER 0
 
-
+static constexpr i16Point EVENNEIGH[6] = { {1, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, 0}, {0, 1} };
+static constexpr i16Point ODDNEIGH[6] = { {0, 1}, {1, 0}, {0, -1}, {-1, -1}, {-1, 0}, {-1, 1} };
 
 /// @brief A class that contains all the methods and attributs for the konkr game
 class Game
@@ -40,6 +42,11 @@ class Game
 
         /// @brief Height of the 2D grid : _terrain
         int _heightGrid = 0;
+
+        /// @brief  these 3 values are used to compute over a connexe component TODO move in helper
+        int _coinStock = 0;
+        int _nbBandits = 0;
+        int _totalUpkeep = 0;
         
         /// @brief shrTile used for game logic
         shrTile _prevTile = nullptr;
@@ -93,7 +100,7 @@ class Game
         /// @return a int8_t strength value
         int8_t strongest_neighbour(const shrTile& currTile);
 
-        /// @brief verify if the tile shouldhave walls
+        /// @brief verify if the tile should have walls
         /// @param currTile the tile we want to check
         /// @return true if the tile should be fortified
         bool stronghold_neighbour(const shrTile& currTile);
@@ -127,6 +134,41 @@ class Game
 
         /// @brief end _playerHelper current player turn
         void end_turn();
+
+        /// @brief Compute and return the neighbours WIP to replace 6_neighbours
+        /// @param currTile hexagon reference
+        /// @return A uniqe pointer vector of the neighbours
+        std::unique_ptr<vecShrTile> get_neighbours(const shrTile& currTile);
+
+        /// @brief return whether the index is in map or not
+        /// @param index index given
+        /// @return true if index is in map false either
+        bool coord_in_map(i16Point index);
+
+        /// @brief turn and index into the coord of this index
+        /// @param index index of a tile in the map vector
+        /// @return i16Point coordinates of the index tile in the 2D grid 
+        i16Point index_to_coord(int index) { return i16Point{static_cast<int16_t>(index % _widthGrid), static_cast<int16_t>(index / _widthGrid) } ;}
+
+        /// @brief turn a coordinate into an index for the map vector
+        /// @param coord i16Point coordinate of a tile on the 2D grid
+        /// @return int index of a tile in the map vector
+        int coord_to_index(i16Point coord){ return coord.x + coord.y*_widthGrid; }
+
+
+        /// @brief WILL BE MOVETO AN APPROPRIATE HELPER
+        void reset_nb_bandits() { _nbBandits = 0; }
+        int get_nb_bandits() const { return _nbBandits; }
+        void increase_nb_bandits() { _nbBandits ++; }
+
+        int get_coin_stock() const { return _coinStock; }
+        void reset_coin_stock() { _coinStock = 0; }
+        void increase_coin_stock(int coinsToAdd) { _coinStock += coinsToAdd; }
+
+        void reset_total_upkeep() { _totalUpkeep = 0; }
+        int get_total_upkeep() const { return _totalUpkeep; }
+        void increase_total_upkeep(int upkeepToAdd) { _totalUpkeep += upkeepToAdd; }
+    
 
     public:
         /// @brief Constructor of the class
