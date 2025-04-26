@@ -8,5 +8,5 @@ TileUnit::TileUnit(const shrTile& tileUnit) :
 
 
 bool TilePlayer::turn_bandit() const{
-    return get_unit_type() == UT::SUBJECTS && !get_connected();
+    return get_unit_type() == UT::SUBJECTS && (!get_connected() || get_unit()->is_rebelling());
 }
