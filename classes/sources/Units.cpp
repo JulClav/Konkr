@@ -1,5 +1,6 @@
 #include "Units.hpp"
 
+#ifdef DEBUG
 std::string to_string(UnitType unitType) {
     switch (unitType) {
         case UnitType::EMPTY: return "EMPTY";
@@ -12,3 +13,4 @@ std::string to_string(UnitType unitType) {
         default: return "UNKNOWN";
     }
 }
+#endif

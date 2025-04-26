@@ -2,9 +2,9 @@
 7
 6
 4
-   cE    nB    nC0G  aC0G  aK    aE    aF
+   cE    nB    nC100G  aC999G  aK    aE    aF
 nE    nE    nE    nE    aH    aP    aF
    cP    cP    o     bE    aE    aE    aE
-cE    cE  cE    bP    dH    dE  dC0G
-   cE    cC4G    cE    bC0G  dP    dE    dF
-cT    cE    cE    bE    dE    dT    cC0G
+cE    cE  cE    bP    dH    dE  dC42G
+   cE    cC300G    cE    bC50G  dP    dE    dF
+cT    cE    cE    bE    dE    dT    cC10G

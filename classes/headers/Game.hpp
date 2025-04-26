@@ -8,13 +8,22 @@
 #include "MapLoader.hpp"
 #include "TileFactory.hpp"
 #include <limits.h>
+#include <functional>
 
 #define NO_CLICK INT_MIN
 #define EMPTY_CLICK -1
 #define VALID_CLICK_LOWER 0
 
-static constexpr i16Point EVENNEIGH[6] = { {1, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, 0}, {0, 1} };
-static constexpr i16Point ODDNEIGH[6] = { {0, 1}, {1, 0}, {0, -1}, {-1, -1}, {-1, 0}, {-1, 1} };
+constexpr auto isCity = [](const shrTile& tile) {
+    return tile->get_unit_type() == UT::CITY;
+};
+constexpr auto alwaysFalse = [](const shrTile& tile) { return false; };
+
+constexpr auto isCamp = [](const shrTile& tile) {
+    return tile->get_unit_type() == UT::CAMP;
+};
+
+
 
 /// @brief A class that contains all the methods and attributs for the konkr game
 class Game
@@ -151,8 +160,23 @@ class Game
         /// @return int index of a tile in the map vector
         int coord_to_index(i16Point coord){ return coord.x + coord.y*_widthGrid; }
 
+        /// @brief return the tile of closest city connected to tile
+        /// @param tile tile we want the closest city from
+        /// @return shared_ptr to the closest_city, if no city return nullptr
+        shrTile closest_city(shrTile tile);
 
-        /// @brief WILL BE MOVETO AN APPROPRIATE HELPER
+        /// @brief function handling most of the proximity computing
+        /// NOTE THAT having frontier as a nullptr construct a neighbouring vector of all the tiles connected from the nearest to the farthest
+        /// @param origin the tile from which we start the connexe component construction
+        /// @param neighbouring shared_ptr on the vector holding all proximity checks
+        /// @param frontier if you want neighbouring to not be restrained over a player territory set this to nullptr
+        /// @param searchCondition function taking an shrTile arg and returning a boolean
+        /// @return the index in the neighbouring vector of the first tile satisfying endCondition
+        int get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrain frontier, int range = 0, std::function<bool(const shrTile&)> searchCondition = alwaysFalse);
+
+        shrTile closest_camp(shrTile tile);
+
+        /// @brief WILL BE MOVED TO AN APPROPRIATE HELPER
         void reset_nb_bandits() { _nbBandits = 0; }
         int get_nb_bandits() const { return _nbBandits; }
         void increase_nb_bandits() { _nbBandits ++; }
@@ -164,8 +188,10 @@ class Game
         void reset_total_upkeep() { _totalUpkeep = 0; }
         int get_total_upkeep() const { return _totalUpkeep; }
         void increase_total_upkeep(int upkeepToAdd) { _totalUpkeep += upkeepToAdd; }
-    
 
+        inline bool rebelling_condition_met(int golds,int land_size,int nb_bandits,int upkeep) const { return (golds+land_size) < (nb_bandits+ upkeep); }
+
+        void update_territory_infos(const shrTile& tile);
     public:
         /// @brief Constructor of the class
         Game();
@@ -176,5 +202,7 @@ class Game
         /// @brief Game loop of the game
         void run_game_loop();
 };
+
+
 
 #endif

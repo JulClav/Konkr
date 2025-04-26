@@ -1,5 +1,6 @@
 #include "Game.hpp"
 
+
 Game::Game(){
     srand(time(0));
 }
@@ -240,7 +241,7 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
         if(tile->get_unit_type() == UT::SUBJECTS)
         {
             tile->get_unit()->set_rebelling(rebelling);
-        }   
+        }
     });
     std::for_each(frontieres->begin(),frontieres->end(), [](const shrTile& tile){
         tile->set_already_seen_gl(false);
@@ -376,14 +377,16 @@ void Game::bandit_move(const shrTile& banditTile){
     neighbours->push_back(banditTile);
     std::unique_ptr<vecShrTile> bestTiles = std::make_unique<vecShrTile>();
     std::unique_ptr<vecShrTile> possibleTiles = std::make_unique<vecShrTile>();
-
+    bool isInWalls = stronghold_neighbour(banditTile);
     for(const shrTile& tile : *neighbours) {
-        if( tile->get_type()!= TT::SCENERY && (tile->get_unit_type() == UT::EMPTY || tile == banditTile ) && stronghold_neighbour(tile) == false)
+        if( tile->get_type()!= TT::SCENERY && (tile->get_unit_type() == UT::EMPTY || tile == banditTile ))
         {
-            if(tile->get_type() != TT::NPC) {
-                bestTiles->push_back(tile);
-            } else {
-                possibleTiles->push_back(tile);
+            if( (isInWalls && stronghold_neighbour(tile) && tile->get_player() == banditTile->get_player()) || !isInWalls && !stronghold_neighbour(tile)) {
+                if(tile->get_connected()) {
+                    bestTiles->push_back(tile);
+                } else {
+                    possibleTiles->push_back(tile);
+                }
             }
         }
     }
@@ -401,7 +404,6 @@ void Game::bandit_move(const shrTile& banditTile){
         const shrUnit& ut = banditTile->get_unit();
         banditTile->set_unit(nullptr);
         destTile->set_unit(ut);
-        
     }
 }
 
@@ -416,10 +418,13 @@ void Game::temp_init(){
 
 void Game::overtake(const shrTile& taking,int takenIndex) {
     shrTile targetTile = (*_terrain)[takenIndex];
+    int stolenCoins = 0;
     if(targetTile->get_player() == Players::NPC) {
         shrUnit ut = taking->get_unit();
-        (*_terrain)[takenIndex].reset(new TilePlayer(taking->get_player(),ut));
-        TFactory::copy_pos_infos(targetTile,(*_terrain)[takenIndex]);
+        if(targetTile->get_unit_type() == UT::CAMP)
+            stolenCoins = targetTile->get_unit()->get_gold();
+        
+        (*_terrain)[takenIndex].reset(new TilePlayer(taking->get_player(),ut,targetTile->get_index_grid()));
 
         taking->set_unit(nullptr);
         ut->set_move(0);
@@ -461,6 +466,16 @@ void Game::overtake(const shrTile& taking,int takenIndex) {
     }
     (*_terrain)[takenIndex]->set_connected(true);
 
+    // add the stolen coins to the closest city
+    if(stolenCoins !=  0){
+
+        shrTile closestCity = closest_city((*_terrain)[takenIndex]);
+        if(closestCity != nullptr){
+            shrUnit ut = closestCity->get_unit();
+            ut->set_gold(ut->get_gold()+stolenCoins);
+        }
+    }
+
 }
 
 void Game::game_update_connections(bool init){
@@ -481,15 +496,19 @@ void Game::game_update_connections(bool init){
         // this part must be updated with a compute related_neighbours removing encountered cities from the list 
         for( auto city : *(player->get_cities()))
         {
-            compute_related_neighbours(allPlayerTerritories, allPlayerFrontieres, city);
+            get_neighbouring_map(city, allPlayerTerritories, allPlayerFrontieres);
         }
         
 
         if(init && player->get_id() == _playerHelper->get_current_player())
         {
             for(auto tile : *allPlayerTerritories){
-                if(tile->get_unit_type() != UT::EMPTY)
+                if(tile->get_unit_type() == UT::SUBJECTS){
                     tile->get_unit()->set_move(1);
+                }
+                if(tile->turn_bandit()) {
+                    tile->set_unit(std::make_shared<UnitBandit>());
+                }
             }
         }
             
@@ -528,7 +547,6 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
 
 void Game::init_turn() {
     game_update_connections(true);
-
     // remove all stray units
     for(auto tile : *_terrain)
     {
@@ -538,7 +556,6 @@ void Game::init_turn() {
             tile->get_unit()->set_move(_playerHelper->get_num_turn());
             bandit_move(tile);
         }
-
 
         if(!(tile->get_connected()))
         {
@@ -568,7 +585,7 @@ void Game::end_turn() {
 
     for(auto cities : *citiesList)
     {
-        compute_related_neighbours(territory, frontiereDump, cities);
+        get_neighbouring_map( cities,territory, frontiereDump);
     }
 
     for(auto tile : *territory){
@@ -585,7 +602,7 @@ std::unique_ptr<vecShrTile> Game::get_neighbours(const shrTile& currTile){
     int numLines = index.y;
     std::vector<i16Point> neighboursCoord;
     neighboursCoord.reserve(6);
-    if(numLines%2 == 0) {
+    if(numLines%2==1) {
         neighboursCoord.push_back(index + i16Point{1, 1});
         neighboursCoord.push_back(index + i16Point{1, 0});
         neighboursCoord.push_back(index + i16Point{1, -1});
@@ -607,15 +624,124 @@ std::unique_ptr<vecShrTile> Game::get_neighbours(const shrTile& currTile){
         if(coord_in_map(coord) && (*_terrain)[coord_to_index(coord)]->get_type()!=TT::SCENERY)
             neighbours->push_back( (*_terrain)[coord_to_index(coord)]);
     }
-
-
-    
     return std::move(neighbours);
 }
 
 bool Game::coord_in_map(i16Point coord) {
     if( coord.x > _widthGrid-1 || coord.x < 1 || coord.y > _heightGrid-1 || coord.y < 1 ) { return false;}
     return true;
+}
+
+shrTile Game::closest_city(shrTile tile){
+    std::shared_ptr<vecShrTile> neighbouring = std::make_shared<vecShrTile>();
+    std::shared_ptr<vecShrTile> dump = std::make_shared<vecShrTile>();
+    int cityIndex = get_neighbouring_map(tile,neighbouring,dump,0,isCity);
+
+    if(cityIndex != -1)
+        return (*neighbouring)[cityIndex];
+    return nullptr;
+}
+
+shrTile Game::closest_camp(shrTile tile){
+    std::shared_ptr<vecShrTile> neighbouring = std::make_shared<vecShrTile>();
+    int campIndex = get_neighbouring_map(tile,neighbouring,nullptr,0,isCamp);
+
+    if(campIndex != -1)
+        return (*neighbouring)[campIndex];
+    return nullptr;
+}
+
+int Game::get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrain frontier, int range, std::function<bool(const shrTile&)> searchCondition) {
+    // if range is 0 we go over the whole map
+    if(range == 0)
+        range = _widthGrid*_heightGrid;
+    
+    int indexNextRange = 1;
+    int actualRange = 0;
+    int actualIndex = 0;
+    int conditionMetIndex = -1;
+
+    shrTerrain dump = frontier;
+    bool playerSpecific = true;
+    if(frontier == nullptr){
+        playerSpecific = false;
+        dump = std::make_shared<vecShrTile>();
+    }
+
+    std::unique_ptr<vecShrTile> neighbours;
+    Players originPlayer = origin->get_player();
+
+    if(playerSpecific) {
+        reset_coin_stock();
+        reset_nb_bandits();
+        reset_total_upkeep();
+        update_territory_infos(origin);
+        origin->set_connected(true);
+        origin->set_already_seen_gl(true);
+        if(searchCondition(origin))
+            conditionMetIndex=0;
+    }
+    
+    neighbouring->push_back(origin);
+
+    while(actualRange < range && actualIndex < neighbouring->size()){
+        neighbours = get_neighbours((*neighbouring)[actualIndex]);
+        // all tiles in the vector are valid map tiles no need to check
+        for(const shrTile& tile : *neighbours)
+        {
+            if(!tile->get_already_seen_gl()) {
+                tile->set_already_seen_gl(true);
+                if(playerSpecific) {
+                    if(tile->get_player() == originPlayer){
+                        tile->set_connected(true);
+                        update_territory_infos(tile);
+                        neighbouring->push_back(tile);
+                    } else
+                        dump->push_back(tile);
+                } else {
+                    neighbouring->push_back(tile);
+                }
+                
+            }
+            // if condition is met break from loop and set actual index to a value stopping the while loop
+            if( conditionMetIndex == -1 && searchCondition(tile)){
+                conditionMetIndex = neighbouring->size()-1;
+            }
+        }
+
+        actualIndex++;
+        // all tiles in the neighbouring list from this one to the last added are from the same generation of neighbouring
+        if(actualIndex == indexNextRange){
+            indexNextRange = neighbouring->size();
+            actualRange ++;
+        }
+    }
+
+    bool rebelling = rebelling_condition_met(get_coin_stock(),neighbouring->size(),get_nb_bandits(),get_total_upkeep());
+
+    for(const shrTile& tile : *neighbouring) {
+        tile->set_already_seen_gl(false);
+        if(tile->get_unit_type() == UT::SUBJECTS)
+        {
+            tile->get_unit()->set_rebelling(rebelling);
+        }
+    }
+    for(const shrTile& tile : *dump){
+        tile->set_already_seen_gl(false);
+    }
+    return conditionMetIndex;
+}
+
+void Game::update_territory_infos(const shrTile& tile) {
+    UT utType = tile->get_unit_type();
+    if( utType == UT::BANDIT) {
+        increase_nb_bandits();
+        /// if not used anywhere else juste increase the total upkeep by 1 unit
+    } else if (utType == UT::TOWER || utType == UT::SUBJECTS) {
+        increase_total_upkeep(tile->get_unit()->get_upkeep());
+    } else if (utType == UT::CITY) {
+        increase_coin_stock(tile->get_unit()->get_gold());
+    }
 }
 
 
@@ -673,13 +799,11 @@ void Game::run_game_loop(){
             } while(_playerHelper->get_player(_playerHelper->get_current_player())->get_is_conquered());
 
         }
-            
         if(rtn.rewind)
             std::cout << "Rewind click" << std::endl;
 
         // Process the click from a mouse
         int index = get_index_click(rtn.click, _widthGrid, _heightGrid);
-        
         // If a click has happened => update click memory
         if(index >= VALID_CLICK_LOWER){
 
@@ -696,9 +820,13 @@ void Game::run_game_loop(){
                 index = NO_CLICK;
             }
         } else if(index == EMPTY_CLICK ){
+            // code present at 2 points if possible try to make this in a way it will only be used once 
+            make_highlight(relatedNeighbours,false);
+            relatedNeighbours->clear();
+            make_highlight(frontieres,false);
+            frontieres->clear();
             _previousIndexClicked = NO_CLICK;
         }
-    
         // check whether we should move or not
         if(index >= VALID_CLICK_LOWER && _previousIndexClicked >= VALID_CLICK_LOWER) {
             // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
@@ -721,7 +849,6 @@ void Game::run_game_loop(){
                 game_update_connections(false);
             }
         } 
-        
         // Launch the compute of related neighbours on the clicked tile
         if(index >= VALID_CLICK_LOWER && (*_terrain)[index]->get_connected()){
             make_highlight(relatedNeighbours,false);
@@ -730,24 +857,26 @@ void Game::run_game_loop(){
             frontieres->clear();
             if ((*_terrain)[index]->get_player() == _playerHelper->get_current_player() ) {
 
-                compute_related_neighbours(relatedNeighbours, frontieres, (*_terrain)[index]);
-                if(closest_city(relatedNeighbours))
+                int cityIndex = get_neighbouring_map((*_terrain)[index],relatedNeighbours,frontieres,0,isCity);
+                if(cityIndex != -1)
                 {
                     make_highlight(relatedNeighbours,true);
                     // temporary
                     make_highlight(frontieres,true);
                 }
             }
+            
             // must be done after all click treatments
             _previousIndexClicked = index;
         }
-
+        if(index >= VALID_CLICK_LOWER && ((*_terrain)[index]->get_unit_type() == UT::CITY || (*_terrain)[index]->get_unit_type() == UT::CAMP) ) {
+            std::cout << " gold in stock : " << +(*_terrain)[index]->get_unit()->get_gold() << std::endl;
+            std::cout << "territory infos, coin stock :" << _coinStock << "nb_tiles : " << relatedNeighbours->size() << " nb bandits :" << _nbBandits << " total upkeep : " << _totalUpkeep << std::endl; 
+        }
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
-        
         // Clear the renderer with the color of the ocean
         _sdlWrapper->clear_renderer(EMPTY);
-        
         // Draw the terrain
         draw_terrain(_terrain, DRAW_BORDER_W, DRAW_PERSPECTIVE);  // Border (White)
         draw_terrain(_terrain, DRAW_BACK, DRAW_PERSPECTIVE);  // Background (Mud)
@@ -759,13 +888,11 @@ void Game::run_game_loop(){
         else
             _sdlWrapper->set_city_stat_close();
         draw_terrain(_terrain, DRAW_NORMAL, DRAW_FLAT); // Foreground (with colors)
-
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
             _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0)
         );
-
         // Update the renderer
         _sdlWrapper->update_renderer();
     }
