@@ -58,6 +58,7 @@ enum BoxName{
     REWIND_BUTTON,
     CITY_STAT,
     POURCENTAGE_BAR,
+    SHOP,
     FAKE_LAST
 };
 
@@ -83,6 +84,7 @@ class Hud{
         virtual bool get_status_anim(){return false;}
         virtual bool get_status(){return _statusOpenClose;}
         virtual void change_status(){_statusOpenClose = !_statusOpenClose;}
+        virtual void change_status_true(){_statusOpenClose = true;}
 
     protected:
         bool _statusOpenClose; // false -> close | true -> open
@@ -106,7 +108,7 @@ class HudMoving : public Hud{
                         _currentPosMovingAxis = {static_cast<int16_t>(_topLeftPos.x - _size.x), _topLeftPos.y};
                         break;
                     case Y:
-                        _currentPosMovingAxis = {_topLeftPos.x, static_cast<int16_t>(_topLeftPos.y - _size.y)};
+                        _currentPosMovingAxis = {_topLeftPos.x, static_cast<int16_t>(_topLeftPos.y + _size.y)};
                         break;
                 }
             }                
@@ -118,6 +120,8 @@ class HudMoving : public Hud{
             _statusOpenClose = !_statusOpenClose;
             _statusAnim = true;
         }
+
+        virtual void change_status_true(){_statusOpenClose = true; _statusAnim = true;}
 
     private:
         i16Point _size;
@@ -142,10 +146,16 @@ class HudHelper{
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
         std::unique_ptr<Box> draw_button(SDL_Renderer* renderer, std::string nameTex, BoxName nameBox, bool insertOffset);
         void draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
+        std::vector<std::unique_ptr<Box>> draw_stat_bar(SDL_Renderer* renderer);
 
-        void changeStatus(BoxName name){
+        void change_status(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
                 (*_hudStatus)[name]->change_status();
+        }
+
+        void change_status_true(BoxName name){
+            if(!(*_hudStatus)[name]->get_status_anim())
+                (*_hudStatus)[name]->change_status_true();
         }
 
         i16Point get_size(BoxName name){
@@ -176,6 +186,14 @@ class HudHelper{
 
         // Icon + map name
         i16Point _centerIcon = {40,40};
+
+        // City stat
+        i16Point _sizeCityStat = {static_cast<int16_t>(_sizePourcentageBar.x-100),100};
+        i16Point _centerCityStat;
+
+        // Shop
+        i16Point _sizeShop = {static_cast<int16_t>(_sizePourcentageBar.x-100),100};
+        i16Point _centerShop;
 };
 
 #endif

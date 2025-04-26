@@ -64,10 +64,12 @@ void SdlWrapper::init_window(){
 
 
 std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
-    int8_t nbPlayers, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, long int numTurn,
-    std::unique_ptr<std::vector<float>> pourcentage, std::string mapName
+    std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName, bool drawStatHud
 )
 {   
+    int8_t nbPlayers = playerHelper->get_nb_players();
+    std::shared_ptr<std::vector<std::shared_ptr<Player>>> players = playerHelper->get_players();
+    long int numTurn = playerHelper->get_num_turn();
     std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes = std::make_shared<std::vector<std::unique_ptr<Box>>>();
 
     // Icon + Title
@@ -115,7 +117,21 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
 
     // Rewind button
     detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_undo_clickable", REWIND_BUTTON, true)));
-    
+
+    // Stats bar
+    std::vector<std::unique_ptr<Box>> statBarBoxes = _hudHelper->draw_stat_bar(_renderer);
+    for(std::vector<std::unique_ptr<Box>>::iterator it = statBarBoxes.begin(); it != statBarBoxes.end(); ++it){
+        detectBoxes->push_back(std::move((*it)));
+    }
+
+    if(_cityStatAlreadyDisplay == NEED_TO_OPEN){
+        _hudHelper->change_status(CITY_STAT);
+        _cityStatAlreadyDisplay = OPEN;        
+    } else if(_cityStatAlreadyDisplay == NEED_TO_CLOSE){
+        _hudHelper->change_status(CITY_STAT);
+        _cityStatAlreadyDisplay = CLOSE;        
+    }
+
     // Terrain pourcentage bar
     _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
 
@@ -196,7 +212,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
                 bool isClicked = lambda_click_inside_box(std::move(*it), x, y);
                 if(isClicked){
                     boxClicked = true;
-                    _hudHelper->changeStatus(name);
+                    _hudHelper->change_status(name);
                     
                     switch(name){
                         case TURN_BUTTON:

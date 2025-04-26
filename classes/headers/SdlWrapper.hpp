@@ -12,6 +12,13 @@
 
 #define __DARKENRATIO 0.8
 
+enum CityStatStatus{
+    CLOSE,
+    NEED_TO_OPEN,
+    NEED_TO_CLOSE,
+    OPEN
+};
+
 /// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
 typedef struct rtn_inputs{
     /// @brief If the game loop is stopped
@@ -40,6 +47,7 @@ class SdlWrapper{
         std::unique_ptr<HudHelper> _hudHelper = nullptr;
         std::unique_ptr<FontHershey> _fontHelper = std::make_unique<FontHershey>();
         std::unique_ptr<PolyHelper> _polyHelper = nullptr;
+        CityStatStatus _cityStatAlreadyDisplay = CLOSE;
 
         /// @brief Max ray of a hexagon (in width, height is √3/2)
         int16_t _maxZoomRayHexagon = 60;
@@ -82,8 +90,7 @@ class SdlWrapper{
         void write_with_hershey_font(i16Point center, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, ColorEnum color, uint8_t alpha);
 
         std::shared_ptr<std::vector<std::unique_ptr<Box>>> draw_huds(
-            int8_t nbPlayers, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, long int numTurn,
-            std::unique_ptr<std::vector<float>> pourcentage, std::string mapName
+            std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName, bool drawStatHud
         );
 
         /// @brief Update the renderer
@@ -106,6 +113,16 @@ class SdlWrapper{
         /// @brief Getter of the _screenHeight attribut
         /// @return Height of the SDL2 window
         uint get_screen_height();
+
+        void set_city_stat_open(){
+            if(_cityStatAlreadyDisplay != OPEN) 
+                _cityStatAlreadyDisplay = NEED_TO_OPEN;
+        };
+
+        void set_city_stat_close(){
+            if(_cityStatAlreadyDisplay != CLOSE)
+                _cityStatAlreadyDisplay = NEED_TO_CLOSE;
+        }
 
         /// @brief Destroy _window SDL2
         void destroy_window();

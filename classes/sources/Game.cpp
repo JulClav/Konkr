@@ -574,7 +574,7 @@ void Game::run_game_loop(){
         _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;
         
-        _playerHelper = std::make_unique<PlayerHelper>(std::get<2>(map_infos),_terrain);
+        _playerHelper = std::make_shared<PlayerHelper>(std::get<2>(map_infos),_terrain);
         std::cout << "OK" << std::endl;
         
         std::cout << "Initialization of the SDL2 window...{" << std::endl;
@@ -691,15 +691,18 @@ void Game::run_game_loop(){
         draw_terrain(_terrain, DRAW_BORDER_W, DRAW_PERSPECTIVE);  // Border (White)
         draw_terrain(_terrain, DRAW_BACK, DRAW_PERSPECTIVE);  // Background (Mud)
         draw_terrain(_terrain, DRAW_BORDER_B, DRAW_FLAT);   // Border background (Black)
-        if(relatedNeighbours->size() != 0)
+        if(relatedNeighbours->size() != 0){
             draw_terrain(relatedNeighbours, DRAW_HIGHLIGHT, DRAW_FLAT); // Highlight (with highlight color)
+            _sdlWrapper->set_city_stat_open();
+        }
+        else
+            _sdlWrapper->set_city_stat_close();
         draw_terrain(_terrain, DRAW_NORMAL, DRAW_FLAT); // Foreground (with colors)
 
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
-            _playerHelper->get_nb_players(), _playerHelper->get_players(), _playerHelper->get_num_turn(),
-            std::move(colorPourcentage), mapName
+            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0)
         );
 
         // Update the renderer
