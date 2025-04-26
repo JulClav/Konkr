@@ -45,7 +45,7 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
         {COLOR4_HIGHLIGHT, {144,255,97}},
     };
  
-    _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, nbOfPlayer, _screenWidth, _screenHeight);
+    _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, _fontHelper, nbOfPlayer, _screenWidth, _screenHeight);
     (*_animClock) = -1;
     (*_rayHexagon) = 50;
 }
@@ -64,7 +64,8 @@ void SdlWrapper::init_window(){
 
 
 std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
-    std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName, bool drawStatHud
+    std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
+    bool drawStatHud, int coinStock, int totalUpkeep
 )
 {   
     int8_t nbPlayers = playerHelper->get_nb_players();
@@ -84,13 +85,14 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     );
     i16Point topLeft = _hudHelper->get_center_icon() - iconSize/2;
 
-    write_with_hershey_font(
+    _fontHelper->write_with_hershey_font(
+        _renderer,
         {static_cast<int16_t>(topLeft.x + iconSize.x*1.20f), static_cast<int16_t>(topLeft.y + iconSize.y/2 - __Y_SIZE_FONT/2+1)},
         false,
         newStr,
         0.6f,
         1,
-        WHITE_COLOR,
+        (*_colorsUtils)[WHITE_COLOR],
         255
     );
 
@@ -102,13 +104,14 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
         i16Point topLeftTurnButton = _hudHelper->get_size(TURN_BUTTON);
         i16Point sizeButton = _texHelper->get_size_texture("button_next_turn");
         
-        write_with_hershey_font(
+        _fontHelper->write_with_hershey_font(
+            _renderer,
             (i16Point){static_cast<int16_t>(topLeftTurnButton.x+sizeButton.x/2),static_cast<int16_t>(topLeftTurnButton.y-20)},
             true,
             "Turn "+std::to_string(numTurn+1),
             0.6f,
             2,
-            HUD_BLACK,
+            (*_colorsUtils)[HUD_BLACK],
             255
         );
     }
@@ -119,7 +122,10 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_undo_clickable", REWIND_BUTTON, true)));
 
     // Stats bar
-    std::vector<std::unique_ptr<Box>> statBarBoxes = _hudHelper->draw_city_stat(_renderer, playerHelper->get_player(playerHelper->get_current_player()));
+    std::vector<std::unique_ptr<Box>> statBarBoxes = _hudHelper->draw_city_stat(
+        _renderer, playerHelper->get_player(playerHelper->get_current_player()),
+        coinStock, totalUpkeep
+    );
     for(std::vector<std::unique_ptr<Box>>::iterator it = statBarBoxes.begin(); it != statBarBoxes.end(); ++it){
         detectBoxes->push_back(std::move((*it)));
     }
@@ -138,50 +144,6 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
 
     return detectBoxes;
-}
-
-
-void SdlWrapper::write_with_hershey_font(i16Point coords, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, ColorEnum color, uint8_t alpha){
-    // Compute width of the message
-    int16_t widthMessage = 0;
-    for(int i=0; i<message.size(); i++){
-        const char letter = message[i];
-        int8_t space = _fontHelper->get_space(letter);
-        widthMessage += space;
-    }
-
-    i16Point size = {widthMessage, __Y_SIZE_FONT};
-    size = {static_cast<int16_t>(size.x*sizeFactor), static_cast<int16_t>(size.y*sizeFactor)};
-    i16Point topLeft = isCoordTheCenter?(coords - size/2):coords;
-
-    // Write each letter
-    int spaceOffset = 0;
-    for(int i=0; i<message.size(); i++){
-        const char letter = message[i];
-        std::unique_ptr<i8PointVector> vertices = _fontHelper->get_letter(letter);
-
-        if(vertices->size() != 0)
-            for(i8PointVector::iterator it = vertices->begin(); it != vertices->end()-1; ++it){
-                i8Point p1 = *it; i8Point p2 = *std::next(it);
-                //std::cout << "p1 (" << std::to_string(p1.x) << "," << std::to_string(p1.y) << ") | p2 (" << std::to_string(p2.x) << "," << std::to_string(p2.y) << ")" << std::endl;
-                
-                if(!((p1.x == -1 && p1.y == -1) || (p2.x == -1 && p2.y == -1))) // Skip if x=-1 or y=-1 => Pen up
-                    thickLineRGBA(
-                        _renderer,
-                        static_cast<int>(p1.x*sizeFactor + spaceOffset + topLeft.x), // p1.x
-                        static_cast<int>((size.y-p1.y*sizeFactor) + topLeft.y),      // p1.y
-                        static_cast<int>(p2.x*sizeFactor + spaceOffset + topLeft.x), // p2.x
-                        static_cast<int>((size.y-p2.y*sizeFactor) + topLeft.y),      // p2.y
-                        thickness,                  // thickness
-                        (*_colorsUtils)[color][0],  // r
-                        (*_colorsUtils)[color][1],  // g
-                        (*_colorsUtils)[color][2],  // b
-                        alpha                       // a
-                    );
-            }
-
-        spaceOffset += static_cast<int>(_fontHelper->get_space(letter)*sizeFactor);
-    }
 }
 
 

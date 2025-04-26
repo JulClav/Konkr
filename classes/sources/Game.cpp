@@ -762,7 +762,7 @@ void Game::run_game_loop(){
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
-            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0)
+            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0), _coinStock, _totalUpkeep
         );
 
         // Update the renderer
