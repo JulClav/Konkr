@@ -8,6 +8,7 @@
 #include <filesystem>
 
 #include "globalInclude.hpp"
+#include <optional>
 
 /////////////////////////////////////////////////////////////////////////
 ///////////////////////       TextureHelper       ///////////////////////
@@ -28,7 +29,7 @@ class TextureHelper{
         
         void display_texture(SDL_Renderer* renderer, std::string tex_key, 
             i16Point center, vec2_t<float> offset, float wFactor, float hFactor, 
-            bool affectedByZoom, float zoomFactor
+            bool affectedByZoom, float zoomFactor, std::optional<Uint8> alpha = std::nullopt
         );
         void increase_zoom(int16_t step){_zoom += step;}
         void decrease_zoom(int16_t step){_zoom -= step;}

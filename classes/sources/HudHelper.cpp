@@ -189,7 +189,6 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
     _texHelper->display_texture(renderer, stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
     _texHelper->display_texture(renderer, "treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
 
-
     return detectBoxes;
 }
 

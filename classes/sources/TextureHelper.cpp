@@ -56,9 +56,17 @@ i16Point TextureHelper::get_size_texture(std::string tex_key){
 }
 
 
-void TextureHelper::display_texture(SDL_Renderer* renderer, std::string tex_key, i16Point center, vec2_t<float> offset, float wFactor, float hFactor, bool affectedByZoom, float zoomFactor){
+void TextureHelper::display_texture(SDL_Renderer* renderer, 
+    std::string tex_key, i16Point center, vec2_t<float> offset, float wFactor, float hFactor,
+    bool affectedByZoom, float zoomFactor,  std::optional<Uint8> alpha
+){
     SDL_Texture* tex = get_texture(tex_key);
     i16Point dim = get_size_texture(tex_key);
+
+    if (alpha.has_value()){
+        SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureAlphaMod(tex, alpha.value());
+    }
 
     int width = dim.x; int height = dim.y;
 
@@ -75,4 +83,7 @@ void TextureHelper::display_texture(SDL_Renderer* renderer, std::string tex_key,
         size.y
     };
     SDL_RenderCopy(renderer, tex, nullptr, &pos);
+
+    if (alpha.has_value())
+        SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 }
