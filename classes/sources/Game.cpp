@@ -783,11 +783,10 @@ void Game::run_game_loop(){
         };
         _boxToDetect->clear();
 
-        
-            
         // Process the inputs with the SDL wrapper
         RtnInputs rtn = _sdlWrapper->process_input(std::move(boxDetection));
         _gameLoop = rtn.gameLoopRun;
+
         if(rtn.newTurn) {
             make_highlight(relatedNeighbours,false);
             relatedNeighbours->clear();
@@ -891,7 +890,7 @@ void Game::run_game_loop(){
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
-            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0)
+            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0), _coinStock, _totalUpkeep
         );
         // Update the renderer
         _sdlWrapper->update_renderer();

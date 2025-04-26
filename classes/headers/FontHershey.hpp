@@ -68,6 +68,51 @@ class FontHershey{
                 return _simplex[letter-__ASCII_START_FONT][0];
         }
 
+        i16Point write_with_hershey_font(SDL_Renderer* renderer, i16Point coords, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, std::vector<uint8_t> color, uint8_t alpha){
+            // Compute width of the message
+            int16_t widthMessage = 0;
+            for(int i=0; i<message.size(); i++){
+                const char letter = message[i];
+                int8_t space = get_space(letter);
+                widthMessage += space;
+            }
+        
+            i16Point size = {widthMessage, __Y_SIZE_FONT};
+            size = {static_cast<int16_t>(size.x*sizeFactor), static_cast<int16_t>(size.y*sizeFactor)};
+            i16Point topLeft = isCoordTheCenter?(coords - size/2):coords;
+        
+            // Write each letter
+            int spaceOffset = 0;
+            for(int i=0; i<message.size(); i++){
+                const char letter = message[i];
+                std::unique_ptr<i8PointVector> vertices = get_letter(letter);
+        
+                if(vertices->size() != 0)
+                    for(i8PointVector::iterator it = vertices->begin(); it != vertices->end()-1; ++it){
+                        i8Point p1 = *it; i8Point p2 = *std::next(it);
+                        //std::cout << "p1 (" << std::to_string(p1.x) << "," << std::to_string(p1.y) << ") | p2 (" << std::to_string(p2.x) << "," << std::to_string(p2.y) << ")" << std::endl;
+                        
+                        if(!((p1.x == -1 && p1.y == -1) || (p2.x == -1 && p2.y == -1))) // Skip if x=-1 or y=-1 => Pen up
+                            thickLineRGBA(
+                                renderer,
+                                static_cast<int>(p1.x*sizeFactor + spaceOffset + topLeft.x), // p1.x
+                                static_cast<int>((size.y-p1.y*sizeFactor) + topLeft.y),      // p1.y
+                                static_cast<int>(p2.x*sizeFactor + spaceOffset + topLeft.x), // p2.x
+                                static_cast<int>((size.y-p2.y*sizeFactor) + topLeft.y),      // p2.y
+                                thickness,                  // thickness
+                                color[0],  // r
+                                color[1],  // g
+                                color[2],  // b
+                                alpha      // a
+                            );
+                    }
+        
+                spaceOffset += static_cast<int>(get_space(letter)*sizeFactor);
+            }
+
+            return size;
+        }
+
     private:
         int8_t _simplex[95][112] = {
             0,16, /* Ascii 32 */

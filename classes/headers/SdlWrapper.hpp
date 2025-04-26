@@ -45,7 +45,7 @@ class SdlWrapper{
 
         std::shared_ptr<TextureHelper> _texHelper = std::make_shared<TextureHelper>();;
         std::unique_ptr<HudHelper> _hudHelper = nullptr;
-        std::unique_ptr<FontHershey> _fontHelper = std::make_unique<FontHershey>();
+        std::shared_ptr<FontHershey> _fontHelper = std::make_shared<FontHershey>();
         std::unique_ptr<PolyHelper> _polyHelper = nullptr;
         CityStatStatus _cityStatAlreadyDisplay = CLOSE;
 
@@ -90,7 +90,8 @@ class SdlWrapper{
         void write_with_hershey_font(i16Point center, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, ColorEnum color, uint8_t alpha);
 
         std::shared_ptr<std::vector<std::unique_ptr<Box>>> draw_huds(
-            std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName, bool drawStatHud
+            std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
+            bool drawStatHud, int coinStock, int totalUpkeep
         );
 
         /// @brief Update the renderer
