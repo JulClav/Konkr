@@ -32,7 +32,7 @@ HudHelper::HudHelper(
                 );
                 break;
             }
-            case SHOP:{
+            case CITY_SHOP:{
                 _centerShop = {static_cast<int16_t>(widthW/2),static_cast<int16_t>(heightW-_sizeShop.y/2)};
                 (*_hudStatus)[index] = std::make_unique<HudMoving>(true, true, Y,
                     (i16Point){static_cast<int16_t>(_centerShop.x-_sizeShop.x/2), static_cast<int16_t>(_centerShop.y+_sizeShop.y/2)},
@@ -105,29 +105,73 @@ void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, s
 }
 
 
-std::vector<std::unique_ptr<Box>> HudHelper::draw_stat_bar(SDL_Renderer* renderer){
-    i16Point topLeftPos = (*_hudStatus)[CITY_STAT]->get_current_pos();
-    int16_t widthB1  = _blackBorder.x*2 + _brownBorder.x*2 + _sizeCityStat.x;
-    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeCityStat.y;
-    int16_t pxB1 = topLeftPos.x;
-    int16_t pyB1 = topLeftPos.y;
+std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer){
+    auto lambda_draw_layout = [this, renderer, currentPlayer](BoxName boxName, i16Point topLeftPos){
+        // Black border
+        int16_t widthB1  = _blackBorder.x*2 + _brownBorder.x*2 + _sizeCityStat.x;
+        int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeCityStat.y;
+        int16_t pxB1 = topLeftPos.x;
+        int16_t pyB1 = topLeftPos.y;
 
-    int16_t widthB2  = widthB1 - _blackBorder.x*2;
-    int16_t heightB2 = heightB1 - _blackBorder.y*2;
-    int16_t pxB2 = pxB1 + _blackBorder.y;
-    int16_t pyB2 = pyB1 + _blackBorder.y;
+        // Brown border
+        int16_t widthB2  = widthB1 - _blackBorder.x*2;
+        int16_t heightB2 = heightB1 - _blackBorder.y*2;
+        int16_t pxB2 = pxB1 + _blackBorder.y;
+        int16_t pyB2 = pyB1 + _blackBorder.y;
 
-    int16_t widthB3  = widthB2 - _brownBorder.x*2;
-    int16_t heightB3 = heightB2 - _brownBorder.y*2;
-    int16_t pxB3 = pxB2 + _brownBorder.y;
-    int16_t pyB3 = pyB2 + _brownBorder.y;
+        // Background
+        int16_t widthB3  = widthB2 - _brownBorder.x*2;
+        int16_t heightB3 = heightB2 - _brownBorder.y*2;
+        int16_t pxB3 = pxB2 + _brownBorder.y;
+        int16_t pyB3 = pyB2 + _brownBorder.y;
 
-    draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
-    draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
-    draw_rounded_rect(renderer, pxB3, pyB3, widthB3, heightB3, _radiusRoundedRect, (*_colorsUtils)[HUD_BACK_BRIGHT], 255);
+        draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+        draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+        draw_rounded_rect(renderer, pxB3, pyB3, widthB3, heightB3, _radiusRoundedRect, (*_colorsUtils)[(boxName == CITY_SHOP)?HUD_BACK_DARK:HUD_BACK_BRIGHT], 255);
+        
+        if(boxName == CITY_SHOP){
+            // Black border
+            int16_t gapB3toB4 = 20;
+            int16_t widthB4  = widthB3 - _blackBorder.x*2;
+            int16_t heightB4 = heightB3 - _blackBorder.y*2 + gapB3toB4;
+            int16_t pxB4 = pxB3 + _blackBorder.y;
+            int16_t pyB4 = pyB3 + _blackBorder.y + gapB3toB4;
+            
+            draw_rounded_rect(renderer, pxB4, pyB4, widthB4, heightB4, 1, (*_colorsUtils)[HUD_BLACK], 255);
 
-    std::vector<std::unique_ptr<Box>> boxes;
-    return boxes;
+            // Color player background
+            int16_t widthB5  = widthB4 - _blackBorder.y*2;;
+            int16_t heightB5 = heightB4 - _blackBorder.y*2;
+            int16_t pxB5 = pxB4 + _blackBorder.y;
+            int16_t pyB5 = pyB4 + _blackBorder.y;
+            ColorEnum colorPlayerUnconnected = static_cast<ColorEnum>(currentPlayer->get_color()-1);
+
+            draw_rounded_rect(renderer, pxB5, pyB5, widthB5, heightB5, 1, (*_colorsUtils)[colorPlayerUnconnected], 255);
+        }
+    };
+
+    // Draw shop
+    i16Point topLeft = (*_hudStatus)[CITY_SHOP]->get_current_pos();
+    lambda_draw_layout(CITY_SHOP, topLeft);
+
+    i16Point sizeCross = _texHelper->get_size_texture("cross_black");
+    int16_t cCrossX = _centerShop.x + _sizeShop.x/2 - sizeCross.x/2;
+    int16_t cCrossY = topLeft.y + _blackBorder.y + _brownBorder.y +10;
+    i16Point topLeftCross = (i16Point){cCrossX, cCrossY} - sizeCross/2;
+
+    _texHelper->display_texture(renderer, "cross_black", {cCrossX, cCrossY}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
+
+    // Draw city stat
+    topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
+    lambda_draw_layout(CITY_STAT, topLeft);
+
+    std::vector<std::unique_ptr<Box>> detectBoxes;
+    std::unique_ptr<Box> shopCloseBox = std::make_unique<Box>();
+    shopCloseBox->name = CITY_SHOP;
+    shopCloseBox->coords = {topLeftCross, topLeftCross + sizeCross};
+    detectBoxes.push_back(std::move(shopCloseBox));
+
+    return detectBoxes;
 }
 
 

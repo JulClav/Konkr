@@ -41,8 +41,7 @@ enum ColorEnum{
     COLOR3_HIGHLIGHT,
     COLOR4_UNCONNECTED,
     COLOR4,
-    COLOR4_HIGHLIGHT,
-
+    COLOR4_HIGHLIGHT
 };
 
 /// @brief A template for a vec2 implementation

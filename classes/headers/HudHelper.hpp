@@ -58,7 +58,7 @@ enum BoxName{
     REWIND_BUTTON,
     CITY_STAT,
     POURCENTAGE_BAR,
-    SHOP,
+    CITY_SHOP,
     FAKE_LAST
 };
 
@@ -146,7 +146,7 @@ class HudHelper{
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
         std::unique_ptr<Box> draw_button(SDL_Renderer* renderer, std::string nameTex, BoxName nameBox, bool insertOffset);
         void draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
-        std::vector<std::unique_ptr<Box>> draw_stat_bar(SDL_Renderer* renderer);
+        std::vector<std::unique_ptr<Box>> draw_city_stat(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer);
 
         void change_status(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
@@ -192,7 +192,7 @@ class HudHelper{
         i16Point _centerCityStat;
 
         // Shop
-        i16Point _sizeShop = {static_cast<int16_t>(_sizePourcentageBar.x-100),100};
+        i16Point _sizeShop = {_sizeCityStat.x,static_cast<int16_t>(_sizeCityStat.y+60)};
         i16Point _centerShop;
 };
 

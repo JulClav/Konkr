@@ -119,17 +119,19 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_undo_clickable", REWIND_BUTTON, true)));
 
     // Stats bar
-    std::vector<std::unique_ptr<Box>> statBarBoxes = _hudHelper->draw_stat_bar(_renderer);
+    std::vector<std::unique_ptr<Box>> statBarBoxes = _hudHelper->draw_city_stat(_renderer, playerHelper->get_player(playerHelper->get_current_player()));
     for(std::vector<std::unique_ptr<Box>>::iterator it = statBarBoxes.begin(); it != statBarBoxes.end(); ++it){
         detectBoxes->push_back(std::move((*it)));
     }
 
     if(_cityStatAlreadyDisplay == NEED_TO_OPEN){
+        _hudHelper->change_status(CITY_SHOP);
         _hudHelper->change_status(CITY_STAT);
         _cityStatAlreadyDisplay = OPEN;        
     } else if(_cityStatAlreadyDisplay == NEED_TO_CLOSE){
+        _hudHelper->change_status(CITY_SHOP);
         _hudHelper->change_status(CITY_STAT);
-        _cityStatAlreadyDisplay = CLOSE;        
+        _cityStatAlreadyDisplay = CLOSE;    
     }
 
     // Terrain pourcentage bar
@@ -220,6 +222,8 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
                             break;
                         case REWIND_BUTTON:
                             rtn.rewind = true;
+                        case CITY_SHOP:
+                            _hudHelper->change_status(CITY_STAT);
                         default:
                             break;
                     }
