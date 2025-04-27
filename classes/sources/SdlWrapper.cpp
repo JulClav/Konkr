@@ -97,10 +97,7 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     );
 
     // Status Turn Hud
-    std::vector<std::unique_ptr<Box>> statusBoxes = _hudHelper->draw_status_hud(_renderer, nbPlayers, players);
-    for(std::vector<std::unique_ptr<Box>>::iterator it = statusBoxes.begin(); it != statusBoxes.end(); ++it){
-        detectBoxes->push_back(std::move((*it)));
-    }
+    _hudHelper->draw_status_hud(_renderer, detectBoxes, nbPlayers, players);
 
     // Turn button  
     if(_hudHelper != nullptr){

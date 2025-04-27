@@ -39,7 +39,10 @@ class HudHelper{
         );
         ~HudHelper() = default;
 
-        std::vector<std::unique_ptr<Box>> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
+        void draw_status_hud(
+            SDL_Renderer* renderer, std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
+            int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
+        );
         
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
         

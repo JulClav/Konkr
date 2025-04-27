@@ -308,8 +308,9 @@ void HudHelper::draw_stat_shop_panels(
 }
 
 
-std::vector<std::unique_ptr<Box>> HudHelper::draw_status_hud(
-    SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
+void HudHelper::draw_status_hud(
+    SDL_Renderer* renderer, std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
+    int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
 ){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x;
     int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHudStatusBar.y+_brownBorder.y)*nbOfPlayer;
@@ -360,22 +361,19 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_status_hud(
     }
 
     // Close/Open detection box button
-    std::vector<std::unique_ptr<Box>> detectBoxes;
     std::unique_ptr<Box> detectZoneClose = std::make_unique<Box>();
     detectZoneClose->coords = {
         {static_cast<int16_t>(pxButton+_brownBorder.x), static_cast<int16_t>(pyB2+_brownBorder.y)}, 
         {static_cast<int16_t>(pxButton+_brownBorder.x+widthButton3), static_cast<int16_t>(pyB2+_brownBorder.y+heightButton3)}
     };
     detectZoneClose->name = STATUS_BAR;
-    detectBoxes.push_back(std::move(detectZoneClose));
+    detectBoxes->push_back(std::move(detectZoneClose));
 
     i16Point topLeftStatus = (*_hudStatus)[STATUS_BAR]->get_current_pos();
     std::unique_ptr<Box> ignoreBox = std::make_unique<Box>();
     ignoreBox->name = IGNORE;
     ignoreBox->coords = {topLeftStatus, topLeftStatus + (i16Point){widthB1, heightB1}};
-    detectBoxes.push_back(std::move(ignoreBox));
-
-    return detectBoxes;
+    detectBoxes->push_back(std::move(ignoreBox));
 }
 
 void HudHelper::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){
