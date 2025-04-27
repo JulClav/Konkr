@@ -203,6 +203,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
                             break;
                         case CITY_SHOP:
                             _hudHelper->change_status(CITY_STAT);
+                            rtn.click = {INT16_MIN, INT16_MIN};
                             break;
                         case SHOP_VILLAGER:
                             std::cout << "Click on shop for SHOP_VILLAGER" << std::endl;
