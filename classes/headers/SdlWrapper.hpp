@@ -4,6 +4,7 @@
 #include <SDL.h>
 #include <SDL2_gfxPrimitives.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL.h> 
 
 #include "FontHershey.hpp"
 #include "HudHelper.hpp"
@@ -35,15 +36,15 @@ typedef struct rtn_inputs{
 class SdlWrapper{
     private:
         /// @brief Current window of the game
-        SDL_Window* _window;
+        std::shared_ptr<SDL_Window> _window;
         /// @brief Renderer associate to _window
-        SDL_Renderer* _renderer;
+        std::shared_ptr<SDL_Renderer> _renderer;
         /// @brief Screen width and screen height
         uint _screenWidth, _screenHeight;
         /// @brief Map that take in input a ColorEnum and return a RGB [0,255] vector
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
 
-        std::shared_ptr<TextureHelper> _texHelper = std::make_shared<TextureHelper>();;
+        std::shared_ptr<TextureHelper> _texHelper;
         std::unique_ptr<HudHelper> _hudHelper = nullptr;
         std::shared_ptr<FontHershey> _fontHelper = std::make_shared<FontHershey>();
         std::unique_ptr<PolyHelper> _polyHelper = nullptr;
@@ -64,20 +65,20 @@ class SdlWrapper{
         /// @brief Constructor of the class SdlWrapper
         /// @param width Width of the window that will be create by the wrapper
         /// @param height Height of the window that will be create by the wrapper
-        SdlWrapper(uint width, uint height, int8_t nbOfPlayer);
+        SdlWrapper(uint width, uint height);
 
         /// @brief Destructor of the class
         ~SdlWrapper(){destroy_window();}
 
         /// @brief Init and create a window of the size (_widthScreen,_heightScreen) center at the viewport
-        void init_window();
+        void init_window(int8_t nbOfPlayer);
 
         /// @brief Clear the renderer with a color in parameter
         /// @param color An enumeration of ColorEnum that refers to a RGB color
         void clear_renderer(ColorEnum color){
             // Draw the ocean in the background
-            SDL_SetRenderDrawColor(_renderer,(*_colorsUtils)[color][0],(*_colorsUtils)[color][1],(*_colorsUtils)[color][2],255);
-            SDL_RenderClear(_renderer);
+            SDL_SetRenderDrawColor(_renderer.get(),(*_colorsUtils)[color][0],(*_colorsUtils)[color][1],(*_colorsUtils)[color][2],255);
+            SDL_RenderClear(_renderer.get());
             (*_animClock) = ((*_animClock)+1)%__ANIM_UNITS_CLOCK_UPDATE;
             //std::cout << (*_animClock) << std::endl;
         }
@@ -95,7 +96,7 @@ class SdlWrapper{
         );
 
         /// @brief Update the renderer
-        void update_renderer(){SDL_RenderPresent(_renderer);}
+        void update_renderer(){SDL_RenderPresent(_renderer.get());}
 
         /// @brief Processing user inputs
         /// @param boxDetection A ptr to a vector of box to check each if a click is inside one

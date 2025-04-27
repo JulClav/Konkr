@@ -1,6 +1,6 @@
 #include "TextureHelper.hpp"
 
-void TextureHelper::load_all(SDL_Renderer* renderer){
+void TextureHelper::load_all(){
     std::cout << "  -> Loading textures...";
 
     for (const auto & entry : std::filesystem::directory_iterator("assets/")){
@@ -11,25 +11,25 @@ void TextureHelper::load_all(SDL_Renderer* renderer){
 
         std::string filename = path.substr(lengthDir,path.length()-lengthDir);
         std::string filenameWithoutFormat = filename.substr(0,filename.length()-lengthFormat);
-        load_texture(renderer, filenameWithoutFormat, filename);
+        load_texture(filenameWithoutFormat, filename);
     }
 
     std::cout << "OK" << std::endl ;
 }
 
 
-void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::string filename){
+void TextureHelper::load_texture(std::string id, std::string filename){
     SDL_Surface* surface = IMG_Load((_assetsPath + filename).c_str());
     if(!surface){
-        std::cerr << "SdlWrapper::load_texture : Failed to load texture: " << filename << "." << std::endl;
+        std::cerr << "TextureHelper::load_texture : Failed to load texture: " << filename << "." << std::endl;
         exit(1);
     }
 
-    SDL_Texture* tex = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_Texture* tex = SDL_CreateTextureFromSurface(_renderer.get(), surface);
     SDL_FreeSurface(surface);
 
     if(!tex){
-        std::cerr << "SdlWrapper::load_texture : Failed to create texture for " << filename << " | " << SDL_GetError() << std::endl;
+        std::cerr << "TextureHelper::load_texture : Failed to create texture for " << filename << " | " << SDL_GetError() << std::endl;
         exit(1);
     }
         
@@ -40,7 +40,7 @@ void TextureHelper::load_texture(SDL_Renderer* renderer, std::string id, std::st
 SDL_Texture* TextureHelper::get_texture(std::string id){
     SDL_Texture* tex = _texturesLoader[id];
     if(tex == nullptr){
-        std::cerr << "TextureHelper::load_texture : The given texture id \"" << id << "\" don't exist." << std::endl;
+        std::cerr << "TextureHelper::get_texture : The given texture id \"" << id << "\" don't exist." << std::endl;
         exit(1);
     }
     return tex;
@@ -56,7 +56,7 @@ i16Point TextureHelper::get_size_texture(std::string tex_key){
 }
 
 
-void TextureHelper::display_texture(SDL_Renderer* renderer, 
+void TextureHelper::display_texture(
     std::string tex_key, i16Point center, vec2_t<float> offset, float wFactor, float hFactor,
     bool affectedByZoom, float zoomFactor,  std::optional<Uint8> alpha
 ){
@@ -80,13 +80,13 @@ void TextureHelper::display_texture(SDL_Renderer* renderer,
         size.x,
         size.y
     };
-    SDL_RenderCopy(renderer, tex, nullptr, &pos);
+    SDL_RenderCopy(_renderer.get(), tex, nullptr, &pos);
 
     SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 }
 
 
-void TextureHelper::display_coin_stack(SDL_Renderer* renderer, i16Point pos, bool posIsCenter, 
+void TextureHelper::display_coin_stack(i16Point pos, bool posIsCenter, 
     int number, float wFactor, float hFactor, 
     bool affectedByZoom, float zoomFactor
 ){
@@ -103,7 +103,7 @@ void TextureHelper::display_coin_stack(SDL_Renderer* renderer, i16Point pos, boo
 
     for(int i=1; i<=number;i++){
         display_texture(
-            renderer, "coin", 
+            "coin", 
             bottomCenterStack - (i16Point){0,static_cast<int16_t>(sizeTex.y/2*i)}, 
             {0.f,0.f}, wFactor, hFactor,
             affectedByZoom, zoomFactor

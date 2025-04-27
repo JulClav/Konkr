@@ -4,7 +4,7 @@
 ////////////////////////        SdlWrapper       ////////////////////////
 /////////////////////////////////////////////////////////////////////////
 
-SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
+SdlWrapper::SdlWrapper(uint width, uint height){
     if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
         std::cout<<"error initializing SDL: "<<SDL_GetError()<<std::endl;
     }
@@ -13,7 +13,6 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
         SDL_Log("IMG_Init failed: %s", IMG_GetError());
     }
     
-    _window = nullptr;
     _screenWidth = width;
     _screenHeight = height;
 
@@ -45,21 +44,39 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
         {COLOR4_HIGHLIGHT, {68, 164, 29}},
     };
  
-    _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, _fontHelper, nbOfPlayer, _screenWidth, _screenHeight);
     (*_animClock) = -1;
     (*_rayHexagon) = 50;
 }
 
 
-void SdlWrapper::init_window(){
+void SdlWrapper::init_window(int8_t nbOfPlayer){
     // Initialize attributs
-    _window = SDL_CreateWindow("Konkr CPP - JxA", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI);
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-    _renderer = SDL_CreateRenderer(_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-    SDL_RenderSetLogicalSize(_renderer, _screenWidth, _screenHeight);
+    _window = std::shared_ptr<SDL_Window>(
+        SDL_CreateWindow("Konkr CPP - JxA", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, _screenWidth, _screenHeight, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI),
+        SDL_DestroyWindow
+    );
 
-    _texHelper->load_all(_renderer);
+    if(!_window){
+        std::cerr << "SdlWrapper::init_window : Window is NULL!" << std::endl;
+        exit(1);
+    }
+    
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+    _renderer = std::shared_ptr<SDL_Renderer>(
+        SDL_CreateRenderer(_window.get(), -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC),
+        SDL_DestroyRenderer
+    );
+
+    if(!_renderer){
+        std::cerr << "SdlWrapper::init_window : Renderer is NULL!" << std::endl;
+        exit(1);
+    }
+    
+    SDL_RenderSetLogicalSize(_renderer.get(), _screenWidth, _screenHeight);
+
+    _texHelper = std::make_shared<TextureHelper>(_renderer);
     _polyHelper = std::make_unique<PolyHelper>(_renderer, _animClock, _texHelper, _rayHexagon, _colorsUtils);
+    _hudHelper = std::make_unique<HudHelper>(_renderer, _colorsUtils, _texHelper, _fontHelper, nbOfPlayer, _screenWidth, _screenHeight);
 }
 
 
@@ -75,7 +92,7 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
 
     // Icon + Title
     i16Point iconSize = _texHelper->get_size_texture("map_icon");
-    _texHelper->display_texture(_renderer,"map_icon",_hudHelper->get_center_icon(), {0,0}, 1.f, 1.f, false, 0.f);
+    _texHelper->display_texture("map_icon",_hudHelper->get_center_icon(), {0,0}, 1.f, 1.f, false, 0.f);
 
     std::string newStr = mapName;
     std::transform(newStr.begin(), newStr.end(), newStr.begin(),
@@ -97,7 +114,7 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     );
 
     // Status Turn Hud
-    _hudHelper->draw_status_hud(_renderer, detectBoxes, nbPlayers, players);
+    _hudHelper->draw_status_hud(detectBoxes, nbPlayers, players);
 
     // Turn button  
     if(_hudHelper != nullptr){
@@ -116,14 +133,14 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
         );
     }
 
-    detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_next_turn", TURN_BUTTON, false)));
+    detectBoxes->push_back(std::move(_hudHelper->draw_button("button_next_turn", TURN_BUTTON, false)));
 
     // Rewind button
-    detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_undo_clickable", REWIND_BUTTON, true)));
+    detectBoxes->push_back(std::move(_hudHelper->draw_button("button_undo_clickable", REWIND_BUTTON, true)));
 
     // Stats bar
     _hudHelper->draw_stat_shop_panels(
-        _renderer, detectBoxes,
+        detectBoxes,
         playerHelper->get_player(playerHelper->get_current_player()), coinStock, totalUpKeep
     );
 
@@ -140,7 +157,7 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     }
 
     // Terrain pourcentage bar
-    _hudHelper->draw_pourcentage_bar(_renderer, nbPlayers, std::move(pourcentage));
+    _hudHelper->draw_pourcentage_bar(nbPlayers, std::move(pourcentage));
 
     return detectBoxes;
 }
@@ -256,9 +273,6 @@ uint SdlWrapper::get_screen_width(){return _screenWidth;}
 uint SdlWrapper::get_screen_height(){return _screenHeight;}
 
 void SdlWrapper::destroy_window(){
-    SDL_DestroyRenderer(_renderer);
-    SDL_DestroyWindow(_window);
-
     _texHelper->free_all();
 
     IMG_Quit();

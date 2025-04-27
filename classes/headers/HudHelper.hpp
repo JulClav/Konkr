@@ -31,6 +31,7 @@ typedef struct st_shopTexData{
 class HudHelper{
     public:
         HudHelper(
+            std::shared_ptr<SDL_Renderer> renderer,
             std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, 
             std::shared_ptr<TextureHelper> texHelper,
             std::shared_ptr<FontHershey> fontHelper,
@@ -40,18 +41,18 @@ class HudHelper{
         ~HudHelper() = default;
 
         void draw_status_hud(
-            SDL_Renderer* renderer, std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
+            std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
             int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
         );
         
-        void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
+        void draw_rounded_rect(int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
         
-        std::unique_ptr<Box> draw_button(SDL_Renderer* renderer, std::string nameTex, BoxName nameBox, bool insertOffset);
+        std::unique_ptr<Box> draw_button(std::string nameTex, BoxName nameBox, bool insertOffset);
 
-        void draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
+        void draw_pourcentage_bar(int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
 
         void draw_stat_shop_panels(
-            SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
+            const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
             std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep
         );
 
@@ -79,6 +80,7 @@ class HudHelper{
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
         std::shared_ptr<TextureHelper> _texHelper;
         std::shared_ptr<FontHershey> _fontHelper;
+        std::shared_ptr<SDL_Renderer> _renderer;
 
         std::unique_ptr<std::map<enum BoxName,std::unique_ptr<FakeHud>>> _hudStatus;
 
@@ -109,10 +111,10 @@ class HudHelper{
         i16Point _centerShop;
 
         void draw_shop_items(
-            SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
+            const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
         );
 
-        void draw_city_stats(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep);
+        void draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep);
 };
 
 #endif

@@ -11,7 +11,7 @@ void PolyHelper::draw_poly_vertices(std::unique_ptr<i16PointVector> vertices, st
         vy.push_back(p.y);
     });
 
-    filledPolygonRGBA(_renderer,vx.data(),vy.data(),vx.size(),color[0],color[1],color[2],alpha);
+    filledPolygonRGBA(_renderer.get(),vx.data(),vy.data(),vx.size(),color[0],color[1],color[2],alpha);
 }
 
 
@@ -42,10 +42,10 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
         case UT::ERR:
             break;
         case UT::BANDIT:
-            _texHelper->display_texture(_renderer, "bandit", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
+            _texHelper->display_texture("bandit", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
             break;
         case UT::CAMP:
-            _texHelper->display_texture(_renderer, "bandit_camp", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
+            _texHelper->display_texture("bandit_camp", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
             break;
         case UT::CITY:{
             uint8_t lvlCityHall = 1;
@@ -64,12 +64,12 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
                 lvlCityHall += 1; 
                 sizeCityHall -= 0.08;
             }
-            _texHelper->display_texture(_renderer, "city_hall_lvl"+std::to_string(lvlCityHall), centroid, {0,-0.15f}, sizeCityHall, sizeCityHall, true, 0.55f);
+            _texHelper->display_texture("city_hall_lvl"+std::to_string(lvlCityHall), centroid, {0,-0.15f}, sizeCityHall, sizeCityHall, true, 0.55f);
             break;
         }
         
         case UT::TOWER:
-            _texHelper->display_texture(_renderer, "tower", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 1.f);
+            _texHelper->display_texture("tower", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 1.f);
             break;
         case UT::SUBJECTS: {
             int16_t strength = unit->get_strength();
@@ -99,16 +99,16 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
 
             switch(strength){
                 case 1:
-                    _texHelper->display_texture(_renderer, "villager", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.85f, 0.85f, true, 0.65f);
+                    _texHelper->display_texture("villager", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.85f, 0.85f, true, 0.65f);
                     break;
                 case 2:
-                    _texHelper->display_texture(_renderer, "pikemen", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
+                    _texHelper->display_texture("pikemen", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 case 3:
-                    _texHelper->display_texture(_renderer, "knight", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
+                    _texHelper->display_texture("knight", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 case 4:
-                    _texHelper->display_texture(_renderer, "hero", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
+                    _texHelper->display_texture("hero", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.f,-0.25f}, 0.80f, 0.80f, true, 0.68f);
                     break;
                 default:
                     std::cerr << "SdlWrapper::draw_units -> Try to display a unit with a strength not in [1,4]." << std::endl;
@@ -117,7 +117,7 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
 
             // Icon wtf if the unit will insurgents next turn
             if(turnBandit)
-                _texHelper->display_texture(_renderer, "wtf", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.8f,-1.3f}, 0.70f, 0.70f, true, 0.375f);
+                _texHelper->display_texture("wtf", {centroid.x,static_cast<int16_t>(centroid.y-yAnimOffset)}, {0.8f,-1.3f}, 0.70f, 0.70f, true, 0.375f);
             break;
         }
         default:

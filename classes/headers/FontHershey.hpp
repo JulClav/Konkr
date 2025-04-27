@@ -68,7 +68,7 @@ class FontHershey{
                 return _simplex[letter-__ASCII_START_FONT][0];
         }
 
-        i16Point write_with_hershey_font(SDL_Renderer* renderer, i16Point coords, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, std::vector<uint8_t> color, uint8_t alpha){
+        i16Point write_with_hershey_font(std::shared_ptr<SDL_Renderer> renderer, i16Point coords, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, std::vector<uint8_t> color, uint8_t alpha){
             // Compute width of the message
             int16_t widthMessage = 0;
             for(int i=0; i<message.size(); i++){
@@ -94,7 +94,7 @@ class FontHershey{
                         
                         if(!((p1.x == -1 && p1.y == -1) || (p2.x == -1 && p2.y == -1))) // Skip if x=-1 or y=-1 => Pen up
                             thickLineRGBA(
-                                renderer,
+                                renderer.get(),
                                 static_cast<int>(p1.x*sizeFactor + spaceOffset + topLeft.x), // p1.x
                                 static_cast<int>((size.y-p1.y*sizeFactor) + topLeft.y),      // p1.y
                                 static_cast<int>(p2.x*sizeFactor + spaceOffset + topLeft.x), // p2.x

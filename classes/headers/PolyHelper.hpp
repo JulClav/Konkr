@@ -31,7 +31,7 @@ enum DrawTypeLocation{
 class PolyHelper{
     public:
         PolyHelper(
-            SDL_Renderer* renderer, std::shared_ptr<int> animClock, 
+            std::shared_ptr<SDL_Renderer> renderer, std::shared_ptr<int> animClock, 
             std::shared_ptr<TextureHelper> texHelper,  std::shared_ptr<int16_t> rayHexagon,
             std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils)
         : _renderer(renderer), _rayHexagon(rayHexagon), _animClock(animClock), _texHelper(texHelper), _colorsUtils(colorsUtils){}
@@ -56,7 +56,7 @@ class PolyHelper{
         void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours);
 
     private:
-        SDL_Renderer* _renderer;
+        std::shared_ptr<SDL_Renderer> _renderer;
         std::shared_ptr<int> _animClock;
         std::shared_ptr<TextureHelper> _texHelper;
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;

@@ -766,8 +766,8 @@ void Game::run_game_loop(){
         std::cout << "OK" << std::endl;
         
         std::cout << "Initialization of the SDL2 window...{" << std::endl;
-        _sdlWrapper = std::make_unique<SdlWrapper>(1024, 728, std::get<2>(map_infos));
-        _sdlWrapper->init_window();
+        _sdlWrapper = std::make_unique<SdlWrapper>(1024, 728);
+        _sdlWrapper->init_window(std::get<2>(map_infos));
         init_turn();
         std::cout << "}OK" << std::endl;
     }

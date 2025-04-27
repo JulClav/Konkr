@@ -5,12 +5,13 @@
 /////////////////////////////////////////////////////////////////////////
 
 HudHelper::HudHelper(
+    std::shared_ptr<SDL_Renderer> renderer,
     std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> colorsUtils, 
     std::shared_ptr<TextureHelper> texHelper,
     std::shared_ptr<FontHershey> fontHelper,
     int8_t nbOfPlayer,
     uint widthW, uint heightW
-) : _colorsUtils {colorsUtils}, _texHelper {texHelper}, _fontHelper{fontHelper}
+) : _renderer(renderer), _colorsUtils {colorsUtils}, _texHelper {texHelper}, _fontHelper{fontHelper}
 {
     _hudStatus = std::make_unique<std::map<BoxName, std::unique_ptr<FakeHud>>>();
 
@@ -61,13 +62,12 @@ HudHelper::HudHelper(
 };
 
 
-void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage){
+void HudHelper::draw_pourcentage_bar(int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage){
     i16Point topLeft = _centerPourcentageBar-_sizePourcentageBar/2;
     int16_t shrink = 3;
 
-    auto lambda_compute_pourcentage_rect = [this, &renderer, topLeft, shrink](int16_t width, int16_t offset, std::vector<uint8_t> color){
+    auto lambda_compute_pourcentage_rect = [this, topLeft, shrink](int16_t width, int16_t offset, std::vector<uint8_t> color){
         draw_rounded_rect(
-            renderer,
             topLeft.x + offset + shrink,
             topLeft.y + shrink,
             width - shrink*2,
@@ -83,9 +83,9 @@ void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, s
     i16Point pTopLeft1 = _centerPourcentageBar-sizeB1/2;
     i16Point pTopLeft2 = _centerPourcentageBar-sizeB2/2;
 
-    draw_rounded_rect(renderer, pTopLeft1.x, pTopLeft1.y, sizeB1.x, sizeB1.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
-    draw_rounded_rect(renderer, pTopLeft2.x, pTopLeft2.y, sizeB2.x, sizeB2.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
-    draw_rounded_rect(renderer, topLeft.x, topLeft.y, _sizePourcentageBar.x, _sizePourcentageBar.y*0.8f, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(pTopLeft1.x, pTopLeft1.y, sizeB1.x, sizeB1.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(pTopLeft2.x, pTopLeft2.y, sizeB2.x, sizeB2.y, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(topLeft.x, topLeft.y, _sizePourcentageBar.x, _sizePourcentageBar.y*0.8f, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
 
     int16_t offsetX = 0;
     for(int i=0; i<pourcentage->size(); ++i){
@@ -106,7 +106,7 @@ void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, s
 
 
 void HudHelper::draw_shop_items(
-    SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
+    const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
 ){
     i16Point topLeft = (*_hudStatus)[CITY_SHOP]->get_current_pos();
     std::stack<ShopTexData> stackShop;
@@ -149,7 +149,7 @@ void HudHelper::draw_shop_items(
             i16Point centerText = (centerTex + (i16Point){0,static_cast<int16_t>(sizeUnit.y/3)});
             float textSize = 0.4f;
             _fontHelper->write_with_hershey_font(
-                renderer,
+                _renderer,
                 centerText,
                 true,
                 std::to_string(tex.cost) + "  ",
@@ -160,24 +160,23 @@ void HudHelper::draw_shop_items(
             );
 
             _texHelper->display_coin_stack(
-                renderer,
                 centerText+(i16Point){static_cast<int16_t>(_fontHelper->get_space(' ')*2*textSize),0}, true,
                 2, 0.6, 0.6f, false, 0.f
             );
         }
 
         // Display tex
-        _texHelper->display_texture(renderer, tex.texName, centerTex, {0.f, 0.f}, 1.f, 1.f, false, 0.f, tex.alpha);
+        _texHelper->display_texture(tex.texName, centerTex, {0.f, 0.f}, 1.f, 1.f, false, 0.f, tex.alpha);
     }
 }
 
 
-void HudHelper::draw_city_stats(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep){
+void HudHelper::draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep){
     i16Point topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
     i16Point topLeftMsg = topLeft+_sizeCityStat/2 + (i16Point){static_cast<int16_t>(_sizeCityStat.x/8), static_cast<int16_t>(-_sizePourcentageBar.y*0.75f)};
 
     i16Point sizeMsg = _fontHelper->write_with_hershey_font(
-        renderer,
+        _renderer,
         topLeftMsg,
         false,
         std::to_string(coinStock) + " +" + std::to_string(totalUpKeep),
@@ -188,8 +187,8 @@ void HudHelper::draw_city_stats(SDL_Renderer* renderer, std::shared_ptr<Player> 
     );
 
     std::string stonkMood = (totalUpKeep < 0)?"nostonk_upkeep":"stonk_upkeep";
-    _texHelper->display_texture(renderer, stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
-    _texHelper->display_texture(renderer, "treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
+    _texHelper->display_texture(stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
+    _texHelper->display_texture("treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
 
     // Draw cityHall and name of the player
     uint8_t lvlCityHall = 1;
@@ -210,11 +209,11 @@ void HudHelper::draw_city_stats(SDL_Renderer* renderer, std::shared_ptr<Player> 
 
     i16Point centerCityHall = topLeft+_sizeCityStat/2 - (i16Point){static_cast<int16_t>(_sizeCityStat.x*0.40f), static_cast<int16_t>(_sizePourcentageBar.y/2)};
     std::string nameCityHall = "city_hall_lvl"+std::to_string(lvlCityHall);
-    _texHelper->display_texture(renderer, nameCityHall, centerCityHall, {0,0}, sizeCityHall, sizeCityHall, false, 0.f);
+    _texHelper->display_texture(nameCityHall, centerCityHall, {0,0}, sizeCityHall, sizeCityHall, false, 0.f);
     i16Point sizeCityHallTex = _texHelper->get_size_texture(nameCityHall);
 
     _fontHelper->write_with_hershey_font(
-        renderer,
+        _renderer,
         centerCityHall + (i16Point){static_cast<int16_t>(sizeCityHallTex.x/3), static_cast<int16_t>(-__Y_SIZE_FONT*0.7f/2)},
         false,
         " "+currentPlayer->get_name(),
@@ -227,10 +226,10 @@ void HudHelper::draw_city_stats(SDL_Renderer* renderer, std::shared_ptr<Player> 
 
 
 void HudHelper::draw_stat_shop_panels(
-    SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
+    const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
     std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep
 ){
-    auto lambda_draw_layout = [this, renderer, currentPlayer](BoxName boxName, i16Point topLeftPos){
+    auto lambda_draw_layout = [this, currentPlayer](BoxName boxName, i16Point topLeftPos){
         // Black border
         int16_t widthB1  = _blackBorder.x*2 + _brownBorder.x*2 + _sizeCityStat.x;
         int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeCityStat.y;
@@ -249,9 +248,9 @@ void HudHelper::draw_stat_shop_panels(
         int16_t pxB3 = pxB2 + _brownBorder.y;
         int16_t pyB3 = pyB2 + _brownBorder.y;
 
-        draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
-        draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
-        draw_rounded_rect(renderer, pxB3, pyB3, widthB3, heightB3, _radiusRoundedRect, (*_colorsUtils)[(boxName == CITY_SHOP)?HUD_BACK_DARK:HUD_BACK_BRIGHT], 255);
+        draw_rounded_rect(pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+        draw_rounded_rect(pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+        draw_rounded_rect(pxB3, pyB3, widthB3, heightB3, _radiusRoundedRect, (*_colorsUtils)[(boxName == CITY_SHOP)?HUD_BACK_DARK:HUD_BACK_BRIGHT], 255);
         
         if(boxName == CITY_SHOP){
             // Black border
@@ -261,7 +260,7 @@ void HudHelper::draw_stat_shop_panels(
             int16_t pxB4 = pxB3 + _blackBorder.y;
             int16_t pyB4 = pyB3 + _blackBorder.y + gapB3toB4;
             
-            draw_rounded_rect(renderer, pxB4, pyB4, widthB4, heightB4, 1, (*_colorsUtils)[HUD_BLACK], 255);
+            draw_rounded_rect(pxB4, pyB4, widthB4, heightB4, 1, (*_colorsUtils)[HUD_BLACK], 255);
 
             // Color player background
             int16_t widthB5  = widthB4 - _blackBorder.y*2;;
@@ -270,7 +269,7 @@ void HudHelper::draw_stat_shop_panels(
             int16_t pyB5 = pyB4 + _blackBorder.y;
             ColorEnum colorPlayerUnconnected = static_cast<ColorEnum>(currentPlayer->get_color()-1);
 
-            draw_rounded_rect(renderer, pxB5, pyB5, widthB5, heightB5, 1, (*_colorsUtils)[colorPlayerUnconnected], 255);
+            draw_rounded_rect(pxB5, pyB5, widthB5, heightB5, 1, (*_colorsUtils)[colorPlayerUnconnected], 255);
         }
     };
 
@@ -282,7 +281,7 @@ void HudHelper::draw_stat_shop_panels(
     int16_t cCrossX = _centerShop.x + _sizeShop.x/2 - sizeCross.x/2;
     int16_t cCrossY = topLeft.y + _blackBorder.y + _brownBorder.y +10;
     i16Point topLeftCross = (i16Point){cCrossX, cCrossY} - sizeCross/2;
-    _texHelper->display_texture(renderer, "cross_black", {cCrossX, cCrossY}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
+    _texHelper->display_texture("cross_black", {cCrossX, cCrossY}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
 
     std::unique_ptr<Box> shopCloseBox = std::make_unique<Box>();
     shopCloseBox->name = CITY_SHOP;
@@ -291,13 +290,13 @@ void HudHelper::draw_stat_shop_panels(
     detectBoxes->push_back(std::move(shopCloseBox));
 
     // Draw units shop
-    draw_shop_items(renderer, detectBoxes, coinStock);
+    draw_shop_items(detectBoxes, coinStock);
     
     // Draw city stat
     topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
     lambda_draw_layout(CITY_STAT, topLeft);
 
-    draw_city_stats(renderer, currentPlayer, coinStock, totalUpKeep);
+    draw_city_stats(currentPlayer, coinStock, totalUpKeep);
 
     // Ignore detect box to avoid unnecessary closing of the city shop and city stat
     i16Point topLeftShop = (*_hudStatus)[CITY_SHOP]->get_current_pos();
@@ -309,7 +308,7 @@ void HudHelper::draw_stat_shop_panels(
 
 
 void HudHelper::draw_status_hud(
-    SDL_Renderer* renderer, std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
+    std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
     int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
 ){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x;
@@ -332,13 +331,13 @@ void HudHelper::draw_status_hud(
     int16_t widthButton3 = widthButton1 - _blackBorder.x - _brownBorder.x*2;
     int16_t heightButton3 = heightButton1 - _blackBorder.y*2 - _brownBorder.y*2;
 
-    draw_rounded_rect(renderer, pxButton, pyB1, widthButton1, heightButton1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
-    draw_rounded_rect(renderer, pxButton, pyB2, widthButton2, heightButton2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
-    draw_rounded_rect(renderer, pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, _radiusRoundedRect, (*_colorsUtils)[HUD_BACK_DARK], 255);
+    draw_rounded_rect(pxButton, pyB1, widthButton1, heightButton1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(pxButton, pyB2, widthButton2, heightButton2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(pxButton+_brownBorder.x, pyB2+_brownBorder.y, widthButton3, heightButton3, _radiusRoundedRect, (*_colorsUtils)[HUD_BACK_DARK], 255);
 
     std::string textureName = ((*_hudStatus)[STATUS_BAR]->get_status() == (*_hudStatus)[STATUS_BAR]->get_status_anim())?"open_button":"cross";
     _texHelper->display_texture(
-        renderer, textureName, 
+        textureName, 
         {static_cast<int16_t>(pxButton+(widthButton2/2)+_brownBorder.y), static_cast<int16_t>(pyB2+(heightButton2/2))}, // Center
         {0,0},  // Offset
         1.f, 1.f, // width factor and height factor
@@ -347,8 +346,8 @@ void HudHelper::draw_status_hud(
     );
 
     // Hud background
-    draw_rounded_rect(renderer, pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
-    draw_rounded_rect(renderer, pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
 
     // Hud tab
     int16_t pxHud = pxB1+ _brownBorder.x;
@@ -357,7 +356,7 @@ void HudHelper::draw_status_hud(
 
     for(int id=0; id<players->size(); ++id){
         int16_t pyHud = pyB1 + _blackBorder.y + id*(_sizeHudStatusBar.y+_brownBorder.y) + _brownBorder.y;
-        draw_rounded_rect(renderer, pxHud, pyHud, _sizeHudStatusBar.x, _sizeHudStatusBar.y, _radiusRoundedRect, color, 255);
+        draw_rounded_rect(pxHud, pyHud, _sizeHudStatusBar.x, _sizeHudStatusBar.y, _radiusRoundedRect, color, 255);
     }
 
     // Close/Open detection box button
@@ -376,9 +375,9 @@ void HudHelper::draw_status_hud(
     detectBoxes->push_back(std::move(ignoreBox));
 }
 
-void HudHelper::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){
+void HudHelper::draw_rounded_rect(int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){
     roundedBoxRGBA(
-        renderer,
+        _renderer.get(),
         px, py, // x1 y1
         px+width, py+height, // x2 y2
         radius, // radius
@@ -387,7 +386,7 @@ void HudHelper::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py
 }
 
 
-std::unique_ptr<Box> HudHelper::draw_button(SDL_Renderer* renderer, std::string nameTex, BoxName nameBox, bool insertOffset){
+std::unique_ptr<Box> HudHelper::draw_button(std::string nameTex, BoxName nameBox, bool insertOffset){
     i16Point posTopLeft = (*_hudStatus)[nameBox]->get_current_pos();
     i16Point size = _texHelper->get_size_texture(nameTex);
     float widthFactor = 1.f;
@@ -399,7 +398,7 @@ std::unique_ptr<Box> HudHelper::draw_button(SDL_Renderer* renderer, std::string 
         posTopLeft.x -= size.x;
 
     _texHelper->display_texture(
-        renderer, nameTex, 
+        nameTex, 
         posTopLeft + (size/2), // Center
         {0,0},  // Offset
         widthFactor, heightFactor, // width factor and height factor
