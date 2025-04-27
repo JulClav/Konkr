@@ -33,7 +33,7 @@ void PolyHelper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 }
 
 
-void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit, int treasury){
+void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit){
     UT object = unit->get_type();
 
     switch(object){
@@ -49,7 +49,9 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
             break;
         case UT::CITY:{
             uint8_t lvlCityHall = 1;
-            /*if(treasury >= __UNIT_PIKEMEN_COST){
+            uint16_t treasury = std::dynamic_pointer_cast<UnitVault>(unit)->get_gold();
+
+            if(treasury >= __UNIT_PIKEMEN_COST){
                 lvlCityHall += 1; 
             }
             if(treasury >= __UNIT_KNIGHT_COST){
@@ -57,7 +59,7 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
             }
             if(treasury >= __UNIT_HERO_COST){
                 lvlCityHall += 1; 
-            }*/
+            }
             _texHelper->display_texture(_renderer, "city_hall_lvl"+std::to_string(lvlCityHall), centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
             break;
         }
@@ -177,7 +179,7 @@ std::unique_ptr<i16PointVector> PolyHelper::compute_vertices(
 }
 
 
-void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours, int treasury){
+void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours){
     bool drawBackground = (location == DRAW_PERSPECTIVE);
     ColorEnum color = tile->get_color();
     ColorEnum colorFinal;
@@ -262,5 +264,5 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     std::shared_ptr<Unit> unit = tile->get_unit();
 
     if(drawUnit && unit != nullptr)
-        draw_units(unit, centroid, tile->turn_bandit(), treasury);
+        draw_units(unit, centroid, tile->turn_bandit());
 }

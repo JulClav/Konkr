@@ -170,8 +170,7 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawTy
                         tile,
                         typeOfDrawingTile,
                         location,
-                        std::move(get_6_neighbours(tile)),
-                        get_coin_stock()
+                        std::move(get_6_neighbours(tile))
                     );
             }
         }
