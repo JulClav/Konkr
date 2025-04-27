@@ -519,17 +519,18 @@ void Game::game_update_connections(bool init){
 std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
     std::unique_ptr<std::vector<float>> ptrMapPColor = std::make_unique<std::vector<float>>();
     int totalTile = 0;
-
+    
     for(int i=0; i<_playerHelper->get_nb_players(); ++i)
         ptrMapPColor->push_back(0.f);
 
-    ColorEnum colorStart = COLOR1;
     std::for_each(_terrain->begin(), _terrain->end(), 
-        [colorStart, &totalTile, &ptrMapPColor](shrTile t){
+        [&totalTile, &ptrMapPColor](shrTile t){
             ColorEnum color = t->get_color();
-            if(color >= colorStart){
+            if((color == COLOR1_UNCONNECTED || color == COLOR2_UNCONNECTED || color == COLOR3_UNCONNECTED || color == COLOR4_UNCONNECTED) 
+                && t->get_connected())
+            {
                 ++totalTile;
-                ++(*ptrMapPColor)[static_cast<int>((color-colorStart)/GAP_COLOR_PLAYER)];
+                ++(*ptrMapPColor)[static_cast<int>((color+1-COLOR1)/GAP_COLOR_PLAYER)];
             }
         }
     );
