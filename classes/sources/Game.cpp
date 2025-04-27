@@ -636,7 +636,7 @@ bool Game::coord_in_map(i16Point coord) {
 shrTile Game::closest_city(shrTile tile){
     std::shared_ptr<vecShrTile> neighbouring = std::make_shared<vecShrTile>();
     std::shared_ptr<vecShrTile> dump = std::make_shared<vecShrTile>();
-    int cityIndex = get_neighbouring_map(tile,neighbouring,dump,0,isCity);
+    int cityIndex = get_neighbouring_map(tile,neighbouring,dump,0,isCity,true);
 
     if(cityIndex != -1)
         return (*neighbouring)[cityIndex];
@@ -645,14 +645,14 @@ shrTile Game::closest_city(shrTile tile){
 
 shrTile Game::closest_camp(shrTile tile){
     std::shared_ptr<vecShrTile> neighbouring = std::make_shared<vecShrTile>();
-    int campIndex = get_neighbouring_map(tile,neighbouring,nullptr,0,isCamp);
+    int campIndex = get_neighbouring_map(tile,neighbouring,nullptr,0,isCamp,true);
 
     if(campIndex != -1)
         return (*neighbouring)[campIndex];
     return nullptr;
 }
 
-int Game::get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrain frontier, int range, std::function<bool(const shrTile&)> searchCondition) {
+int Game::get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrain frontier, int range, std::function<bool(const shrTile&)> searchCondition, bool stopOnFind) {
     // if range is 0 we go over the whole map
     if(range == 0)
         range = _widthGrid*_heightGrid;
@@ -685,7 +685,7 @@ int Game::get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrai
     
     neighbouring->push_back(origin);
 
-    while(actualRange < range && actualIndex < neighbouring->size()){
+    while(actualRange < range && actualIndex < neighbouring->size() && (conditionMetIndex == -1 || !stopOnFind)){
         neighbours = get_neighbours((*neighbouring)[actualIndex]);
         // all tiles in the vector are valid map tiles no need to check
         for(const shrTile& tile : *neighbours)
@@ -743,6 +743,10 @@ void Game::update_territory_infos(const shrTile& tile) {
     } else if (utType == UT::CITY) {
         increase_coin_stock(tile->get_unit()->get_gold());
     }
+}
+
+void update_money(Player player) {
+
 }
 
 
