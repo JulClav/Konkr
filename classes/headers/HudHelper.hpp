@@ -47,7 +47,10 @@ class HudHelper{
 
         void draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
 
-        std::vector<std::unique_ptr<Box>> draw_city_stat(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpkeep);
+        void draw_stat_shop_panels(
+            SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
+            std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep
+        );
 
         void change_status(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
@@ -101,6 +104,12 @@ class HudHelper{
         // Shop
         i16Point _sizeShop = {_sizeCityStat.x,static_cast<int16_t>(_sizeCityStat.y+60)};
         i16Point _centerShop;
+
+        void draw_shop_items(
+            SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
+        );
+
+        void draw_city_stats(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep);
 };
 
 #endif

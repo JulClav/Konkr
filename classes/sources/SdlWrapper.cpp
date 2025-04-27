@@ -65,7 +65,7 @@ void SdlWrapper::init_window(){
 
 std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
-    bool drawStatHud, int coinStock, int totalUpkeep
+    bool drawStatHud, int coinStock, int totalUpKeep
 )
 {   
     int8_t nbPlayers = playerHelper->get_nb_players();
@@ -125,13 +125,10 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     detectBoxes->push_back(std::move(_hudHelper->draw_button(_renderer, "button_undo_clickable", REWIND_BUTTON, true)));
 
     // Stats bar
-    std::vector<std::unique_ptr<Box>> statBarBoxes = _hudHelper->draw_city_stat(
-        _renderer, playerHelper->get_player(playerHelper->get_current_player()),
-        coinStock, totalUpkeep
+    _hudHelper->draw_stat_shop_panels(
+        _renderer, detectBoxes,
+        playerHelper->get_player(playerHelper->get_current_player()), coinStock, totalUpKeep
     );
-    for(std::vector<std::unique_ptr<Box>>::iterator it = statBarBoxes.begin(); it != statBarBoxes.end(); ++it){
-        detectBoxes->push_back(std::move((*it)));
-    }
 
     if(_hudHelper->get_anim(CITY_SHOP) == _hudHelper->get_anim(CITY_STAT)){
         if(_cityStatAlreadyDisplay == NEED_TO_OPEN){

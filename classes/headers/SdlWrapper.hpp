@@ -91,7 +91,7 @@ class SdlWrapper{
 
         std::shared_ptr<std::vector<std::unique_ptr<Box>>> draw_huds(
             std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
-            bool drawStatHud, int coinStock, int totalUpkeep
+            bool drawStatHud, int coinStock, int totalUpKeep
         );
 
         /// @brief Update the renderer

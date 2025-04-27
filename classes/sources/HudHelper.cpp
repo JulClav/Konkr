@@ -105,7 +105,131 @@ void HudHelper::draw_pourcentage_bar(SDL_Renderer* renderer, int8_t nbPlayers, s
 }
 
 
-std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpkeep){
+void HudHelper::draw_shop_items(
+    SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
+){
+    i16Point topLeft = (*_hudStatus)[CITY_SHOP]->get_current_pos();
+    std::stack<ShopTexData> stackShop;
+    int16_t allXOffset = 0;
+
+    stackShop.emplace((ShopTexData){"villager", static_cast<uint8_t>((coinStock >= __UNIT_VILLAGER_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_VILLAGER, {-__SHOP_SPACE_BETWEEN_UNIT,12}, __UNIT_VILLAGER_COST});
+
+    if(coinStock >= __UNIT_VILLAGER_COST)
+        stackShop.emplace((ShopTexData){"pikemen", static_cast<uint8_t>((coinStock >= __UNIT_PIKEMEN_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_PIKEMEN, {0,8}, __UNIT_PIKEMEN_COST});
+    if(coinStock >= __UNIT_PIKEMEN_COST){
+        stackShop.emplace((ShopTexData){"knight", static_cast<uint8_t>((coinStock >= __UNIT_KNIGHT_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_KNIGHT, {0,9}, __UNIT_KNIGHT_COST});
+    }
+    if(coinStock >= __UNIT_KNIGHT_COST)
+        stackShop.emplace((ShopTexData){"hero", static_cast<uint8_t>((coinStock >= __UNIT_HERO_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_HERO, {0,8}, __UNIT_HERO_COST});
+
+    stackShop.emplace((ShopTexData){"tower", static_cast<uint8_t>((coinStock >= __UNIT_TOWER_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_TOWER, {+__SHOP_SPACE_BETWEEN_UNIT*3,1}, __UNIT_TOWER_COST});
+
+    size_t sizeStack = stackShop.size();
+    allXOffset += (sizeStack-1)*__SHOP_SPACE_BETWEEN_UNIT + __SHOP_SPACE_BETWEEN_UNIT*2;
+
+    for(int i=0; !stackShop.empty(); i++){
+        ShopTexData tex = stackShop.top();
+        stackShop.pop();
+
+        i16Point sizeUnit = _texHelper->get_size_texture(tex.texName);
+        i16Point centerTex = topLeft + _sizeShop/2 + (sizeUnit * (sizeStack/2 - i))*(i16Point){1, 0} - (_sizeShop/3)*(i16Point){0, 1} + tex.offset;
+        if(i != 0){
+            centerTex.x -= __SHOP_SPACE_BETWEEN_UNIT*i - allXOffset/2;
+        }
+
+        // Set boxes for click detection
+        std::unique_ptr<Box> shopUnit = std::make_unique<Box>();
+        shopUnit->name = tex.boxName;
+
+        shopUnit->coords = {centerTex - sizeUnit/2, centerTex + sizeUnit/2};
+        detectBoxes->push_back(std::move(shopUnit));
+
+        // Draw price if the village can't afford it
+        if(tex.alpha != 255){
+            i16Point centerText = (centerTex + (i16Point){0,static_cast<int16_t>(sizeUnit.y/3)});
+            float textSize = 0.4f;
+            _fontHelper->write_with_hershey_font(
+                renderer,
+                centerText,
+                true,
+                std::to_string(tex.cost) + "  ",
+                textSize,
+                2,
+                (*_colorsUtils)[HUD_BLACK],
+                255
+            );
+
+            _texHelper->display_coin_stack(
+                renderer,
+                centerText+(i16Point){static_cast<int16_t>(_fontHelper->get_space(' ')*2*textSize),0}, true,
+                2, 0.6, 0.6f, false, 0.f
+            );
+        }
+
+        // Display tex
+        _texHelper->display_texture(renderer, tex.texName, centerTex, {0.f, 0.f}, 1.f, 1.f, false, 0.f, tex.alpha);
+    }
+}
+
+
+void HudHelper::draw_city_stats(SDL_Renderer* renderer, std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep){
+    i16Point topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
+    i16Point topLeftMsg = topLeft+_sizeCityStat/2 + (i16Point){static_cast<int16_t>(_sizeCityStat.x/8), static_cast<int16_t>(-_sizePourcentageBar.y*0.75f)};
+
+    i16Point sizeMsg = _fontHelper->write_with_hershey_font(
+        renderer,
+        topLeftMsg,
+        false,
+        std::to_string(coinStock) + " +" + std::to_string(totalUpKeep),
+        0.55f,
+        2,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
+
+    std::string stonkMood = (totalUpKeep < 0)?"nostonk_upkeep":"stonk_upkeep";
+    _texHelper->display_texture(renderer, stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
+    _texHelper->display_texture(renderer, "treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
+
+    // Draw cityHall and name of the player
+    uint8_t lvlCityHall = 1;
+    float sizeCityHall = 0.8;
+
+    if(coinStock >= __UNIT_PIKEMEN_COST){
+        lvlCityHall += 1; 
+        sizeCityHall -= 0.08;
+    }
+    if(coinStock >= __UNIT_KNIGHT_COST){
+        lvlCityHall += 1; 
+        sizeCityHall -= 0.08;
+    }
+    if(coinStock >= __UNIT_HERO_COST){
+        lvlCityHall += 1; 
+        sizeCityHall -= 0.08;
+    }
+
+    i16Point centerCityHall = topLeft+_sizeCityStat/2 - (i16Point){static_cast<int16_t>(_sizeCityStat.x*0.40f), static_cast<int16_t>(_sizePourcentageBar.y/2)};
+    std::string nameCityHall = "city_hall_lvl"+std::to_string(lvlCityHall);
+    _texHelper->display_texture(renderer, nameCityHall, centerCityHall, {0,0}, sizeCityHall, sizeCityHall, false, 0.f);
+    i16Point sizeCityHallTex = _texHelper->get_size_texture(nameCityHall);
+
+    _fontHelper->write_with_hershey_font(
+        renderer,
+        centerCityHall + (i16Point){static_cast<int16_t>(sizeCityHallTex.x/3), static_cast<int16_t>(-__Y_SIZE_FONT*0.7f/2)},
+        false,
+        " "+currentPlayer->get_name(),
+        0.60f,
+        2,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
+}
+
+
+void HudHelper::draw_stat_shop_panels(
+    SDL_Renderer* renderer, const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
+    std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep
+){
     auto lambda_draw_layout = [this, renderer, currentPlayer](BoxName boxName, i16Point topLeftPos){
         // Black border
         int16_t widthB1  = _blackBorder.x*2 + _brownBorder.x*2 + _sizeCityStat.x;
@@ -150,8 +274,6 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
         }
     };
 
-    std::vector<std::unique_ptr<Box>> detectBoxes;
-
     // Draw shop
     i16Point topLeft = (*_hudStatus)[CITY_SHOP]->get_current_pos();
     lambda_draw_layout(CITY_SHOP, topLeft);
@@ -166,138 +288,29 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
     shopCloseBox->name = CITY_SHOP;
     shopCloseBox->coords = {topLeftCross, topLeftCross + sizeCross};
 
-    detectBoxes.push_back(std::move(shopCloseBox));
-
+    detectBoxes->push_back(std::move(shopCloseBox));
 
     // Draw units shop
-    std::stack<ShopTexData> stackShop;
-    int16_t allXOffset = 0;
-
-    stackShop.emplace((ShopTexData){"villager", static_cast<uint8_t>((coinStock >= __UNIT_VILLAGER_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_VILLAGER, {-__SHOP_SPACE_BETWEEN_UNIT,12}, __UNIT_VILLAGER_COST});
-
-    if(coinStock >= __UNIT_VILLAGER_COST)
-        stackShop.emplace((ShopTexData){"pikemen", static_cast<uint8_t>((coinStock >= __UNIT_PIKEMEN_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_PIKEMEN, {0,8}, __UNIT_PIKEMEN_COST});
-    if(coinStock >= __UNIT_PIKEMEN_COST){
-        stackShop.emplace((ShopTexData){"knight", static_cast<uint8_t>((coinStock >= __UNIT_KNIGHT_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_KNIGHT, {0,9}, __UNIT_KNIGHT_COST});
-    }
-    if(coinStock >= __UNIT_KNIGHT_COST)
-        stackShop.emplace((ShopTexData){"hero", static_cast<uint8_t>((coinStock >= __UNIT_HERO_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_HERO, {0,8}, __UNIT_HERO_COST});
-
-    stackShop.emplace((ShopTexData){"tower", static_cast<uint8_t>((coinStock >= __UNIT_TOWER_COST)?255:__SHOP_ALPHA_UNAVAILABLE_UNIT), SHOP_TOWER, {+__SHOP_SPACE_BETWEEN_UNIT*3,1}, __UNIT_TOWER_COST});
-
-    size_t sizeStack = stackShop.size();
-    allXOffset += (sizeStack-1)*__SHOP_SPACE_BETWEEN_UNIT + __SHOP_SPACE_BETWEEN_UNIT*2;
-
-    for(int i=0; !stackShop.empty(); i++){
-        ShopTexData tex = stackShop.top();
-        stackShop.pop();
-
-        i16Point sizeUnit = _texHelper->get_size_texture(tex.texName);
-        i16Point centerTex = topLeft + _sizeShop/2 + (sizeUnit * (sizeStack/2 - i))*(i16Point){1, 0} - (_sizeShop/3)*(i16Point){0, 1} + tex.offset;
-        if(i != 0){
-            centerTex.x -= __SHOP_SPACE_BETWEEN_UNIT*i - allXOffset/2;
-        }
-
-        // Set boxes for click detection
-        std::unique_ptr<Box> shopUnit = std::make_unique<Box>();
-        shopUnit->name = tex.boxName;
-
-        shopUnit->coords = {centerTex - sizeUnit/2, centerTex + sizeUnit/2};
-        detectBoxes.push_back(std::move(shopUnit));
-
-        // Draw price if the village can't afford it
-        if(tex.alpha != 255){
-            i16Point centerText = (centerTex + (i16Point){0,static_cast<int16_t>(sizeUnit.y/3)});
-            float textSize = 0.4f;
-            _fontHelper->write_with_hershey_font(
-                renderer,
-                centerText,
-                true,
-                std::to_string(tex.cost) + "  ",
-                textSize,
-                2,
-                (*_colorsUtils)[HUD_BLACK],
-                255
-            );
-
-            _texHelper->display_coin_stack(
-                renderer,
-                centerText+(i16Point){static_cast<int16_t>(_fontHelper->get_space(' ')*2*textSize),0}, true,
-                2, 0.6, 0.6f, false, 0.f
-            );
-        }
-
-        // Display tex
-        _texHelper->display_texture(renderer, tex.texName, centerTex, {0.f, 0.f}, 1.f, 1.f, false, 0.f, tex.alpha);
-    }
-
-
+    draw_shop_items(renderer, detectBoxes, coinStock);
+    
     // Draw city stat
     topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
     lambda_draw_layout(CITY_STAT, topLeft);
 
-    i16Point topLeftMsg = topLeft+_sizeCityStat/2 + (i16Point){static_cast<int16_t>(_sizeCityStat.x/8), static_cast<int16_t>(-_sizePourcentageBar.y*0.75f)};
-
-    i16Point sizeMsg = _fontHelper->write_with_hershey_font(
-        renderer,
-        topLeftMsg,
-        false,
-        std::to_string(coinStock) + " +" + std::to_string(totalUpkeep),
-        0.55f,
-        2,
-        (*_colorsUtils)[HUD_BLACK],
-        255
-    );
-
-    std::string stonkMood = (totalUpkeep < 0)?"nostonk_upkeep":"stonk_upkeep";
-    _texHelper->display_texture(renderer, stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
-    _texHelper->display_texture(renderer, "treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
-
-    // Draw cityHall and name of the player
-    uint8_t lvlCityHall = 1;
-    float sizeCityHall = 0.8;
-
-    if(coinStock >= __UNIT_PIKEMEN_COST){
-        lvlCityHall += 1; 
-        sizeCityHall -= 0.08;
-    }
-    if(coinStock >= __UNIT_KNIGHT_COST){
-        lvlCityHall += 1; 
-        sizeCityHall -= 0.08;
-    }
-    if(coinStock >= __UNIT_HERO_COST){
-        lvlCityHall += 1; 
-        sizeCityHall -= 0.08;
-    }
-
-    i16Point centerCityHall = topLeft+_sizeCityStat/2 - (i16Point){static_cast<int16_t>(_sizeCityStat.x*0.40f), static_cast<int16_t>(_sizePourcentageBar.y/2)};
-    std::string nameCityHall = "city_hall_lvl"+std::to_string(lvlCityHall);
-    _texHelper->display_texture(renderer, nameCityHall, centerCityHall, {0,0}, sizeCityHall, sizeCityHall, false, 0.f);
-    i16Point sizeCityHallTex = _texHelper->get_size_texture(nameCityHall);
-
-    _fontHelper->write_with_hershey_font(
-        renderer,
-        centerCityHall + (i16Point){static_cast<int16_t>(sizeCityHallTex.x/3), static_cast<int16_t>(-__Y_SIZE_FONT*0.7f/2)},
-        false,
-        " "+currentPlayer->get_name(),
-        0.60f,
-        2,
-        (*_colorsUtils)[HUD_BLACK],
-        255
-    );
+    draw_city_stats(renderer, currentPlayer, coinStock, totalUpKeep);
 
     // Ignore detect box to avoid unnecessary closing of the city shop and city stat
     i16Point topLeftShop = (*_hudStatus)[CITY_SHOP]->get_current_pos();
     std::unique_ptr<Box> ignoreBox = std::make_unique<Box>();
     ignoreBox->name = IGNORE;
     ignoreBox->coords = {topLeftShop, topLeftShop + _sizeShop};
-    detectBoxes.push_back(std::move(ignoreBox));
-
-    return detectBoxes;
+    detectBoxes->push_back(std::move(ignoreBox));
 }
 
 
-std::vector<std::unique_ptr<Box>> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+std::vector<std::unique_ptr<Box>> HudHelper::draw_status_hud(
+    SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
+){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x;
     int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHudStatusBar.y+_brownBorder.y)*nbOfPlayer;
     i16Point topLeftPos = (*_hudStatus)[STATUS_BAR]->get_current_pos();
