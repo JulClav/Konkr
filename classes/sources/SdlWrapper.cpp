@@ -97,7 +97,10 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     );
 
     // Status Turn Hud
-    detectBoxes->push_back(std::move(_hudHelper->draw_status_hud(_renderer, nbPlayers, players)));
+    std::vector<std::unique_ptr<Box>> statusBoxes = _hudHelper->draw_status_hud(_renderer, nbPlayers, players);
+    for(std::vector<std::unique_ptr<Box>>::iterator it = statusBoxes.begin(); it != statusBoxes.end(); ++it){
+        detectBoxes->push_back(std::move((*it)));
+    }
 
     // Turn button  
     if(_hudHelper != nullptr){
@@ -186,8 +189,26 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
                             break;
                         case REWIND_BUTTON:
                             rtn.rewind = true;
+                            break;
                         case CITY_SHOP:
                             _hudHelper->change_status(CITY_STAT);
+                            break;
+                        case SHOP_VILLAGER:
+                            std::cout << "Click on shop for SHOP_VILLAGER" << std::endl;
+                            break;
+                        case SHOP_PIKEMEN:
+                            std::cout << "Click on shop for SHOP_PIKEMEN" << std::endl;
+                            break;
+                        case SHOP_KNIGHT:
+                            std::cout << "Click on shop for SHOP_KNIGHT" << std::endl;
+                            break;
+                        case SHOP_HERO:
+                            std::cout << "Click on shop for SHOP_HERO" << std::endl;
+                            break;
+                        case SHOP_TOWER:{
+                            std::cout << "Click on shop for SHOP_TOWER" << std::endl;
+                            break;
+                        }
                         default:
                             break;
                     }

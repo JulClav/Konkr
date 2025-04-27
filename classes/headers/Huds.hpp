@@ -12,7 +12,12 @@ enum BoxName{
     CITY_STAT,
     POURCENTAGE_BAR,
     CITY_SHOP,
-    FAKE_LAST
+    SHOP_VILLAGER,
+    SHOP_PIKEMEN,
+    SHOP_KNIGHT,
+    SHOP_HERO,
+    SHOP_TOWER,
+    IGNORE
 };
 
 typedef struct rtn_box{
@@ -25,19 +30,34 @@ enum Axis{
     Y
 };
 
-class Hud{
+
+class FakeHud{
+    public:
+        FakeHud(){};
+        ~FakeHud() = default;
+
+        virtual i16Point get_current_pos(){return {0,0};}
+        virtual bool get_status_anim(){return false;}
+        virtual bool get_status(){return false;}
+        virtual void change_status(){}
+        virtual void change_status_true(){}
+};
+
+
+class Hud : public FakeHud{
     public:
         Hud(bool statusOpenClose, i16Point topLeftPos)
         : _statusOpenClose(statusOpenClose),
-        _topLeftPos(topLeftPos)
+        _topLeftPos(topLeftPos),
+        FakeHud()
         {}
         ~Hud() = default;
         
-        virtual i16Point get_current_pos(){return _topLeftPos;}
-        virtual bool get_status_anim(){return false;}
-        virtual bool get_status(){return _statusOpenClose;}
-        virtual void change_status(){_statusOpenClose = !_statusOpenClose;}
-        virtual void change_status_true(){_statusOpenClose = true;}
+        virtual i16Point get_current_pos() override {return _topLeftPos;}
+        virtual bool get_status_anim() override {return false;}
+        virtual bool get_status() override {return _statusOpenClose;}
+        virtual void change_status() override {_statusOpenClose = !_statusOpenClose;}
+        virtual void change_status_true() override {_statusOpenClose = true;}
 
     protected:
         bool _statusOpenClose; // false -> close | true -> open

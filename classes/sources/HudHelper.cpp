@@ -12,9 +12,9 @@ HudHelper::HudHelper(
     uint widthW, uint heightW
 ) : _colorsUtils {colorsUtils}, _texHelper {texHelper}, _fontHelper{fontHelper}
 {
-    _hudStatus = std::make_unique<std::map<BoxName, std::unique_ptr<Hud>>>();
+    _hudStatus = std::make_unique<std::map<BoxName, std::unique_ptr<FakeHud>>>();
 
-    for(int i=0; i!=FAKE_LAST; ++i){
+    for(int i=0; i<=IGNORE; ++i){
         BoxName index = static_cast<BoxName>(i);
 
         switch(index){
@@ -53,8 +53,7 @@ HudHelper::HudHelper(
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, _centerPourcentageBar-_sizePourcentageBar/2);
                 break;
             default:{
-                std::cerr << "HudHelper::HudHelper : switch on enum BoxName has failed." << std::endl;
-                exit(1);
+                (*_hudStatus)[index] = std::make_unique<FakeHud>();
                 break;
             }
         }
@@ -161,31 +160,53 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
     int16_t cCrossX = _centerShop.x + _sizeShop.x/2 - sizeCross.x/2;
     int16_t cCrossY = topLeft.y + _blackBorder.y + _brownBorder.y +10;
     i16Point topLeftCross = (i16Point){cCrossX, cCrossY} - sizeCross/2;
+    _texHelper->display_texture(renderer, "cross_black", {cCrossX, cCrossY}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
+
     std::unique_ptr<Box> shopCloseBox = std::make_unique<Box>();
     shopCloseBox->name = CITY_SHOP;
     shopCloseBox->coords = {topLeftCross, topLeftCross + sizeCross};
+
     detectBoxes.push_back(std::move(shopCloseBox));
 
-    _texHelper->display_texture(renderer, "cross_black", {cCrossX, cCrossY}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
-
     // Draw units shop
-    std::stack<std::string> stackShop;
-    stackShop.emplace("villager");
-    stackShop.emplace("tower");
+    std::stack<ShopTexData> stackShop;
+    int16_t allXOffset = 0;
 
-    if(coinStock < 20)
-        stackShop.emplace("pikemen");
-    if(coinStock < 40)
-        stackShop.emplace("knight");
+    stackShop.emplace((ShopTexData){"villager", static_cast<uint8_t>((coinStock >= 10)?255:50), SHOP_VILLAGER, {-__SPACE_BETWEEN_SHOP_UNIT,12}});
+
+    if(coinStock >= 10)
+        stackShop.emplace((ShopTexData){"pikemen", static_cast<uint8_t>((coinStock >= 20)?255:50), SHOP_PIKEMEN, {0,8}});
+    if(coinStock >= 20){
+        stackShop.emplace((ShopTexData){"knight", static_cast<uint8_t>((coinStock >= 40)?255:50), SHOP_KNIGHT, {0,9}});
+    }
     if(coinStock >= 40)
-        stackShop.emplace("hero");
+        stackShop.emplace((ShopTexData){"hero", static_cast<uint8_t>((coinStock >= 60)?255:50), SHOP_HERO, {0,8}});
+
+    stackShop.emplace((ShopTexData){"tower", static_cast<uint8_t>((coinStock >= 20)?255:50), SHOP_TOWER, {+__SPACE_BETWEEN_SHOP_UNIT*3,1}});
 
     size_t sizeStack = stackShop.size();
-    i16Point sizeUnit = _texHelper->get_size_texture("villager");
+    allXOffset += (sizeStack-1)*__SPACE_BETWEEN_SHOP_UNIT + __SPACE_BETWEEN_SHOP_UNIT*2;
+
+    //i16Point sizeDetectBox = _texHelper->get_size_texture("villager");
     for(int i=0; !stackShop.empty(); i++){
-        std::string s = stackShop.top();
+        ShopTexData tex = stackShop.top();
         stackShop.pop();
-        _texHelper->display_texture(renderer, s, topLeft - ( sizeUnit*i)*(i16Point){1, 0}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
+
+        i16Point sizeUnit = _texHelper->get_size_texture(tex.texName);
+        i16Point centerTex = topLeft + _sizeShop/2 + (sizeUnit * (sizeStack/2 - i))*(i16Point){1, 0} - (_sizeShop/3)*(i16Point){0, 1} + tex.offset;
+        if(i != 0){
+            centerTex.x -= __SPACE_BETWEEN_SHOP_UNIT*i - allXOffset/2;
+        }
+
+        // Set boxes for click detection
+        std::unique_ptr<Box> shopUnit = std::make_unique<Box>();
+        shopUnit->name = tex.boxName;
+
+        shopUnit->coords = {centerTex - sizeUnit/2, centerTex + sizeUnit/2};
+        detectBoxes.push_back(std::move(shopUnit));
+
+        // Display tex
+        _texHelper->display_texture(renderer, tex.texName, centerTex, {0.f, 0.f}, 1.f, 1.f, false, 0.f, tex.alpha);
     }
 
     // Draw city stat
@@ -209,11 +230,18 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
     _texHelper->display_texture(renderer, stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
     _texHelper->display_texture(renderer, "treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
 
+    // Ignore detect box to avoid unnecessary closing of the city shop and city stat
+    i16Point topLeftShop = (*_hudStatus)[CITY_SHOP]->get_current_pos();
+    std::unique_ptr<Box> ignoreBox = std::make_unique<Box>();
+    ignoreBox->name = IGNORE;
+    ignoreBox->coords = {topLeftShop, topLeftShop + _sizeShop};
+    detectBoxes.push_back(std::move(ignoreBox));
+
     return detectBoxes;
 }
 
 
-std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
+std::vector<std::unique_ptr<Box>> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x;
     int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHudStatusBar.y+_brownBorder.y)*nbOfPlayer;
     i16Point topLeftPos = (*_hudStatus)[STATUS_BAR]->get_current_pos();
@@ -263,13 +291,22 @@ std::unique_ptr<Box> HudHelper::draw_status_hud(SDL_Renderer* renderer, int8_t n
     }
 
     // Close/Open detection box button
-    std::unique_ptr<Box> detectZone = std::make_unique<Box>();
-    detectZone->coords = {
+    std::vector<std::unique_ptr<Box>> detectBoxes;
+    std::unique_ptr<Box> detectZoneClose = std::make_unique<Box>();
+    detectZoneClose->coords = {
         {static_cast<int16_t>(pxButton+_brownBorder.x), static_cast<int16_t>(pyB2+_brownBorder.y)}, 
         {static_cast<int16_t>(pxButton+_brownBorder.x+widthButton3), static_cast<int16_t>(pyB2+_brownBorder.y+heightButton3)}
     };
-    detectZone->name = STATUS_BAR;
-    return std::move(detectZone);
+    detectZoneClose->name = STATUS_BAR;
+    detectBoxes.push_back(std::move(detectZoneClose));
+
+    i16Point topLeftStatus = (*_hudStatus)[STATUS_BAR]->get_current_pos();
+    std::unique_ptr<Box> ignoreBox = std::make_unique<Box>();
+    ignoreBox->name = IGNORE;
+    ignoreBox->coords = {topLeftStatus, topLeftStatus + (i16Point){widthB1, heightB1}};
+    detectBoxes.push_back(std::move(ignoreBox));
+
+    return detectBoxes;
 }
 
 void HudHelper::draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){

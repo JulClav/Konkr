@@ -14,6 +14,16 @@
 #include "FontHershey.hpp"
 #include "Huds.hpp"
 
+#define __SPACE_BETWEEN_SHOP_UNIT 10
+
+typedef struct st_shopTexData{
+    std::string texName;
+    uint8_t alpha;
+    BoxName boxName;
+    i16Point offset;
+} ShopTexData;
+
+
 /// @brief Helper of the SdlWrapper to draw HUDs
 class HudHelper{
     public:
@@ -26,7 +36,7 @@ class HudHelper{
         );
         ~HudHelper() = default;
 
-        std::unique_ptr<Box> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
+        std::vector<std::unique_ptr<Box>> draw_status_hud(SDL_Renderer* renderer, int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players);
         
         void draw_rounded_rect(SDL_Renderer* renderer, int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
         
@@ -61,7 +71,7 @@ class HudHelper{
         std::shared_ptr<TextureHelper> _texHelper;
         std::shared_ptr<FontHershey> _fontHelper;
 
-        std::unique_ptr<std::map<enum BoxName,std::unique_ptr<Hud>>> _hudStatus;
+        std::unique_ptr<std::map<enum BoxName,std::unique_ptr<FakeHud>>> _hudStatus;
 
         uint8_t _radiusRoundedRect = 5;
         vect _blackBorder = {2,2};

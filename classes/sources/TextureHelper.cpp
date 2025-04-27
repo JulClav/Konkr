@@ -63,10 +63,8 @@ void TextureHelper::display_texture(SDL_Renderer* renderer,
     SDL_Texture* tex = get_texture(tex_key);
     i16Point dim = get_size_texture(tex_key);
 
-    if (alpha.has_value()){
-        SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
-        SDL_SetTextureAlphaMod(tex, alpha.value());
-    }
+    SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureAlphaMod(tex, alpha.value_or(255));
 
     int width = dim.x; int height = dim.y;
 
@@ -84,6 +82,5 @@ void TextureHelper::display_texture(SDL_Renderer* renderer,
     };
     SDL_RenderCopy(renderer, tex, nullptr, &pos);
 
-    if (alpha.has_value())
-        SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
+    SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 }
