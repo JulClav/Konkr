@@ -168,6 +168,26 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
 
     _texHelper->display_texture(renderer, "cross_black", {cCrossX, cCrossY}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
 
+    // Draw units shop
+    std::stack<std::string> stackShop;
+    stackShop.emplace("villager");
+    stackShop.emplace("tower");
+
+    if(coinStock < 20)
+        stackShop.emplace("pikemen");
+    if(coinStock < 40)
+        stackShop.emplace("knight");
+    if(coinStock >= 40)
+        stackShop.emplace("hero");
+
+    size_t sizeStack = stackShop.size();
+    i16Point sizeUnit = _texHelper->get_size_texture("villager");
+    for(int i=0; !stackShop.empty(); i++){
+        std::string s = stackShop.top();
+        stackShop.pop();
+        _texHelper->display_texture(renderer, s, topLeft - ( sizeUnit*i)*(i16Point){1, 0}, {0.f, 0.f}, 1.f, 1.f, false, 0.f);
+    }
+
     // Draw city stat
     topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
     lambda_draw_layout(CITY_STAT, topLeft);

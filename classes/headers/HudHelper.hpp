@@ -6,6 +6,7 @@
 #include <SDL2/SDL_image.h>
 #include <unordered_map>
 #include <filesystem>
+#include <stack>
 
 #include "TextureHelper.hpp"
 #include "globalInclude.hpp"
