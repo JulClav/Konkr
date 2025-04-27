@@ -184,30 +184,27 @@ std::pair<std::unique_ptr<i16PointVector>, std::unique_ptr<vecShrTile>> PolyHelp
 }
 
 
-void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::stack<bool>> strongholdNeighbours){
-    auto lambda_tex_palisade_choice = [](int index){
+void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::vector<bool>> strongholdNeighbours){
+    auto lambda_tex_palisade_choice = [](uint8_t index){
         std::string texName;
 
         switch(index){
             case 0:
-                texName = "LB_corner_palisade";
+                texName = "top_palisade";
                 break;
             case 1:
-                texName = "";
+                texName = "bottom_palisade";
                 break;
             case 2:
                 texName = "LT_corner_palisade";
                 break;
             case 3:
-                texName = "";
+                texName = "LB_corner_palisade";
                 break;
             case 4:
                 texName = "RT_corner_palisade";
                 break;
             case 5:
-                texName = "";
-                break;
-            case 6:
                 texName = "RB_corner_palisade";
                 break;
         };
@@ -215,24 +212,42 @@ void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::stack<bo
         return texName;
     };
 
-    bool strongholfTarget = strongholdNeighbours->top();
-    strongholdNeighbours->pop();
+    auto lambda_draw_stronghold_tex = [this, lambda_tex_palisade_choice, targetTile](int index){
+        _texHelper->display_texture(
+            lambda_tex_palisade_choice(index),
+            targetTile->get_centroid(),
+            {0.f,0.f},
+            1.f,
+            1.f,
+            true,
+            1.2f
+        );
+    };
 
-    // if(strongholfTarget)
-    //     _texHelper->display_texture(
-    //         lambda_tex_palisade_choice(0),
-    //         targetTile->get_centroid(),
-    //         {0.f,0.f},
-    //         1.f,
-    //         1.f,
-    //         true,
-    //         1.f
-    //     );
+    bool strongholfTarget = (*strongholdNeighbours)[6];
+    if(strongholfTarget){
+        // Both neighbours aren't a stronghold
+        if(!(*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
+            lambda_draw_stronghold_tex(1);
+        }
+
+        // First neighbour anticlockwise is a stronghold
+        else if((*strongholdNeighbours)[5] && !(*strongholdNeighbours)[0]){
+            lambda_draw_stronghold_tex(5);
+        }
+
+        // Second neighbour anticlockwise is a stronghold
+        else if((*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
+            lambda_draw_stronghold_tex(3);
+        }
+    }
+
+    
+        
 
     
         // for(int i=0; !strongholdNeighbours->empty(); i++){
-        //     bool strongholdNeighbour = strongholdNeighbours->top();
-        //     strongholdNeighbours->pop();
+        //     bool strongholdNeighbour = (strongholdNeighbours.get())[i];
 
         //     if(!i%2)
         //         _texHelper->display_texture(
@@ -249,7 +264,7 @@ void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::stack<bo
 
 
 void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
-    std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::stack<bool>> strongholdNeighbours
+    std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours
 ){
     bool drawBackground = (location == DRAW_PERSPECTIVE);
     ColorEnum color = tile->get_color();

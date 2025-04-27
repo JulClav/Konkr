@@ -110,15 +110,16 @@ class Game
         /// @return true if the tile should be fortified
         bool stronghold_neighbour(const shrTile& currTile);
 
-        std::unique_ptr<std::stack<bool>> stronghold_neighbours(const shrTile& currTile){
+        std::unique_ptr<std::vector<bool>> stronghold_neighbours(const shrTile& currTile){
             std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(currTile);
-            std::unique_ptr<std::stack<bool>> strongholdNeighbours = std::make_unique<std::stack<bool>>();
+            std::unique_ptr<std::vector<bool>> strongholdNeighbours = std::make_unique<std::vector<bool>>();
+            strongholdNeighbours->reserve(7);
             
             for(vecShrTile::iterator it = neighbours->begin(); it != neighbours->end(); ++it){
-                strongholdNeighbours->push(stronghold_neighbour((*it)));
+                strongholdNeighbours->push_back(stronghold_neighbour((*it)));
             }
 
-            strongholdNeighbours->push(stronghold_neighbour(currTile));
+            strongholdNeighbours->push_back(stronghold_neighbour(currTile));
             return std::move(strongholdNeighbours);
         }
 

@@ -39,7 +39,7 @@ class PolyHelper{
         ~PolyHelper() = default;
 
         void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
-            std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::stack<bool>> strongholdNeighbours
+            std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours
         );
 
     private:
@@ -57,7 +57,7 @@ class PolyHelper{
             i16Point centroid, std::unique_ptr<i16PointVector> verticesConstruct
         );
 
-        void draw_palisade(shrTile targetTile, std::unique_ptr<std::stack<bool>> strongholdNeighbours);
+        void draw_palisade(shrTile targetTile, std::unique_ptr<std::vector<bool>> strongholdNeighbours);
 
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 i16Point, origin

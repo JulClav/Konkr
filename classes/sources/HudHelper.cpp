@@ -175,11 +175,24 @@ void HudHelper::draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinS
     i16Point topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
     i16Point topLeftMsg = topLeft+_sizeCityStat/2 + (i16Point){static_cast<int16_t>(_sizeCityStat.x/8), static_cast<int16_t>(-_sizePourcentageBar.y*0.75f)};
 
+    std::string gain = std::to_string(abs(totalUpKeep));
+    std::string sign = "";
+
+    if(totalUpKeep > 0)
+        sign = "+";
+    else if(totalUpKeep < 0)
+        sign = "-";
+
+    int16_t sizeGain = (sign == "")?0:static_cast<int16_t>(_fontHelper->get_space(*sign.c_str())*0.55f);
+    for(char c : gain){
+        sizeGain += static_cast<int16_t>(_fontHelper->get_space(c)*0.55f);
+    }
+
     i16Point sizeMsg = _fontHelper->write_with_hershey_font(
         _renderer,
         topLeftMsg,
         false,
-        std::to_string(coinStock) + " " + std::to_string(totalUpKeep),
+        std::to_string(coinStock) + " " + sign + gain,
         0.55f,
         2,
         (*_colorsUtils)[HUD_BLACK],
@@ -187,7 +200,7 @@ void HudHelper::draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinS
     );
 
     std::string stonkMood = (totalUpKeep < 0)?"nostonk_upkeep":"stonk_upkeep";
-    _texHelper->display_texture(stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 20), 0}, {0,0}, 1.f, 1.f, false, 0.f);
+    _texHelper->display_texture(stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeGain*1.7f), 0}, {0,0}, 1.f, 1.f, false, 0.f);
     _texHelper->display_texture("treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
 
     // Draw cityHall and name of the player
