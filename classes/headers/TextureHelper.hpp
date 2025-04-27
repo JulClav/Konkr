@@ -36,6 +36,11 @@ class TextureHelper{
 
         i16Point get_size_texture(std::string tex_key);
 
+        void display_coin_stack(SDL_Renderer* renderer, i16Point pos, bool posIsCenter, 
+            int number, float wFactor, float hFactor, 
+            bool affectedByZoom, float zoomFactor
+        );
+
     private:
         std::string _assetsPath = "assets/";
         std::unordered_map<std::string, SDL_Texture*> _texturesLoader;

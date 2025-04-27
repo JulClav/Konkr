@@ -14,13 +14,15 @@
 #include "FontHershey.hpp"
 #include "Huds.hpp"
 
-#define __SPACE_BETWEEN_SHOP_UNIT 10
+#define __SHOP_SPACE_BETWEEN_UNIT 10
+#define __SHOP_ALPHA_UNAVAILABLE_UNIT 25
 
 typedef struct st_shopTexData{
     std::string texName;
     uint8_t alpha;
     BoxName boxName;
     i16Point offset;
+    int cost;
 } ShopTexData;
 
 

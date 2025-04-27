@@ -84,3 +84,36 @@ void TextureHelper::display_texture(SDL_Renderer* renderer,
 
     SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 }
+
+
+void TextureHelper::display_coin_stack(SDL_Renderer* renderer, i16Point pos, bool posIsCenter, 
+    int number, float wFactor, float hFactor, 
+    bool affectedByZoom, float zoomFactor
+){
+    i16Point bottomCenterStack;
+    i16Point sizeTex = get_size_texture("coin");
+    sizeTex = {static_cast<int16_t>(sizeTex.x*wFactor), static_cast<int16_t>(sizeTex.y*hFactor)};
+    i16Point sizeStack = sizeTex * (i16Point){1, static_cast<int16_t>((number==1)?number:((number/2)+1))};
+
+    if(posIsCenter)
+        bottomCenterStack = pos + (i16Point){0,static_cast<int16_t>(sizeStack.y/2)};
+    else{
+        bottomCenterStack = pos + (i16Point){static_cast<int16_t>(sizeStack.x/2),sizeStack.y};
+    }
+
+    for(int i=1; i<=number;i++){
+        display_texture(
+            renderer, "coin", 
+            bottomCenterStack - (i16Point){0,static_cast<int16_t>(sizeTex.y/2*i)}, 
+            {0.f,0.f}, wFactor, hFactor,
+            affectedByZoom, zoomFactor
+        );
+    }
+
+    // display_texture(
+    //     renderer, "coin", 
+    //     pos, 
+    //     {0.f,0.f}, wFactor, hFactor,
+    //     affectedByZoom, zoomFactor
+    // );
+}

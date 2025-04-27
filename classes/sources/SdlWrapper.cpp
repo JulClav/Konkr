@@ -33,16 +33,16 @@ SdlWrapper::SdlWrapper(uint width, uint height, int8_t nbOfPlayer){
         {NO_LAND_HIGHLIGHT, {75,50,52}},
         {COLOR1, {0,142,0}}, // GREEN
         {COLOR1_UNCONNECTED, {0,107,0}},
-        {COLOR1_HIGHLIGHT, {242,255,0}},
+        {COLOR1_HIGHLIGHT, {0,107,0}},
         {COLOR2, {226,110,75}}, // RED
         {COLOR2_UNCONNECTED, {170, 83, 56}},
-        {COLOR2_HIGHLIGHT, {255,179,137}},
+        {COLOR2_HIGHLIGHT, {170, 83, 56}},
         {COLOR3, {244,188,81}}, // YELLOW
         {COLOR3_UNCONNECTED, {183, 141, 61}},
-        {COLOR3_HIGHLIGHT, {251,243,136}},
+        {COLOR3_HIGHLIGHT, {183, 141, 61}},
         {COLOR4, {90,218,39}},  // LIGHT_GREEN
         {COLOR4_UNCONNECTED, {68, 164, 29}},
-        {COLOR4_HIGHLIGHT, {144,255,97}},
+        {COLOR4_HIGHLIGHT, {68, 164, 29}},
     };
  
     _hudHelper = std::make_unique<HudHelper>(_colorsUtils, _texHelper, _fontHelper, nbOfPlayer, _screenWidth, _screenHeight);

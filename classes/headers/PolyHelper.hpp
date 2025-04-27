@@ -51,9 +51,9 @@ class PolyHelper{
         /// @param factorVect Factor of the displacement of the half vertex computed between p1 and p2
         void construct_interpolation(i16Point p1, i16Point p2, std::unique_ptr<i16PointVector>& vertices, float factorVect);
 
-        void draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit);
+        void draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit, int treasury);
 
-        void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours);
+        void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours, int treasury);
 
     private:
         SDL_Renderer* _renderer;

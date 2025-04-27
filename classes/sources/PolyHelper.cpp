@@ -33,7 +33,7 @@ void PolyHelper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 }
 
 
-void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit){
+void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit, int treasury){
     UT object = unit->get_type();
 
     switch(object){
@@ -47,9 +47,20 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
         case UT::CAMP:
             _texHelper->display_texture(_renderer, "bandit_camp", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
             break;
-        case UT::CITY:
-            _texHelper->display_texture(_renderer, "city_hall_lvl1", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
+        case UT::CITY:{
+            uint8_t lvlCityHall = 1;
+            /*if(treasury >= __UNIT_PIKEMEN_COST){
+                lvlCityHall += 1; 
+            }
+            if(treasury >= __UNIT_KNIGHT_COST){
+                lvlCityHall += 1; 
+            }
+            if(treasury >= __UNIT_HERO_COST){
+                lvlCityHall += 1; 
+            }*/
+            _texHelper->display_texture(_renderer, "city_hall_lvl"+std::to_string(lvlCityHall), centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
             break;
+        }
         case UT::TOWER:
             _texHelper->display_texture(_renderer, "tower", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 1.f);
             break;
@@ -166,7 +177,7 @@ std::unique_ptr<i16PointVector> PolyHelper::compute_vertices(
 }
 
 
-void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours){
+void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours, int treasury){
     bool drawBackground = (location == DRAW_PERSPECTIVE);
     ColorEnum color = tile->get_color();
     ColorEnum colorFinal;
@@ -251,5 +262,5 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     std::shared_ptr<Unit> unit = tile->get_unit();
 
     if(drawUnit && unit != nullptr)
-        draw_units(unit, centroid, tile->turn_bandit());
+        draw_units(unit, centroid, tile->turn_bandit(), treasury);
 }

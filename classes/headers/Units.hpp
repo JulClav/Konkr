@@ -4,6 +4,12 @@
 #include <cstdint>
 #include <string>
 
+#define __UNIT_VILLAGER_COST 10
+#define __UNIT_PIKEMEN_COST 20
+#define __UNIT_KNIGHT_COST 40 
+#define __UNIT_HERO_COST 80
+#define __UNIT_TOWER_COST 20
+
 enum class UnitType {
     EMPTY,
     ERR,
