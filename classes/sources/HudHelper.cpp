@@ -236,7 +236,7 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
     topLeft = (*_hudStatus)[CITY_STAT]->get_current_pos();
     lambda_draw_layout(CITY_STAT, topLeft);
 
-    i16Point topLeftMsg = topLeft+_sizeCityStat/2 + (i16Point){static_cast<int16_t>(_sizeCityStat.x/8),static_cast<int16_t>(-_sizePourcentageBar.y)};
+    i16Point topLeftMsg = topLeft+_sizeCityStat/2 + (i16Point){static_cast<int16_t>(_sizeCityStat.x/8), static_cast<int16_t>(-_sizePourcentageBar.y*0.75f)};
 
     i16Point sizeMsg = _fontHelper->write_with_hershey_font(
         renderer,
@@ -252,6 +252,39 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
     std::string stonkMood = (totalUpkeep < 0)?"nostonk_upkeep":"stonk_upkeep";
     _texHelper->display_texture(renderer, stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
     _texHelper->display_texture(renderer, "treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
+
+    // Draw cityHall and name of the player
+    uint8_t lvlCityHall = 1;
+    float sizeCityHall = 0.8;
+
+    if(coinStock >= __UNIT_PIKEMEN_COST){
+        lvlCityHall += 1; 
+        sizeCityHall -= 0.08;
+    }
+    if(coinStock >= __UNIT_KNIGHT_COST){
+        lvlCityHall += 1; 
+        sizeCityHall -= 0.08;
+    }
+    if(coinStock >= __UNIT_HERO_COST){
+        lvlCityHall += 1; 
+        sizeCityHall -= 0.08;
+    }
+
+    i16Point centerCityHall = topLeft+_sizeCityStat/2 - (i16Point){static_cast<int16_t>(_sizeCityStat.x*0.40f), static_cast<int16_t>(_sizePourcentageBar.y/2)};
+    std::string nameCityHall = "city_hall_lvl"+std::to_string(lvlCityHall);
+    _texHelper->display_texture(renderer, nameCityHall, centerCityHall, {0,0}, sizeCityHall, sizeCityHall, false, 0.f);
+    i16Point sizeCityHallTex = _texHelper->get_size_texture(nameCityHall);
+
+    _fontHelper->write_with_hershey_font(
+        renderer,
+        centerCityHall + (i16Point){static_cast<int16_t>(sizeCityHallTex.x/3), static_cast<int16_t>(-__Y_SIZE_FONT*0.7f/2)},
+        false,
+        " "+currentPlayer->get_name(),
+        0.60f,
+        2,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
 
     // Ignore detect box to avoid unnecessary closing of the city shop and city stat
     i16Point topLeftShop = (*_hudStatus)[CITY_SHOP]->get_current_pos();

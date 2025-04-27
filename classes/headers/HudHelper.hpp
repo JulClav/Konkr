@@ -7,6 +7,7 @@
 #include <unordered_map>
 #include <filesystem>
 #include <stack>
+#include <list>
 
 #include "TextureHelper.hpp"
 #include "globalInclude.hpp"

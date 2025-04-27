@@ -50,19 +50,24 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
         case UT::CITY:{
             uint8_t lvlCityHall = 1;
             uint16_t treasury = std::dynamic_pointer_cast<UnitVault>(unit)->get_gold();
+            float sizeCityHall = 0.8;
 
             if(treasury >= __UNIT_PIKEMEN_COST){
                 lvlCityHall += 1; 
+                sizeCityHall -= 0.08;
             }
             if(treasury >= __UNIT_KNIGHT_COST){
                 lvlCityHall += 1; 
+                sizeCityHall -= 0.08;
             }
             if(treasury >= __UNIT_HERO_COST){
                 lvlCityHall += 1; 
+                sizeCityHall -= 0.08;
             }
-            _texHelper->display_texture(_renderer, "city_hall_lvl"+std::to_string(lvlCityHall), centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
+            _texHelper->display_texture(_renderer, "city_hall_lvl"+std::to_string(lvlCityHall), centroid, {0,-0.15f}, sizeCityHall, sizeCityHall, true, 0.55f);
             break;
         }
+        
         case UT::TOWER:
             _texHelper->display_texture(_renderer, "tower", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 1.f);
             break;
