@@ -179,7 +179,7 @@ void HudHelper::draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinS
         _renderer,
         topLeftMsg,
         false,
-        std::to_string(coinStock) + " +" + std::to_string(totalUpKeep),
+        std::to_string(coinStock) + " " + std::to_string(totalUpKeep),
         0.55f,
         2,
         (*_colorsUtils)[HUD_BLACK],
@@ -187,7 +187,7 @@ void HudHelper::draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinS
     );
 
     std::string stonkMood = (totalUpKeep < 0)?"nostonk_upkeep":"stonk_upkeep";
-    _texHelper->display_texture(stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
+    _texHelper->display_texture(stonkMood, topLeftMsg+sizeMsg/2 + (i16Point){static_cast<int16_t>(sizeMsg.x - 20), 0}, {0,0}, 1.f, 1.f, false, 0.f);
     _texHelper->display_texture("treasury", topLeftMsg+sizeMsg/2 - (i16Point){static_cast<int16_t>(sizeMsg.x - 10), 0}, {0,0}, 1.f, 1.f, false, 0.f);
 
     // Draw cityHall and name of the player

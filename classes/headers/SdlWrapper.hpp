@@ -83,12 +83,13 @@ class SdlWrapper{
             //std::cout << (*_animClock) << std::endl;
         }
 
-        void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours){
+        void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
+            std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::stack<bool>> strongholdNeighbours
+        ){
             if(_polyHelper != nullptr)
-                _polyHelper->draw_poly(tile, drawType, location, std::move(neighbours));
+                _polyHelper->draw_poly(tile, drawType, location, std::move(neighbours), std::move(strongholdNeighbours));
         }
 
-        void write_with_hershey_font(i16Point center, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, ColorEnum color, uint8_t alpha);
 
         std::shared_ptr<std::vector<std::unique_ptr<Box>>> draw_huds(
             std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,

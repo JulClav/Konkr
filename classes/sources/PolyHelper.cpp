@@ -126,7 +126,7 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
 }
 
 
-std::unique_ptr<i16PointVector> PolyHelper::compute_vertices(
+std::pair<std::unique_ptr<i16PointVector>, std::unique_ptr<vecShrTile>> PolyHelper::compute_vertices(
     std::unique_ptr<vecShrTile> neighbours, bool drawBackground, ColorEnum color,
     i16Point centroid, std::unique_ptr<i16PointVector> verticesConstruct
 )
@@ -180,11 +180,77 @@ std::unique_ptr<i16PointVector> PolyHelper::compute_vertices(
         }
     }
 
-    return std::move(verticesHalfSphere);
+    return {std::move(verticesHalfSphere), std::move(neighbours)};
 }
 
 
-void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location, std::unique_ptr<vecShrTile> neighbours){
+void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::stack<bool>> strongholdNeighbours){
+    auto lambda_tex_palisade_choice = [](int index){
+        std::string texName;
+
+        switch(index){
+            case 0:
+                texName = "LB_corner_palisade";
+                break;
+            case 1:
+                texName = "";
+                break;
+            case 2:
+                texName = "LT_corner_palisade";
+                break;
+            case 3:
+                texName = "";
+                break;
+            case 4:
+                texName = "RT_corner_palisade";
+                break;
+            case 5:
+                texName = "";
+                break;
+            case 6:
+                texName = "RB_corner_palisade";
+                break;
+        };
+
+        return texName;
+    };
+
+    bool strongholfTarget = strongholdNeighbours->top();
+    strongholdNeighbours->pop();
+
+    // if(strongholfTarget)
+    //     _texHelper->display_texture(
+    //         lambda_tex_palisade_choice(0),
+    //         targetTile->get_centroid(),
+    //         {0.f,0.f},
+    //         1.f,
+    //         1.f,
+    //         true,
+    //         1.f
+    //     );
+
+    
+        // for(int i=0; !strongholdNeighbours->empty(); i++){
+        //     bool strongholdNeighbour = strongholdNeighbours->top();
+        //     strongholdNeighbours->pop();
+
+        //     if(!i%2)
+        //         _texHelper->display_texture(
+        //             lambda_tex_palisade_choice(i),
+        //             targetTile->get_centroid(),
+        //             {0.f,0.f},
+        //             1.f,
+        //             1.f,
+        //             true,
+        //             1.f
+        //         );
+        // }
+}
+
+
+void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
+    std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::stack<bool>> strongholdNeighbours
+){
     bool drawBackground = (location == DRAW_PERSPECTIVE);
     ColorEnum color = tile->get_color();
     ColorEnum colorFinal;
@@ -262,8 +328,11 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     }
 
     // Draw the hexagon
-    std::unique_ptr<i16PointVector> newVertices = compute_vertices(std::move(neighbours), drawBackground, color, centroid, std::move(verticesConstruct));
+    auto [newVertices, pNeighbours] = compute_vertices(std::move(neighbours), drawBackground, color, centroid, std::move(verticesConstruct));
     draw_poly_vertices(std::move(newVertices), (*_colorsUtils)[colorFinal], 255);
+
+    // Draw palisade
+    draw_palisade(tile, std::move(strongholdNeighbours));
 
     // Draw units on the hexagon
     std::shared_ptr<Unit> unit = tile->get_unit();
