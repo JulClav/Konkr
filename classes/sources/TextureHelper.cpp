@@ -109,11 +109,4 @@ void TextureHelper::display_coin_stack(SDL_Renderer* renderer, i16Point pos, boo
             affectedByZoom, zoomFactor
         );
     }
-
-    // display_texture(
-    //     renderer, "coin", 
-    //     pos, 
-    //     {0.f,0.f}, wFactor, hFactor,
-    //     affectedByZoom, zoomFactor
-    // );
 }

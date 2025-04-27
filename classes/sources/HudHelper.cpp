@@ -220,12 +220,6 @@ std::vector<std::unique_ptr<Box>> HudHelper::draw_city_stat(SDL_Renderer* render
                 255
             );
 
-            // _texHelper->display_texture(
-            //     renderer, "coin", 
-            //     centerText+(i16Point){static_cast<int16_t>(_fontHelper->get_space(' ')*2*textSize),0}, 
-            //     {0.f,0.f}, 0.6f, 0.6f,
-            //     false, 0.f
-            // );
             _texHelper->display_coin_stack(
                 renderer,
                 centerText+(i16Point){static_cast<int16_t>(_fontHelper->get_space(' ')*2*textSize),0}, true,
