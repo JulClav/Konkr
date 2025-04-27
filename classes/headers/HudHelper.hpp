@@ -51,6 +51,10 @@ class HudHelper{
 
         i16Point get_center_icon(){return _centerIcon;}
 
+        bool get_anim(BoxName name){
+            return (*_hudStatus)[name]->get_status_anim();
+        }
+
     private:
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
         std::shared_ptr<TextureHelper> _texHelper;

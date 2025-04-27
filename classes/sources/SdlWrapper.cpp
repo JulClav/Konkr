@@ -130,14 +130,16 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
         detectBoxes->push_back(std::move((*it)));
     }
 
-    if(_cityStatAlreadyDisplay == NEED_TO_OPEN){
-        _hudHelper->change_status(CITY_SHOP);
-        _hudHelper->change_status(CITY_STAT);
-        _cityStatAlreadyDisplay = OPEN;        
-    } else if(_cityStatAlreadyDisplay == NEED_TO_CLOSE){
-        _hudHelper->change_status(CITY_SHOP);
-        _hudHelper->change_status(CITY_STAT);
-        _cityStatAlreadyDisplay = CLOSE;    
+    if(_hudHelper->get_anim(CITY_SHOP) == _hudHelper->get_anim(CITY_STAT)){
+        if(_cityStatAlreadyDisplay == NEED_TO_OPEN){
+            _hudHelper->change_status(CITY_SHOP);
+            _hudHelper->change_status(CITY_STAT);
+            _cityStatAlreadyDisplay = OPEN;
+        } else if(_cityStatAlreadyDisplay == NEED_TO_CLOSE){
+            _hudHelper->change_status(CITY_SHOP);
+            _hudHelper->change_status(CITY_STAT);
+            _cityStatAlreadyDisplay = CLOSE;    
+        }
     }
 
     // Terrain pourcentage bar
