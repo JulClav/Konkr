@@ -224,28 +224,24 @@ void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::vector<b
         );
     };
 
-    bool strongholfTarget = (*strongholdNeighbours)[6];
-    if(strongholfTarget){
-        // Both neighbours aren't a stronghold
-        if(!(*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
-            lambda_draw_stronghold_tex(1);
-        }
+    // bool strongholfTarget = (*strongholdNeighbours)[6];
+    // if(strongholfTarget){
+    //     // Both neighbours aren't a stronghold
+    //     if(!(*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
+    //         lambda_draw_stronghold_tex(1);
+    //     }
 
-        // First neighbour anticlockwise is a stronghold
-        else if((*strongholdNeighbours)[5] && !(*strongholdNeighbours)[0]){
-            lambda_draw_stronghold_tex(5);
-        }
+    //     // First neighbour anticlockwise is a stronghold
+    //     else if((*strongholdNeighbours)[5] && !(*strongholdNeighbours)[0]){
+    //         lambda_draw_stronghold_tex(5);
+    //     }
 
-        // Second neighbour anticlockwise is a stronghold
-        else if((*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
-            lambda_draw_stronghold_tex(3);
-        }
-    }
-
-    
+    //     // Second neighbour anticlockwise is a stronghold
+    //     else if((*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
+    //         lambda_draw_stronghold_tex(3);
+    //     }
+    // }
         
-
-    
         // for(int i=0; !strongholdNeighbours->empty(); i++){
         //     bool strongholdNeighbour = (strongholdNeighbours.get())[i];
 
