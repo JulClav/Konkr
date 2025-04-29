@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.7)
 
 project(konkr_cpp CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Find SDL2
 find_package(SDL2 REQUIRED)

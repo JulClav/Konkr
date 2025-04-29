@@ -56,7 +56,9 @@ shrTile Game::make_tile(ColorEnum color, i16Point numGrid){
     return std::make_shared<Tile>(color, numGrid);
 }
 
-int Game::get_index_click(iPoint click, int nbCol, int nbLines){
+
+template<std::integral T>
+int Game::get_index_click(vec2_t<T> click, int nbCol, int nbLines){
     if(!(click.x == click.y && click.x == -1)){ // Test if the user has maded a click
         int16_t rayHexagone = _sdlWrapper->get_ray_hexa();
 
@@ -97,7 +99,7 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
             return EMPTY_CLICK;
 
         // Test what is the nearest centroid of the 6 neighbours and the one computed
-        std::unique_ptr<vecShrTile> neighbours = get_6_neighbours((*_terrain)[qDivX, + qDivY*_widthGrid]);
+        std::unique_ptr<vecShrTile> neighbours = get_6_neighbours((*_terrain)[qDivX + qDivY*_widthGrid]);
 
         i16Point centroid = (*_terrain)[qDivX + qDivY * nbCol]->get_centroid();
         float nearestCentroid = std::sqrt(std::pow(click.x-centroid.x,2)+std::pow(click.y - centroid.y,2));
@@ -126,6 +128,9 @@ int Game::get_index_click(iPoint click, int nbCol, int nbLines){
 
     return NO_CLICK;
 }
+
+template int Game::get_index_click<int>(vec2_t<int>, int, int);
+template int Game::get_index_click<int16_t>(vec2_t<int16_t>, int, int);
 
 
 std::unique_ptr<vecShrTile> Game::get_6_neighbours(const shrTile& currTile){
@@ -321,13 +326,14 @@ bool Game::stronghold_neighbour(const shrTile& currTile){
     return true;
 }
 
-void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontieres) {
+bool Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontieres) {
     shrUnit movingUnit = src->get_unit();
     shrTile dest = (*_terrain)[destIndex];
+    bool moveUnit = false;
 
     //maybe check this before calling the method too ?
     if(!movingUnit->get_move())
-        return;
+        return false;
 
     //movingUnit->set_visibility(true);
 
@@ -340,7 +346,7 @@ void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
 
         // if true tile isn't in this territory the Unit can't move to it
         if(it == (*connectedTerritory).end())
-            return;
+            return false;
 
         UT destUT = dest->get_unit_type();
         shrUnit destUnit = dest->get_unit();
@@ -349,30 +355,35 @@ void Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
         if(destUT == UT::EMPTY) {
             dest->set_unit(movingUnit);
             src->set_unit(nullptr);
-            return;
+            return true;
         } else if (destUT == UT::SUBJECTS && destUnit->get_strength() == movingUnit->get_strength()) { // a subject of the same strength is here we can fuse the units
-            if(TFactory::upgrade_subject(dest->get_unit()))
+            if(TFactory::upgrade_subject(dest->get_unit())){
                 src -> set_unit(nullptr);
+                return true;
+            }
         } else if (destUT == UT::BANDIT){
             dest->set_unit(movingUnit);
             src->set_unit(nullptr);
             movingUnit->set_move(0);
-            return;
+            return true;
         }
     } else { // trying to prey on ennemy territory
         auto it = std::find((*frontieres).begin(),(*frontieres).end(),dest);
         // if dest tile isn't in frontiere we can't move to it
         if(it == (*frontieres).end())
         {
-            return;
+            return false;
         }
         
         if (movingUnit->get_strength() <= strongest_neighbour(dest) && movingUnit->get_strength() != 4)
         {
-            return;
+            return false;
         }
         overtake(src,destIndex);
+        return true;
     }
+
+    return false;
 }
 
 void Game::bandit_move(const shrTile& banditTile){
@@ -963,6 +974,78 @@ void Game::update_money() {
 }
 
 
+void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres){
+    // Test if there is a new click
+    if(index != NO_CLICK){
+
+        // Test if we have a unit to move (so we have a previous click on a unit)
+        bool haveWeMoveAUnit = false;
+        if(index >= VALID_CLICK_LOWER && _dragDropUnit->tile != nullptr){
+
+            shrTile previousTile = _dragDropUnit->tile;
+            shrTile currentTile = (*_terrain)[index];
+            reset_drag_drop();
+            haveWeMoveAUnit = previousTile->get_centroid() == currentTile->get_centroid();
+            if(!haveWeMoveAUnit)
+                haveWeMoveAUnit = move_unit(previousTile, index, relatedNeighbours, frontieres);
+            
+            // whether it was successfull or not we don't want to repeat this action on the next gameloop
+            game_update_connections(false);
+        }
+
+        // We continue by handle a normal click behaviour here without a unit to move
+        if(index >= VALID_CLICK_LOWER && (*_terrain)[index]->get_connected()){
+            reset_related_terrain(relatedNeighbours, frontieres);
+            
+            shrTile clickedTile = (*_terrain)[index];
+            // Test if we are in a tile of the current player -> useful because get connected is true only if we are in a tile for this turn ?
+            if (clickedTile->get_player() == _playerHelper->get_current_player()){
+
+                shrTerrain cityIndex = get_neighbouring_map((*_terrain)[index], relatedNeighbours, frontieres, 0, isCity);
+                if(!cityIndex->empty())
+                {
+                    make_highlight(relatedNeighbours,true);
+
+                    make_highlight(frontieres,true); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE FRONTIERES
+                }
+    
+                shrUnit unitClicked = clickedTile->get_unit();   
+
+                if(unitClicked != nullptr && !haveWeMoveAUnit)
+                    if(unitClicked->get_type() == UT::SUBJECTS && unitClicked->get_move()){
+                        unitClicked->set_visibility(false);
+                        _dragDropUnit->tile = clickedTile;
+    
+                        switch(clickedTile->get_strength()){
+                            case 1:
+                                _dragDropUnit->texName = "villager";
+                                break;
+                            case 2:
+                                _dragDropUnit->texName = "pikemen";
+                                break;
+                            case 3:
+                                _dragDropUnit->texName = "knight";
+                                break;
+                            case 4:
+                                _dragDropUnit->texName = "hero";
+                                break;
+                            default:
+                                reset_drag_drop();
+                                break;
+                        }
+                    }
+            }
+        } 
+
+        // In this case, we aren't a click behaviour useful/we want for this turn
+        else{
+            reset_related_terrain(relatedNeighbours, frontieres);
+            reset_drag_drop();
+        }
+    }
+}
+
+
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
@@ -1030,98 +1113,7 @@ void Game::run_game_loop(){
             std::cout << "territory infos, coin stock :" << _coinStock << "nb_tiles : " << relatedNeighbours->size() << " nb bandits :" << _nbBandits << " total upkeep : " << _totalUpkeep << std::endl; 
         }
 
-        if(index == EMPTY_CLICK){
-            std::cout << "INDEX empty click" << std::endl;
-            reset_drag_drop();
-
-            // code present at 2 points if possible try to make this in a way it will only be used once 
-            make_highlight(relatedNeighbours,false);
-            relatedNeighbours->clear();
-            make_highlight(frontieres,false);
-            frontieres->clear();
-            _previousIndexClicked = NO_CLICK;
-        }
-        // check whether we should move or not
-        bool moveUnit = false;
-        if(index >= VALID_CLICK_LOWER && _previousIndexClicked >= VALID_CLICK_LOWER) {
-            std::cout << "INDEX & PREV_INDEX valids" << std::endl;
-            // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
-            _prevTile = (*_terrain)[_previousIndexClicked];
-            if(_prevTile->get_unit_type() != UT::SUBJECTS || _previousIndexClicked == index)
-            {
-                _previousIndexClicked = NO_CLICK;
-            } else { // else we check the next condition
-                _currTile = (*_terrain)[index];
-                TT currType = _currTile->get_type();
-                if(currType == TT::SCENERY)
-                    _previousIndexClicked = NO_CLICK;
-            }
-            // if _previousIndexClicked is still valid we can try to move the unit
-            if(_previousIndexClicked >= VALID_CLICK_LOWER)
-            {
-                std::cout << "-> _previousIndexClicked >= VALID_CLICK_LOWER" << std::endl;
-                // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
-                reset_drag_drop();
-
-                move_unit(_prevTile, index, relatedNeighbours, frontieres);
-                moveUnit = true;
-                // whether it was successfull or not we don't want to repeat this action on the next gameloop
-                game_update_connections(false);
-            }
-        } 
-
-        // Launch the compute of related neighbours on the clicked tile
-        if(index >= VALID_CLICK_LOWER && (*_terrain)[index]->get_connected()){
-            std::cout << "INDEX VALID + is on current player terrain" << std::endl;
-            make_highlight(relatedNeighbours,false);
-            relatedNeighbours->clear();
-            make_highlight(frontieres,false);
-            frontieres->clear();
-            
-            shrTile clickedTile = (*_terrain)[index];
-            if (clickedTile->get_player() == _playerHelper->get_current_player()){
-                //std::cout << "playing" << std::endl;
-                shrTerrain cityIndex = get_neighbouring_map((*_terrain)[index],relatedNeighbours,frontieres,0,isCity);
-                if(!cityIndex->empty())
-                {
-                    make_highlight(relatedNeighbours,true);
-                    // temporary
-                    make_highlight(frontieres,true);
-                }
-
-                shrUnit unitClicked = clickedTile->get_unit();
-                std::cout << ((unitClicked != nullptr)?("unit click is nullptr"):("")) << std::endl;
-
-                if(unitClicked != nullptr && !moveUnit)
-                    if(unitClicked->get_type() == UT::SUBJECTS && unitClicked->get_move()){
-                        std::cout << "Is a moving unit" << std::endl;
-                        unitClicked->set_visibility(false);
-                        _dragDropUnit->tile = clickedTile;
-
-                        switch(clickedTile->get_strength()){
-                            case 1:
-                                _dragDropUnit->texName = "villager";
-                                break;
-                            case 2:
-                                _dragDropUnit->texName = "pikemen";
-                                std::cout << "Take pikemen" << std::endl;
-                                break;
-                            case 3:
-                                _dragDropUnit->texName = "knight";
-                                break;
-                            case 4:
-                                _dragDropUnit->texName = "hero";
-                                break;
-                            default:
-                                reset_drag_drop();
-                                break;
-                        }
-                    }
-            }
-            
-            // must be done after all click treatments
-            _previousIndexClicked = index;
-        }
+        click_computing(index, relatedNeighbours, frontieres);
         
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();

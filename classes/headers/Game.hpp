@@ -11,6 +11,7 @@
 #include <tuple>
 #include <limits.h>
 #include <functional>
+#include <concepts>
 
 #define NO_CLICK INT_MIN
 #define EMPTY_CLICK -1
@@ -63,7 +64,7 @@ class Game
         
         /// @brief shrTile used for game logic
         shrTile _prevTile = nullptr;
-        shrTile _currTile = nullptr;
+        //shrTile _currTile = nullptr;
 
         /// @brief Compute the centroid for _terrain of hexagons in the screen space
         void compute_centroid();
@@ -78,7 +79,8 @@ class Game
         /// @param nbCol Number of columns of the grid
         /// @param nbLines Number of lines of the grid
         /// @return Index for an 1D container, -1 if the click point nowhere
-        int get_index_click(iPoint click, int nbCol, int nbLines);
+        template<std::integral T>
+        int get_index_click(vec2_t<T> click, int nbCol, int nbLines);
 
         void draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawType typeOfDrawingTile, DrawTypeLocation location);
 
@@ -130,7 +132,8 @@ class Game
         /// @brief handle all type of units movements : fusion moving in their 
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
-        void move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontieres);
+        /// @return If the unit has moved, we return true, otherwise false
+        bool move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontieres);
 
         // void rewind_move_unit(ActionEnum action );
 
@@ -225,6 +228,15 @@ class Game
             }
             _dragDropUnit->tile = nullptr;
         }
+
+        void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
+            make_highlight(relatedNeighbours,false);
+            relatedNeighbours->clear();
+            make_highlight(frontieres,false);
+            frontieres->clear();
+        }
+
+        void click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres);
     public:
         /// @brief Constructor of the class
         Game();

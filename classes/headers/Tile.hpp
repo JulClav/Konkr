@@ -43,7 +43,7 @@ class Tile
 
         int _numCol = 0;
         int _numLines = 0;
-        i16Point _indexGrid;
+        i16Point _indexGrid = {0, 0};
 
 
         bool _alreadySeenGameLoop = false;
