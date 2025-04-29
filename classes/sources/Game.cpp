@@ -170,7 +170,8 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawTy
                         tile,
                         typeOfDrawingTile,
                         location,
-                        std::move(get_6_neighbours(tile))
+                        std::move(get_6_neighbours(tile)),
+                        std::move(stronghold_neighbours(tile))
                     );
             }
         }
@@ -1104,7 +1105,7 @@ void Game::run_game_loop(){
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
-            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0), _coinStock, _totalUpkeep
+            _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0), _coinStock, relatedNeighbours->size()-get_nb_bandits()-_totalUpkeep
         );
         // Update the renderer
         _sdlWrapper->update_renderer();

@@ -110,6 +110,19 @@ class Game
         /// @return true if the tile should be fortified
         bool stronghold_neighbour(const shrTile& currTile);
 
+        std::unique_ptr<std::vector<bool>> stronghold_neighbours(const shrTile& currTile){
+            std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(currTile);
+            std::unique_ptr<std::vector<bool>> strongholdNeighbours = std::make_unique<std::vector<bool>>();
+            strongholdNeighbours->reserve(7);
+            
+            for(vecShrTile::iterator it = neighbours->begin(); it != neighbours->end(); ++it){
+                strongholdNeighbours->push_back(stronghold_neighbour((*it)));
+            }
+
+            strongholdNeighbours->push_back(stronghold_neighbour(currTile));
+            return std::move(strongholdNeighbours);
+        }
+
         /// @brief handle all type of units movements : fusion moving in their 
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
