@@ -67,24 +67,37 @@ class Unit {
 
     virtual void set_rebelling(bool rebelling) {};
 
+    virtual void set_salary(int16_t salary) {};
+
+    virtual uint16_t get_salary() {return 0;};
+
+    virtual void pay_coins(int coins = 1) {};
 }; 
 
 /// @brief  Parent Class of units having a maintanance cost
 class UnitUpkeep: public Unit {
     private:
         int16_t _upkeep;
+        uint16_t _leftToPay;
     
     public:
         UnitUpkeep(
             int8_t strength,
             int16_t upkeep
         ) : _upkeep{upkeep},
+            _leftToPay{static_cast<uint16_t>(upkeep)},
             Unit(strength)
         {};
         
         int16_t get_upkeep() const { return _upkeep; };
 
         void set_upkeep(int16_t upkeep) { _upkeep = upkeep; };
+
+        void set_salary(int16_t salary) override { _leftToPay = salary; };
+
+        void pay_coins(int coins = 1) override { _leftToPay -=coins; };
+
+        uint16_t get_salary() override { return _leftToPay; };
 
 };
 
@@ -100,6 +113,8 @@ class UnitVault : public Unit {
         void set_gold(uint16_t golds) override  { _vault = golds; };
 
         uint16_t get_gold() const override { return _vault; };
+
+        void pay_coins(int coins = 1) override { _vault += coins; };
 };
 
 /////////////////////////////////////////////////////////////////////////
@@ -153,6 +168,8 @@ class UnitTower : public UnitUpkeep {
         ~UnitTower() = default;
 
         UT get_type() const override { return UT::TOWER; };
+
+
 };
 
 /// @brief all units subject to a player : peasant pikeman knigh and hero

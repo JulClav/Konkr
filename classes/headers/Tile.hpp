@@ -49,6 +49,7 @@ class Tile
         bool _alreadySeenGameLoop = false;
         bool _highlight = false;
         bool _connected = false;
+        bool _coinTaken = false;
 
 
     public:
@@ -98,6 +99,10 @@ class Tile
         inline void set_connected(bool connected) { _connected = connected; }
 
         inline bool get_connected() const { return _connected; }
+
+        inline void set_coin_taken(bool coinTaken) { _coinTaken = coinTaken; }
+
+        inline bool get_coin_taken() const { return _coinTaken; }
 
         /// @brief return the Type of the tile should be overloaded in inherited tiles
         /// @return No tile should be just a Tile hence is why we return an ERR in TIle

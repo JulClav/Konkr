@@ -133,7 +133,7 @@ class Game
         /// @brief initiate _playerHelper current player turn
         void init_turn();
 
-        void update_money(Player player);
+        void update_money();
 
         /// @brief update connections of each players cities 
         /// @param init 
@@ -167,7 +167,7 @@ class Game
         /// @return shared_ptr to the closest_city, if no city return nullptr
         shrTile closest_city(shrTile tile);
 
-        /// @brief function handling most of the proximity computing
+        /// @brief function handling most of the proximity computing return vector of all neighbouring tiles satisfying search condition
         /// NOTE THAT having frontier as a nullptr construct a neighbouring vector of all the tiles connected from the nearest to the farthest
         /// @param origin the tile from which we start the connexe component construction
         /// @param neighbouring shared_ptr on the vector holding all proximity checks
@@ -176,7 +176,7 @@ class Game
         /// @param searchCondition function taking an shrTile arg and returning a boolean
         /// @param stopOnFind boolean to decide if we stop whenever the searchCondition is true
         /// @return the index in the neighbouring vector of the first tile satisfying endCondition
-        int get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrain frontier, int range = 0, std::function<bool(const shrTile&)> searchCondition = alwaysFalse, bool stopOnFind = false);
+        shrTerrain get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrain frontier, int range = 0, std::function<bool(const shrTile&)> searchCondition = alwaysFalse, bool stopOnFind = false);
 
         shrTile closest_camp(shrTile tile);
 
