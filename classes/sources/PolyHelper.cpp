@@ -34,8 +34,8 @@ void PolyHelper::construct_interpolation(i16Point p1, i16Point p2, std::unique_p
 
 
 void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit){
-    /*if(!unit->get_visibility())
-        return;*/
+    if(!unit->get_visibility())
+        return;
 
     UT object = unit->get_type();
 

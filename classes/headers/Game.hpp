@@ -218,8 +218,10 @@ class Game
             _dragDropUnit->cost = 0;
             _dragDropUnit->texName = "";
             if(_dragDropUnit->tile != nullptr){
-                if(_dragDropUnit->tile->get_unit() != nullptr)
+                if(_dragDropUnit->tile->get_unit() != nullptr){
                     _dragDropUnit->tile->get_unit()->set_visibility(true);
+                    std::cout << "reset visiblity" << std::endl;
+                }
             }
             _dragDropUnit->tile = nullptr;
         }

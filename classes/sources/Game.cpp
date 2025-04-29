@@ -2,7 +2,7 @@
 
 
 Game::Game(){
-    //reset_drag_drop();
+    reset_drag_drop();
     srand(time(0));
 }
 
@@ -1030,33 +1030,9 @@ void Game::run_game_loop(){
             std::cout << "territory infos, coin stock :" << _coinStock << "nb_tiles : " << relatedNeighbours->size() << " nb bandits :" << _nbBandits << " total upkeep : " << _totalUpkeep << std::endl; 
         }
 
-        /*if(index >= VALID_CLICK_LOWER){
-
-            // remove the previous highlight and clear the frontier and neighbours vectors
-            
-            // cancel selection if we click the same tile twice
-            shrTile currentTile = (*_terrain)[index];
-
-            bool doubleClick = (index == _previousIndexClicked);
-            bool anotherThatCurrentPlayer = static_cast<ColorEnum>((currentTile->get_color() + 1) != currentPlayer->get_color());
-            bool frontieresAndDragDrop = (std::find(frontieres->begin(), frontieres->end(), currentTile) != frontieres->end() && _dragDropUnit->texName != "");
-            
-            //std::cout << doubleClick << anotherThatCurrentPlayer << !frontieresAndDragDrop << std::endl;
-
-            if(doubleClick || (anotherThatCurrentPlayer && !frontieresAndDragDrop)){
-                //_dragDropUnit->cost = 0; _dragDropUnit->texName = "";
-                // code present at 2 points if possible try to make this in a way it will only be used once 
-                make_highlight(relatedNeighbours, false);
-                relatedNeighbours->clear();
-                make_highlight(frontieres, false);
-                frontieres->clear();
-                _previousIndexClicked = NO_CLICK;
-                index = NO_CLICK;
-            }
-        } else*/ 
-         if(index == EMPTY_CLICK){
-            std::cout << "index == EMPTY_CLICK" << std::endl;
-            //reset_drag_drop();
+        if(index == EMPTY_CLICK){
+            std::cout << "INDEX empty click" << std::endl;
+            reset_drag_drop();
 
             // code present at 2 points if possible try to make this in a way it will only be used once 
             make_highlight(relatedNeighbours,false);
@@ -1066,16 +1042,15 @@ void Game::run_game_loop(){
             _previousIndexClicked = NO_CLICK;
         }
         // check whether we should move or not
+        bool moveUnit = false;
         if(index >= VALID_CLICK_LOWER && _previousIndexClicked >= VALID_CLICK_LOWER) {
-            //std::cout << "index >= VALID_CLICK_LOWER && _previousIndexClicked >= VALID_CLICK_LOWER" << std::endl;
+            std::cout << "INDEX & PREV_INDEX valids" << std::endl;
             // if clicking the smae tile twice or previous click isn't on a subject keeping previous click is useless
             _prevTile = (*_terrain)[_previousIndexClicked];
             if(_prevTile->get_unit_type() != UT::SUBJECTS || _previousIndexClicked == index)
             {
-                std::cout << "1" << std::endl;
                 _previousIndexClicked = NO_CLICK;
             } else { // else we check the next condition
-                std::cout << "2" << std::endl;
                 _currTile = (*_terrain)[index];
                 TT currType = _currTile->get_type();
                 if(currType == TT::SCENERY)
@@ -1084,12 +1059,12 @@ void Game::run_game_loop(){
             // if _previousIndexClicked is still valid we can try to move the unit
             if(_previousIndexClicked >= VALID_CLICK_LOWER)
             {
-                std::cout << "3" << std::endl;
-                //std::cout << "_previousIndexClicked >= VALID_CLICK_LOWER" << std::endl;
+                std::cout << "-> _previousIndexClicked >= VALID_CLICK_LOWER" << std::endl;
                 // since related neighbours hasn't yet been recalculated it's the related neighbours of the previous clicked Tile
-               // reset_drag_drop();
+                reset_drag_drop();
 
                 move_unit(_prevTile, index, relatedNeighbours, frontieres);
+                moveUnit = true;
                 // whether it was successfull or not we don't want to repeat this action on the next gameloop
                 game_update_connections(false);
             }
@@ -1097,7 +1072,7 @@ void Game::run_game_loop(){
 
         // Launch the compute of related neighbours on the clicked tile
         if(index >= VALID_CLICK_LOWER && (*_terrain)[index]->get_connected()){
-            //std::cout << "index >= VALID_CLICK_LOWER && (*_terrain)[index]->get_connected()" << std::endl;
+            std::cout << "INDEX VALID + is on current player terrain" << std::endl;
             make_highlight(relatedNeighbours,false);
             relatedNeighbours->clear();
             make_highlight(frontieres,false);
@@ -1113,14 +1088,15 @@ void Game::run_game_loop(){
                     // temporary
                     make_highlight(frontieres,true);
                 }
-/*
+
                 shrUnit unitClicked = clickedTile->get_unit();
                 std::cout << ((unitClicked != nullptr)?("unit click is nullptr"):("")) << std::endl;
 
-                if(unitClicked != nullptr)
+                if(unitClicked != nullptr && !moveUnit)
                     if(unitClicked->get_type() == UT::SUBJECTS && unitClicked->get_move()){
                         std::cout << "Is a moving unit" << std::endl;
                         unitClicked->set_visibility(false);
+                        _dragDropUnit->tile = clickedTile;
 
                         switch(clickedTile->get_strength()){
                             case 1:
@@ -1132,15 +1108,15 @@ void Game::run_game_loop(){
                                 break;
                             case 3:
                                 _dragDropUnit->texName = "knight";
-                                    break;
+                                break;
                             case 4:
                                 _dragDropUnit->texName = "hero";
                                 break;
                             default:
-                                unitClicked->set_visibility(true);
+                                reset_drag_drop();
                                 break;
                         }
-                    }*/
+                    }
             }
             
             // must be done after all click treatments
@@ -1169,7 +1145,7 @@ void Game::run_game_loop(){
             _coinStock, relatedNeighbours->size()-get_nb_bandits()-_totalUpkeep
         );
 
-        //int cost = _sdlWrapper->draw_drag_drop_unit(_dragDropUnit, mousePos);
+        int cost = _sdlWrapper->draw_drag_drop_unit(_dragDropUnit, mousePos);
         /*if(cost){
             std::cout << "Enleves cost " << cost << std::endl;
         }*/
