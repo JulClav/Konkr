@@ -163,7 +163,10 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
 }
 
 
-RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection){
+std::tuple<bool, iPoint, iPoint, bool, bool> SdlWrapper::process_input(
+    std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection,
+    std::shared_ptr<ShoppingUnit> shoppingUnit, int currentGold
+){
     auto lambda_click_inside_box = [](std::unique_ptr<Box> box, int clickX, int clickY){
         i16Point p1 = box->coords[0];
         i16Point p2 = box->coords[1];
@@ -171,54 +174,69 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
         return (clickX >= p1.x && clickY >= p1.y && clickY <= p2.y && clickX <= p2.x);
     };
 
-    RtnInputs rtn;
-    rtn.click = {-1,-1};
-    rtn.newTurn = false;
-    rtn.rewind = false;
+
+    auto lambda_create_shopping_unit = [&currentGold](std::shared_ptr<ShoppingUnit> unit, std::string texName, int cost){
+        if(currentGold >= cost){
+            unit->texName = texName;
+            unit->cost = cost;
+
+        }
+    };
+
+    iPoint click = {-1,-1};
+    bool newTurn = false;
+    bool rewind = false;
+    bool gameLoopRun;
 
     SDL_Event event;
+    iPoint mousePos;
+    SDL_GetMouseState(&mousePos.x, &mousePos.y);
+
     while (SDL_PollEvent(&event)){
         if(event.type == SDL_QUIT){
-            rtn.gameLoopRun = false;
-            return rtn;
+            gameLoopRun = false;
+            return std::make_tuple(gameLoopRun, click, mousePos, newTurn, rewind);
         }
         else if(event.type == SDL_MOUSEBUTTONDOWN){
             // Process click in boxes (buttons)
-            int x, y;
-            SDL_GetMouseState(&x, &y);
             bool boxClicked = false;
             for(std::vector<std::unique_ptr<Box>>::iterator it = boxDetection->begin(); it != boxDetection->end(); ++it){ 
                 BoxName name = (*it)->name;
-                bool isClicked = lambda_click_inside_box(std::move(*it), x, y);
+                bool isClicked = lambda_click_inside_box(std::move(*it), mousePos.x, mousePos.y);
                 if(isClicked){
                     boxClicked = true;
                     _hudHelper->change_status(name);
                     
                     switch(name){
                         case TURN_BUTTON:
-                            rtn.newTurn = true;
+                            newTurn = true;
                             break;
                         case REWIND_BUTTON:
-                            rtn.rewind = true;
+                            rewind = true;
                             break;
                         case CITY_SHOP:
                             _hudHelper->change_status(CITY_STAT);
-                            rtn.click = {INT16_MIN, INT16_MIN};
+                            click = {INT16_MIN, INT16_MIN};
                             break;
                         case SHOP_VILLAGER:
                             std::cout << "Click on shop for SHOP_VILLAGER" << std::endl;
+                            lambda_create_shopping_unit(shoppingUnit, "villager", __UNIT_VILLAGER_COST);
                             break;
                         case SHOP_PIKEMEN:
                             std::cout << "Click on shop for SHOP_PIKEMEN" << std::endl;
+                            lambda_create_shopping_unit(shoppingUnit, "pikemen", __UNIT_PIKEMEN_COST);
                             break;
                         case SHOP_KNIGHT:
                             std::cout << "Click on shop for SHOP_KNIGHT" << std::endl;
+                            lambda_create_shopping_unit(shoppingUnit, "knight", __UNIT_KNIGHT_COST);
                             break;
                         case SHOP_HERO:
                             std::cout << "Click on shop for SHOP_HERO" << std::endl;
+                            lambda_create_shopping_unit(shoppingUnit, "hero", __UNIT_HERO_COST);
                             break;
                         case SHOP_TOWER:{
                             std::cout << "Click on shop for SHOP_TOWER" << std::endl;
+                            lambda_create_shopping_unit(shoppingUnit, "tower", __UNIT_TOWER_COST);
                             break;
                         }
                         default:
@@ -228,7 +246,7 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
             }
 
             if(!boxClicked)
-                rtn.click = {x,y};
+                click = mousePos;
         }
         else if(event.type == SDL_MOUSEWHEEL){ 
             if(event.wheel.y < 0){ // Mouse wheel go down
@@ -263,8 +281,8 @@ RtnInputs SdlWrapper::process_input(std::unique_ptr<std::vector<std::unique_ptr<
         } 
     }
 
-    rtn.gameLoopRun = true;
-    return rtn;
+    gameLoopRun = true;
+    return std::make_tuple(gameLoopRun, click, mousePos, newTurn, rewind);
 }
 
 int16_t SdlWrapper::get_ray_hexa(){return (*_rayHexagon);}

@@ -7,6 +7,8 @@
 #include "Tile.hpp"
 #include "MapLoader.hpp"
 #include "TileFactory.hpp"
+
+#include <tuple>
 #include <limits.h>
 #include <functional>
 
@@ -56,6 +58,8 @@ class Game
         int _coinStock = 0;
         int _nbBandits = 0;
         int _totalUpkeep = 0;
+
+        std::shared_ptr<ShoppingUnit> _dragDropUnit = std::make_shared<ShoppingUnit>();
         
         /// @brief shrTile used for game logic
         shrTile _prevTile = nullptr;
@@ -209,6 +213,16 @@ class Game
         inline bool rebelling_condition_met(int golds,int land_size,int nb_bandits,int upkeep) const { return (golds+land_size) < (nb_bandits+ upkeep); }
 
         void update_territory_infos(const shrTile& tile);
+
+        void reset_drag_drop(){
+            _dragDropUnit->cost = 0;
+            _dragDropUnit->texName = "";
+            if(_dragDropUnit->tile != nullptr){
+                if(_dragDropUnit->tile->get_unit() != nullptr)
+                    _dragDropUnit->tile->get_unit()->set_visibility(true);
+            }
+            _dragDropUnit->tile = nullptr;
+        }
     public:
         /// @brief Constructor of the class
         Game();

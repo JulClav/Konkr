@@ -20,16 +20,12 @@ enum CityStatStatus{
     OPEN
 };
 
-/// @brief A structure that contains all elements that a SDL2 inputs wrapper should return
-typedef struct rtn_inputs{
-    /// @brief If the game loop is stopped
-    bool gameLoopRun;
-    /// @brief Coordinates of a click
-    iPoint click;
 
-    bool newTurn;
-    bool rewind;
-} RtnInputs;
+typedef struct rtn_dragDropUnit{
+    std::string texName;
+    int cost;
+    shrTile tile;
+} ShoppingUnit;
 
 
 /// @brief A wrapper of a SDL2 application
@@ -96,13 +92,36 @@ class SdlWrapper{
             bool drawStatHud, int coinStock, int totalUpKeep
         );
 
+        int draw_drag_drop_unit(std::shared_ptr<ShoppingUnit> shoppingUnit, iPoint mousePos){
+            if(shoppingUnit->texName != ""){
+                float factorSize = (shoppingUnit->cost)?1.f:0.8f;
+                
+                _texHelper->display_texture(
+                    shoppingUnit->texName,
+                    (i16Point){
+                        static_cast<int16_t>(mousePos.x),
+                        static_cast<int16_t>(mousePos.y - (_texHelper->get_size_texture(shoppingUnit->texName).y/3))
+                    },
+                    {0.f, 0.f},
+                    factorSize, factorSize,
+                    false,
+                    0.f
+                );
+                
+                return shoppingUnit->cost;
+            };
+
+            return 0;
+        }
+
         /// @brief Update the renderer
         void update_renderer(){SDL_RenderPresent(_renderer.get());}
 
         /// @brief Processing user inputs
-        /// @param boxDetection A ptr to a vector of box to check each if a click is inside one
-        /// @return A RtnInputs structure
-        RtnInputs process_input(std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection);
+        std::tuple<bool, iPoint, iPoint, bool, bool> process_input(
+            std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection,
+            std::shared_ptr<ShoppingUnit> shoppingUnit, int currentGold
+        );
 
 
         /// @brief Getter of the _rayHexagon attribut

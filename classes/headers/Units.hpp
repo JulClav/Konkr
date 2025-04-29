@@ -29,6 +29,7 @@ using UT = UnitType;
 class Unit {
     private:
         int8_t _strength;
+        bool _visibility = true;
 
     public:
     Unit(int8_t strength):
@@ -72,6 +73,10 @@ class Unit {
     virtual uint16_t get_salary() {return 0;};
 
     virtual void pay_coins(int coins = 1) {};
+
+    virtual void set_visibility(bool visibility){_visibility = visibility;}
+
+    virtual bool get_visibility() const {return _visibility;}
 }; 
 
 /// @brief  Parent Class of units having a maintanance cost

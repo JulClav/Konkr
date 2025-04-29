@@ -16,7 +16,7 @@
 #include "Huds.hpp"
 
 #define __SHOP_SPACE_BETWEEN_UNIT 10
-#define __SHOP_ALPHA_UNAVAILABLE_UNIT 25
+#define __SHOP_ALPHA_UNAVAILABLE_UNIT 50
 
 typedef struct st_shopTexData{
     std::string texName;
