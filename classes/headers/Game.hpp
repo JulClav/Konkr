@@ -238,11 +238,11 @@ class Game
             _dragDropUnit->tile = nullptr;
         }
 
-        shrTerrain compute_highlight_related_money(int index, const shrTerrain& relatedNeighbours, const shrTerrain& frontier, std::optional<int8_t> strengthThreshold = std::nullopt);
+        shrTerrain compute_highlight_related_money(const shrTile& tile, const shrTerrain& relatedNeighbours, const shrTerrain& frontier, std::optional<int8_t> strengthThreshold = std::nullopt);
 
         void drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTerrain relatedNeighbours, shrTerrain frontier, const shrTile& clickedTile);
 
-        void drag_drop_handle_purchasing(int index, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall);
+        void drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall);
 
         void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontier){
             make_highlight(relatedNeighbours, NO_HIGHTLIGHT_VALUE);
