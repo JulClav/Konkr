@@ -202,23 +202,30 @@ class Game
             bool stopOnFind = false, std::optional<int8_t> strengthThreshold = std::nullopt
         );
 
+        /// @brief  detect the closest bandit camp from a given tile
+        /// @param tile the tile from which we want the closest camp
+        /// @return the closest camp
         shrTile closest_camp(shrTile tile);
 
         /// @brief WILL BE MOVED TO AN APPROPRIATE HELPER
-        void reset_nb_bandits() { _nbBandits = 0; }
-        int get_nb_bandits() const { return _nbBandits; }
-        void increase_nb_bandits() { _nbBandits ++; }
+        inline void reset_nb_bandits() { _nbBandits = 0; }
+        inline int get_nb_bandits() const { return _nbBandits; }
+        inline void increase_nb_bandits() { _nbBandits ++; }
 
-        int get_coin_stock() const { return _coinStock; }
-        void reset_coin_stock() { _coinStock = 0; }
-        void increase_coin_stock(int coinsToAdd) { _coinStock += coinsToAdd; }
+        inline int get_coin_stock() const { return _coinStock; }
+        inline void reset_coin_stock() { _coinStock = 0; }
+        inline void increase_coin_stock(int coinsToAdd) { _coinStock += coinsToAdd; }
 
-        void reset_total_upkeep() { _totalUpkeep = 0; }
-        int get_total_upkeep() const { return _totalUpkeep; }
-        void increase_total_upkeep(int upkeepToAdd) { _totalUpkeep += upkeepToAdd; }
+        inline void reset_total_upkeep() { _totalUpkeep = 0; }
+        inline int get_total_upkeep() const { return _totalUpkeep; }
+        inline void increase_total_upkeep(int upkeepToAdd) { _totalUpkeep += upkeepToAdd; }
 
+        /// @brief return wether the rebelling conditions are met or not
+        /// @return true if rebeeling conditions met false either
         inline bool rebelling_condition_met(int golds,int land_size,int nb_bandits,int upkeep) const { return (golds+land_size) < (nb_bandits + upkeep); }
 
+        /// @brief update coin stock update bandits and upkeep depending on the tile content
+        /// @param tile tile used to update
         void update_territory_infos(const shrTile& tile);
 
         void reset_drag_drop(){

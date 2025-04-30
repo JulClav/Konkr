@@ -244,7 +244,7 @@ void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& related
 
     bool rebelling = (get_coin_stock() + relatedNeighbours->size() - get_nb_bandits()) < get_total_upkeep() ;
 
-    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(), [rebelling](const shrTile& tile){
+    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(), [&rebelling](const shrTile& tile){
         tile->set_already_seen_gl(false);
         if(tile->get_unit_type() == UT::SUBJECTS)
         {
@@ -271,7 +271,7 @@ std::shared_ptr<Tile> Game::closest_city(const std::shared_ptr<vecShrTile>& comp
 
 void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, HighlightEnum value){
     std::for_each(vectorOfTiles->begin(), vectorOfTiles->end(),
-        [value](shrTile tile){
+        [&value](shrTile tile){
             tile->set_highlight(value);
         }
     );
@@ -309,7 +309,7 @@ bool Game::stronghold_neighbour(const shrTile& currTile){
 
     auto isStrongholdIt = 
         std::find_if(neighbours.begin(), neighbours.end(),
-            [currPlayer](const shrTile tile) {
+            [&currPlayer](const shrTile tile) {
                 return (tile->get_player() == currPlayer) &&  (tile->get_unit_type() == UT::CITY || tile->get_unit_type() == UT::TOWER);
             }
         );
@@ -1160,7 +1160,7 @@ shrTerrain Game::compute_highlight_related_money(int index, const shrTerrain& re
     if(!cityIndex->empty())
     {
         make_highlight(relatedNeighbours, HIGHLIGHT_VALUE);
-        make_highlight(frontier, MARKER_VALUE); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE frontier
+        make_highlight(frontier, MARKER_VALUE);
     }
     return cityIndex;
 }
@@ -1176,7 +1176,6 @@ void Game::run_game_loop(){
         _terrain = loaded_terrain;
         std::cout << "OK" << std::endl;
         
-    // TODO think about changing the way this is done
         std::cout << "Initialization of classes...";
         _widthGrid = std::get<0>(map_infos)+2;
         _heightGrid = std::get<1>(map_infos)+2;

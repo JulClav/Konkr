@@ -62,14 +62,12 @@ class TilePlayer: public TileUnit {
 class TileScenery : public Tile {
     private:
         Biome _biome;
-        //TODO use something to differentiate forest and ocean
         
     public:
         TileScenery(Biome biome,
                     i16Point index = {0,0}
             ) :
             _biome{biome},
-            //TODO change this so it's not necessary to set the index here,
             Tile(ColorEnum::EMPTY,index)
         {}
 
