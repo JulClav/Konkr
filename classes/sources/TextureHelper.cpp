@@ -58,7 +58,7 @@ i16Point TextureHelper::get_size_texture(std::string tex_key){
 
 void TextureHelper::display_texture(
     std::string tex_key, i16Point center, vec2_t<float> offset, float wFactor, float hFactor,
-    bool affectedByZoom, float zoomFactor,  std::optional<Uint8> alpha
+    bool affectedByZoom, float zoomFactor, std::optional<Uint8> alpha
 ){
     SDL_Texture* tex = get_texture(tex_key);
     i16Point dim = get_size_texture(tex_key);

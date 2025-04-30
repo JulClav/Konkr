@@ -12,6 +12,7 @@
 #include <limits.h>
 #include <functional>
 #include <concepts>
+#include <optional>
 
 #define NO_CLICK INT_MIN
 #define EMPTY_CLICK -1
@@ -92,9 +93,9 @@ class Game
 
         /// @brief Compute the related neighbours of a target tile
         /// @param relatedNeighbours Reference to a vector of shared tiles to which the related tiles will be added.
-        /// @param frontieres Reference to a vector of shared tiles to which the frontieres tiles are added.
+        /// @param frontier Reference to a vector of shared tiles to which the frontier tiles are added.
         /// @param target Target index of the hexagon in _terrain
-        void compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontieres, const shrTile& target);
+        void compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontier, const shrTile& target);
 
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
         /// @param vectorOfTiles vector fo tiles we will set the highlight on
@@ -133,7 +134,7 @@ class Game
         /// @param source the tile's on which the unit is moving 
         /// @param destination the destination tile of the movement
         /// @return If the unit has moved, we return true, otherwise false
-        bool move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontieres);
+        bool move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontier);
 
         // void rewind_move_unit(ActionEnum action );
 
@@ -196,7 +197,10 @@ class Game
         /// @param searchCondition function taking an shrTile arg and returning a boolean
         /// @param stopOnFind boolean to decide if we stop whenever the searchCondition is true
         /// @return the index in the neighbouring vector of the first tile satisfying endCondition
-        shrTerrain get_neighbouring_map(shrTile origin,shrTerrain neighbouring, shrTerrain frontier, int range = 0, std::function<bool(const shrTile&)> searchCondition = alwaysFalse, bool stopOnFind = false);
+        shrTerrain get_neighbouring_map(shrTile origin, shrTerrain neighbouring, shrTerrain frontier, 
+            int range = 0, std::function<bool(const shrTile&)> searchCondition = alwaysFalse, 
+            bool stopOnFind = false, std::optional<int8_t> strengthThreshold = std::nullopt
+        );
 
         shrTile closest_camp(shrTile tile);
 
@@ -227,20 +231,20 @@ class Game
             _dragDropUnit->tile = nullptr;
         }
 
-        shrTerrain compute_highlight_related_money(int index, const shrTerrain& relatedNeighbours, const shrTerrain& frontieres);
+        shrTerrain compute_highlight_related_money(int index, const shrTerrain& relatedNeighbours, const shrTerrain& frontier, std::optional<int8_t> strengthThreshold = std::nullopt);
 
-        void drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTerrain relatedNeighbours, shrTerrain frontieres, const shrTile& clickedTile);
+        void drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTerrain relatedNeighbours, shrTerrain frontier, const shrTile& clickedTile);
 
-        void drag_drop_handle_purchasing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres, shrTerrain citiesHall);
+        void drag_drop_handle_purchasing(int index, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall);
 
-        void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
+        void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontier){
             make_highlight(relatedNeighbours, NO_HIGHTLIGHT_VALUE);
             relatedNeighbours->clear();
-            make_highlight(frontieres, NO_HIGHTLIGHT_VALUE);
-            frontieres->clear();
+            make_highlight(frontier, NO_HIGHTLIGHT_VALUE);
+            frontier->clear();
         }
 
-        void click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres);
+        void click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontier);
     public:
         /// @brief Constructor of the class
         Game();

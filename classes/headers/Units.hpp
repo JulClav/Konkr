@@ -24,6 +24,18 @@ std::string to_string(UnitType unitType);
 
 using UT = UnitType;
 
+inline int8_t name_to_strength(std::string name){
+    if(name == "villager")
+        return 1;
+    if(name == "pikemen")
+        return 2;
+    if(name == "knight")
+        return 3;
+    if(name == "hero")
+        return 4;
+    return 0;
+}
+
 
 /// @brief Parent and abstract class of all units class
 class Unit {
