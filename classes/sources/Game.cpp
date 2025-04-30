@@ -98,6 +98,7 @@ int Game::get_index_click(vec2_t<T> click, int nbCol, int nbLines){
         if((clickWorldSpace.x < offset) || (clickWorldSpace.x > maxTerrainWidth-(xDisplacement-offset)))
             return EMPTY_CLICK;
 
+
         // Test what is the nearest centroid of the 6 neighbours and the one computed
         std::unique_ptr<vecShrTile> neighbours = get_6_neighbours((*_terrain)[qDivX + qDivY*_widthGrid]);
 
@@ -123,7 +124,7 @@ int Game::get_index_click(vec2_t<T> click, int nbCol, int nbLines){
             return EMPTY_CLICK;
         
         // Return the index of the hexagon clicked for the 1D vector
-        return nearestIndex.x + nearestIndex.y * nbCol;
+        return static_cast<int>(nearestIndex.x + nearestIndex.y * nbCol);
     }
 
     return NO_CLICK;
@@ -431,7 +432,7 @@ void Game::temp_init(){
         );  
 }
 
-void Game::overtake(const shrTile& taking,int takenIndex) {
+void Game::overtake(const shrTile& taking, int takenIndex) {
     shrTile targetTile = (*_terrain)[takenIndex];
     int stolenCoins = 0;
     if(targetTile->get_player() == Players::NPC) {
@@ -784,10 +785,10 @@ void Game::update_money() {
                 citiesTerritory->push_back(tile);
             } else {
                 tile->get_unit()->set_salary(tile->get_unit()->get_upkeep()-1);
-                std::cout << "salary set : " << tile->get_unit()->get_salary() << std::endl;
+                // std::cout << "salary set : " << tile->get_unit()->get_salary() << std::endl;
                 tile->set_coin_taken(true);
                 tilesTaken++;
-                std::cout << "starting tiles tilesTaken :" <<  tilesTaken << "/" << std::min(_totalUpkeep, static_cast<int>(territory->size())) << std::endl;
+                //std::cout << "starting tiles tilesTaken :" <<  tilesTaken << "/" << std::min(_totalUpkeep, static_cast<int>(territory->size())) << std::endl;
                 unitsWUpkeep->push_back(tile);
             }
         }
@@ -818,7 +819,7 @@ void Game::update_money() {
             // we either go till all territory tiles coins are distributed among units or all units salaries are paid
             while(tilesTaken < std::min(_totalUpkeep, static_cast<int>(territory->size()))) {
                 if( crasher++ > 24700) {
-                    std::cout << "too much iterations in while ditribute tiles" << std::endl;
+                    //std::cout << "too much iterations in while ditribute tiles" << std::endl;
                     exit(-1);
                 }
                 
@@ -827,7 +828,7 @@ void Game::update_money() {
                 
                     shrUnit currUnit = (*unitsWUpkeep)[i]->get_unit();
                     Players unitPlayer = (*unitsWUpkeep)[i]->get_player();
-                    std::cout << "currSalary : " << currUnit->get_salary() << std::endl;
+                    //std::cout << "currSalary : " << currUnit->get_salary() << std::endl;
                     if(currUnit->get_salary() != 0)
                     {
                         std::for_each(explorationTiles[i].begin(),explorationTiles[i].end(),[](const shrTile& tile){tile->set_already_seen_gl(true);});
@@ -839,22 +840,21 @@ void Game::update_money() {
                         for(int j = startingIndex; j < rangeIndexes[i]; j++)
                         {
                             neighbours = get_neighbours(explorationTiles[i][j]);
-                            std::cout << neighbours->size() << std::endl;
-                            std::cout  << "start : " << startingIndex << " end : " << explorationTiles[i].size() << std::endl;
-                            std::cout << "totalUpkeep : " << _totalUpkeep << " territory size : " << +territory->size() << " tileTaken : " << tilesTaken << std::endl;
+                            //std::cout << neighbours->size() << std::endl;
+                            //std::cout  << "start : " << startingIndex << " end : " << explorationTiles[i].size() << std::endl;
+                            //std::cout << "totalUpkeep : " << _totalUpkeep << " territory size : " << +territory->size() << " tileTaken : " << tilesTaken << std::endl;
                             while(currUnit->get_salary() != 0 && !neighbours->empty()) {
                                 if( crasher++ > 24700) {
-                                    std::cout << "too much iterations in while to pay units with tiles" << std::endl;
+                                    //std::cout << "too much iterations in while to pay units with tiles" << std::endl;
                                     exit(-1);
                                 }
                                 shrTile tile = neighbours->back();
                                 neighbours->pop_back();
-                                std::cout << "neighbour tile : " << +tile->get_index_grid().x << ":" << +tile->get_index_grid().y;
+                                //std::cout << "neighbour tile : " << +tile->get_index_grid().x << ":" << +tile->get_index_grid().y;
                                 if(tile->get_player() == originPlayer){
                                     if(!tile->get_already_seen_gl() )
                                         explorationTiles[i].push_back(tile);
-                                    else
-                                        std::cout << "ta mere" << std::endl;
+                    
                                     if(!tile->get_coin_taken()){
                                         if(tile->get_unit_type() != UT::BANDIT)
                                             currUnit->pay_coins();
@@ -880,15 +880,15 @@ void Game::update_money() {
 
             // finished giving tile to the units
             // if there are still tiles whose coins weren't distributed distribute over cities
-            std::cout << "finished giving tile to the units" << std::endl;
+            //std::cout << "finished giving tile to the units" << std::endl;
             if(tilesTaken < territory->size()){
-                std::cout << "tiles still moneyable" << std::endl;
+                //std::cout << "tiles still moneyable" << std::endl;
                 while(tilesTaken < territory->size()) {
                     if( crasher++ > 24700) {
-                        std::cout << "too much iterations in while" << std::endl;
+                        //std::cout << "too much iterations in while" << std::endl;
                         exit(-1);
                     }
-                    std::cout << "totalUpkeep : " << _totalUpkeep << " territory size : " << +territory->size() << " tileTaken : " << tilesTaken << std::endl;
+                    //std::cout << "totalUpkeep : " << _totalUpkeep << " territory size : " << +territory->size() << " tileTaken : " << tilesTaken << std::endl;
                     // explore the next range
                     for(int i = 0; i < citiesTerritory->size(); i++ ) {
                         shrUnit currCity = (*citiesTerritory)[i]->get_unit();
@@ -905,9 +905,9 @@ void Game::update_money() {
                             neighbours = get_neighbours(explorationTiles[i][j]);
                             
                             while(tilesTaken < territory->size() && !neighbours->empty()) {
-                                std::cout << "exploring for a city" << std::endl;
+                                //std::cout << "exploring for a city" << std::endl;
                                 if( crasher++ > 24700) {
-                                    std::cout << "too much iterations in while" << std::endl;
+                                    //std::cout << "too much iterations in while" << std::endl;
                                     exit(-1);
                                 }
                                 const shrTile& tile = neighbours->back();
@@ -920,7 +920,7 @@ void Game::update_money() {
                                             currCity->pay_coins();
                                         tile->set_coin_taken(true);
                                         tilesTaken++;
-                                        std::cout << "caca 5 : tilesTaken" <<  tilesTaken << "/" << std::min(_totalUpkeep, static_cast<int>(territory->size())) << "neighb size : " << neighbours->size()  << std::endl;
+                                        //std::cout << "tilesTaken" <<  tilesTaken << "/" << std::min(_totalUpkeep, static_cast<int>(territory->size())) << "neighb size : " << neighbours->size()  << std::endl;
                                     }
                                 }
                             }
@@ -929,7 +929,7 @@ void Game::update_money() {
                     }
                 }
             } else {
-                std::cout << "units still need to be paid" << std::endl;
+                //std::cout << "units still need to be paid" << std::endl;
                 // give money from closest city all to each unit lacking salary
                 for( const shrTile& tileUnit: *unitsWUpkeep)
                 {
@@ -939,10 +939,10 @@ void Game::update_money() {
                         territory->clear();
                         shrTerrain citiesWithCoins = get_neighbouring_map(tileUnit,territory,frontiers,0,[](const shrTile& tile){return tile->get_unit_type() == UT::CITY && tile->get_unit()->get_gold() != 0; });
                         
-                        std::cout << "finding city to pay unit" << std::endl;
+                        //std::cout << "finding city to pay unit" << std::endl;
                         while(ut->get_salary() != 0){
                             if( crasher++ > 24700) {
-                                std::cout << "too much iterations in while" << std::endl;
+                                //std::cout << "too much iterations in while" << std::endl;
                                 exit(-1);
                             }
                             for(const shrTile& city : *citiesWithCoins)
@@ -974,6 +974,102 @@ void Game::update_money() {
 }
 
 
+void Game::drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTerrain relatedNeighbours, shrTerrain frontieres, const shrTile& clickedTile){
+    if(_dragDropUnit->cost){
+        // Promotion of a unit
+        if(_dragDropUnit->texName != "tower"){
+            std::cout << "Shopping unit promotion?" << std::endl; 
+
+            int8_t strength;
+            if(_dragDropUnit->texName == "villager")
+                strength = 1;
+            else if(_dragDropUnit->texName == "pikemen")
+                strength = 2;
+            else if(_dragDropUnit->texName == "knight")
+                strength = 3;
+            else if(_dragDropUnit->texName == "hero")
+                strength = 4;
+
+            if (clickedTile->get_strength() == strength)
+                TFactory::upgrade_subject(clickedTile->get_unit());
+            
+            reset_drag_drop();
+            reset_related_terrain(relatedNeighbours, frontieres);
+            compute_highlight_related_money(index, relatedNeighbours, frontieres);
+        }
+    } 
+    else if(unitClicked->get_move()){
+        // Drag and drop a unit
+        unitClicked->set_visibility(false);
+        _dragDropUnit->tile = clickedTile;
+        
+        switch(clickedTile->get_strength()){
+            case 1:
+                _dragDropUnit->texName = "villager";
+                break;
+            case 2:
+                _dragDropUnit->texName = "pikemen";
+                break;
+            case 3:
+                _dragDropUnit->texName = "knight";
+                break;
+            case 4:
+                _dragDropUnit->texName = "hero";
+                break;
+            default:
+                reset_drag_drop();
+                break;
+        }
+    }
+}
+
+
+void Game::drag_drop_handle_purchasing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres, shrTerrain citiesHall){
+    // New unit for a kingdom
+    int rest = _dragDropUnit->cost;
+    for(const auto& cityHallTile : *citiesHall){
+
+        shrUnit cityHall = cityHallTile->get_unit();
+        rest = cityHall->pay_coins(-rest);
+
+        if(rest == 0){
+            break;
+        }
+    }
+
+    if(rest != 0){
+        std::cerr << "Game::drag_drop_handle_purchasing : We have accept a purchase without the good amount in cities hall" << std::endl;
+        exit(1);
+    }
+
+    shrUnit newUnit;
+
+    if(_dragDropUnit->texName == "villager")
+        newUnit = std::make_shared<UnitSubjects>(1, 2);
+    else if(_dragDropUnit->texName == "pikemen")
+        newUnit = std::make_shared<UnitSubjects>(2, 6);
+    else if(_dragDropUnit->texName == "knight")
+        newUnit = std::make_shared<UnitSubjects>(3, 18);
+    else if(_dragDropUnit->texName == "hero")
+        newUnit = std::make_shared<UnitSubjects>(4, 54);
+    else if(_dragDropUnit->texName == "tower")
+        newUnit = std::make_shared<UnitTower>();
+
+    // We are not in the bordeland so we don't have used the movement yet
+    if(std::find(frontieres->begin(), frontieres->end(), (*_terrain)[index]) == frontieres->end())
+        newUnit->set_move(true);
+
+    // We desactivate the movement
+    else
+        newUnit->set_move(false);
+    
+    (*_terrain)[index]->set_unit(newUnit);
+    reset_drag_drop();
+    reset_related_terrain(relatedNeighbours, frontieres);
+    compute_highlight_related_money(index, relatedNeighbours, frontieres);
+}
+
+
 void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres){
     // Test if there is a new click
     if(index != NO_CLICK){
@@ -1002,82 +1098,52 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
 
                 reset_related_terrain(relatedNeighbours, frontieres);
 
-                shrTerrain cityIndex = compute_highlight_related_money(index, relatedNeighbours, frontieres);
+                shrTerrain citiesHall = compute_highlight_related_money(index, relatedNeighbours, frontieres);
                 shrUnit unitClicked = clickedTile->get_unit();   
 
                 if(unitClicked != nullptr && !haveWeMoveAUnit){
-                    if(unitClicked->get_type() == UT::SUBJECTS){
-
-                        if(_dragDropUnit->cost){
-                            // Promotion of a unit
-                            std::cout << "Shopping unit promotion?" << std::endl;   
-
-                        } else if(unitClicked->get_move()){
-                            // Drag and drop a unit
-                            unitClicked->set_visibility(false);
-                            _dragDropUnit->tile = clickedTile;
-                            
-                            switch(clickedTile->get_strength()){
-                                case 1:
-                                    _dragDropUnit->texName = "villager";
-                                    break;
-                                case 2:
-                                    _dragDropUnit->texName = "pikemen";
-                                    break;
-                                case 3:
-                                    _dragDropUnit->texName = "knight";
-                                    break;
-                                case 4:
-                                    _dragDropUnit->texName = "hero";
-                                    break;
-                                default:
-                                    reset_drag_drop();
-                                    break;
-                            }
-                        }
-                    }
+                    if(unitClicked->get_type() == UT::SUBJECTS)
+                        drag_drop_handle_and_promotion(index, unitClicked, relatedNeighbours, frontieres, clickedTile);
                 }
                 // Shopping unit
-                else if(_dragDropUnit->cost && !cityIndex->empty()){
-                    // New unit for a kingdom
-                    int rest = _dragDropUnit->cost;
-                    for(const auto& cityHallTile : *cityIndex){
-
-                        shrUnit cityHall = cityHallTile->get_unit();
-                        rest = cityHall->pay_coins(-rest);
-
-                        if(rest == 0){
-                            break;
-                        }
-                    }
-
-                    if(rest != 0){
-                        std::cerr << "Game::click_computing : We have accept a purchase without the good amount in cities hall" << std::endl;
-                    }
-
-                    shrUnit newUnit;
-
-                    if(_dragDropUnit->texName == "villager")
-                        newUnit = std::make_shared<UnitSubjects>(1, 2);
-                    else if(_dragDropUnit->texName == "pikemen")
-                        newUnit = std::make_shared<UnitSubjects>(2, 6);
-                    else if(_dragDropUnit->texName == "knight")
-                        newUnit = std::make_shared<UnitSubjects>(3, 18);
-                    else if(_dragDropUnit->texName == "hero")
-                        newUnit = std::make_shared<UnitSubjects>(4, 54);
-                    else if(_dragDropUnit->texName == "tower")
-                        newUnit = std::make_shared<UnitTower>();
-                
-                    (*_terrain)[index]->set_unit(newUnit);
-                    reset_drag_drop();
-                    compute_highlight_related_money(index, relatedNeighbours, frontieres);
+                else if(_dragDropUnit->cost && !citiesHall->empty()){
+                    drag_drop_handle_purchasing(index, relatedNeighbours, frontieres, citiesHall);
                 }
             } 
             // If we are outside the land of the current player, test if need to clear a shopping unit 
             else if(_dragDropUnit->cost){
+
                 if((std::find(frontieres->begin(), frontieres->end(), (*_terrain)[index]) == frontieres->end())){
                     reset_drag_drop();
+                } 
+
+                // We are in the border land and we have a unit to purchase
+                else{
+                    std::cout << "border purchasing" << std::endl;
                     reset_related_terrain(relatedNeighbours, frontieres);
+                    std::unique_ptr<vecShrTile> neighbours = get_6_neighbours((*_terrain)[index]); // we need to find a neighbour that belongs to the current player
+                    
+                    shrTile validNeighbour = nullptr;
+                    for(shrTile neighbour : *neighbours){
+                        if(static_cast<ColorEnum>(neighbour->get_color()+1) == _playerHelper->get_current_player_color()){
+                            validNeighbour = neighbour;
+                            break;
+                        }
+                    }
+
+                    if(validNeighbour == nullptr){
+                        std::cerr << "Game::click_computing : None of the current borderland tile neighbours is a tile that belongs to the current player" << std::endl;
+                        exit(1);
+                    }
+
+                    i16Point indexGrid2D = validNeighbour->get_index_grid();
+                    int correctIndex = indexGrid2D.x + indexGrid2D.y * _widthGrid;
+                   
+                    shrTerrain citiesHall = compute_highlight_related_money(correctIndex, relatedNeighbours, frontieres);
+                    drag_drop_handle_purchasing(correctIndex, relatedNeighbours, frontieres, citiesHall);
+                    overtake((*_terrain)[correctIndex], index);
+                    reset_related_terrain(relatedNeighbours, frontieres);
+                    compute_highlight_related_money(correctIndex, relatedNeighbours, frontieres);
                 }
             }
         } 
@@ -1090,6 +1156,17 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
     }
 }
 
+
+shrTerrain Game::compute_highlight_related_money(int index, const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
+    shrTerrain cityIndex = get_neighbouring_map((*_terrain)[index], relatedNeighbours, frontieres, 0, isCity);
+    if(!cityIndex->empty())
+    {
+        make_highlight(relatedNeighbours, true);
+
+        make_highlight(frontieres, true); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE FRONTIERES
+    }
+    return cityIndex;
+}
 
 
 void Game::run_game_loop(){

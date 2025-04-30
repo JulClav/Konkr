@@ -221,24 +221,17 @@ class Game
             _dragDropUnit->cost = 0;
             _dragDropUnit->texName = "";
             if(_dragDropUnit->tile != nullptr){
-                if(_dragDropUnit->tile->get_unit() != nullptr){
+                if(_dragDropUnit->tile->get_unit() != nullptr)
                     _dragDropUnit->tile->get_unit()->set_visibility(true);
-                    std::cout << "reset visiblity" << std::endl;
-                }
             }
             _dragDropUnit->tile = nullptr;
         }
 
-        shrTerrain compute_highlight_related_money(int index, const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
-            shrTerrain cityIndex = get_neighbouring_map((*_terrain)[index], relatedNeighbours, frontieres, 0, isCity);
-            if(!cityIndex->empty())
-            {
-                make_highlight(relatedNeighbours, true);
+        shrTerrain compute_highlight_related_money(int index, const shrTerrain& relatedNeighbours, const shrTerrain& frontieres);
 
-                make_highlight(frontieres, true); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE FRONTIERES
-            }
-            return cityIndex;
-        }
+        void drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTerrain relatedNeighbours, shrTerrain frontieres, const shrTile& clickedTile);
+
+        void drag_drop_handle_purchasing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres, shrTerrain citiesHall);
 
         void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
             make_highlight(relatedNeighbours,false);

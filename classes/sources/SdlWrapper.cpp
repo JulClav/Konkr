@@ -219,23 +219,18 @@ std::tuple<bool, iPoint, iPoint, bool, bool> SdlWrapper::process_input(
                             click = {INT16_MIN, INT16_MIN};
                             break;
                         case SHOP_VILLAGER:
-                            std::cout << "Click on shop for SHOP_VILLAGER" << std::endl;
                             lambda_create_shopping_unit(shoppingUnit, "villager", __UNIT_VILLAGER_COST);
                             break;
                         case SHOP_PIKEMEN:
-                            std::cout << "Click on shop for SHOP_PIKEMEN" << std::endl;
                             lambda_create_shopping_unit(shoppingUnit, "pikemen", __UNIT_PIKEMEN_COST);
                             break;
                         case SHOP_KNIGHT:
-                            std::cout << "Click on shop for SHOP_KNIGHT" << std::endl;
                             lambda_create_shopping_unit(shoppingUnit, "knight", __UNIT_KNIGHT_COST);
                             break;
                         case SHOP_HERO:
-                            std::cout << "Click on shop for SHOP_HERO" << std::endl;
                             lambda_create_shopping_unit(shoppingUnit, "hero", __UNIT_HERO_COST);
                             break;
                         case SHOP_TOWER:{
-                            std::cout << "Click on shop for SHOP_TOWER" << std::endl;
                             lambda_create_shopping_unit(shoppingUnit, "tower", __UNIT_TOWER_COST);
                             break;
                         }
