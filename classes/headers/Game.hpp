@@ -229,6 +229,17 @@ class Game
             _dragDropUnit->tile = nullptr;
         }
 
+        shrTerrain compute_highlight_related_money(int index, const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
+            shrTerrain cityIndex = get_neighbouring_map((*_terrain)[index], relatedNeighbours, frontieres, 0, isCity);
+            if(!cityIndex->empty())
+            {
+                make_highlight(relatedNeighbours, true);
+
+                make_highlight(frontieres, true); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE FRONTIERES
+            }
+            return cityIndex;
+        }
+
         void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
             make_highlight(relatedNeighbours,false);
             relatedNeighbours->clear();

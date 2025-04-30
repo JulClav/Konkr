@@ -72,7 +72,7 @@ class Unit {
 
     virtual uint16_t get_salary() {return 0;};
 
-    virtual void pay_coins(int coins = 1) {};
+    virtual int pay_coins(int coins = 1) {return 0;};
 
     virtual void set_visibility(bool visibility){_visibility = visibility;}
 
@@ -100,7 +100,7 @@ class UnitUpkeep: public Unit {
 
         void set_salary(int16_t salary) override { _leftToPay = salary; };
 
-        void pay_coins(int coins = 1) override { _leftToPay -=coins; };
+        int pay_coins(int coins = 1) override { _leftToPay -=coins; return 0;};
 
         uint16_t get_salary() override { return _leftToPay; };
 
@@ -119,7 +119,15 @@ class UnitVault : public Unit {
 
         uint16_t get_gold() const override { return _vault; };
 
-        void pay_coins(int coins = 1) override { _vault += coins; };
+        int pay_coins(int coins = 1) override {
+            _vault += coins; 
+            if(_vault <0){
+                int leftToPay = abs(_vault);
+                _vault = 0;
+                return leftToPay;
+            }
+            return 0;
+        };
 };
 
 /////////////////////////////////////////////////////////////////////////
@@ -192,7 +200,7 @@ class UnitSubjects : public UnitUpkeep {
         ):  
             _moveAvailable{false},
             _rebelling{false},
-            UnitUpkeep{strength,upkeep}
+            UnitUpkeep{strength, upkeep}
         {};
         ~UnitSubjects() = default;
 

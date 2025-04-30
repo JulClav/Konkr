@@ -994,46 +994,91 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
         }
 
         // We continue by handle a normal click behaviour here without a unit to move
-        if(index >= VALID_CLICK_LOWER && (*_terrain)[index]->get_connected()){
-            reset_related_terrain(relatedNeighbours, frontieres);
-            
+        if(index >= VALID_CLICK_LOWER && ((*_terrain)[index]->get_connected() || (*_terrain)[index]->get_color() == NO_LAND)){
+                   
             shrTile clickedTile = (*_terrain)[index];
             // Test if we are in a tile of the current player -> useful because get connected is true only if we are in a tile for this turn ?
             if (clickedTile->get_player() == _playerHelper->get_current_player()){
 
-                shrTerrain cityIndex = get_neighbouring_map((*_terrain)[index], relatedNeighbours, frontieres, 0, isCity);
-                if(!cityIndex->empty())
-                {
-                    make_highlight(relatedNeighbours,true);
+                reset_related_terrain(relatedNeighbours, frontieres);
 
-                    make_highlight(frontieres,true); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE FRONTIERES
-                }
-    
+                shrTerrain cityIndex = compute_highlight_related_money(index, relatedNeighbours, frontieres);
                 shrUnit unitClicked = clickedTile->get_unit();   
 
-                if(unitClicked != nullptr && !haveWeMoveAUnit)
-                    if(unitClicked->get_type() == UT::SUBJECTS && unitClicked->get_move()){
-                        unitClicked->set_visibility(false);
-                        _dragDropUnit->tile = clickedTile;
-    
-                        switch(clickedTile->get_strength()){
-                            case 1:
-                                _dragDropUnit->texName = "villager";
-                                break;
-                            case 2:
-                                _dragDropUnit->texName = "pikemen";
-                                break;
-                            case 3:
-                                _dragDropUnit->texName = "knight";
-                                break;
-                            case 4:
-                                _dragDropUnit->texName = "hero";
-                                break;
-                            default:
-                                reset_drag_drop();
-                                break;
+                if(unitClicked != nullptr && !haveWeMoveAUnit){
+                    if(unitClicked->get_type() == UT::SUBJECTS){
+
+                        if(_dragDropUnit->cost){
+                            // Promotion of a unit
+                            std::cout << "Shopping unit promotion?" << std::endl;   
+
+                        } else if(unitClicked->get_move()){
+                            // Drag and drop a unit
+                            unitClicked->set_visibility(false);
+                            _dragDropUnit->tile = clickedTile;
+                            
+                            switch(clickedTile->get_strength()){
+                                case 1:
+                                    _dragDropUnit->texName = "villager";
+                                    break;
+                                case 2:
+                                    _dragDropUnit->texName = "pikemen";
+                                    break;
+                                case 3:
+                                    _dragDropUnit->texName = "knight";
+                                    break;
+                                case 4:
+                                    _dragDropUnit->texName = "hero";
+                                    break;
+                                default:
+                                    reset_drag_drop();
+                                    break;
+                            }
                         }
                     }
+                }
+                // Shopping unit
+                else if(_dragDropUnit->cost && !cityIndex->empty()){
+                    // New unit for a kingdom
+                    int rest = _dragDropUnit->cost;
+                    for(const auto& cityHallTile : *cityIndex){
+
+                        shrUnit cityHall = cityHallTile->get_unit();
+                        rest = cityHall->pay_coins(-rest);
+
+                        if(rest == 0){
+                            break;
+                        }
+                    }
+
+                    if(rest != 0){
+                        std::cerr << "Game::click_computing : We have accept a purchase without the good amount in cities hall" << std::endl;
+                    }
+
+                    shrUnit newUnit;
+
+                    if(_dragDropUnit->texName == "villager")
+                        newUnit = std::make_shared<UnitSubjects>(1, 2);
+                    else if(_dragDropUnit->texName == "pikemen")
+                        newUnit = std::make_shared<UnitSubjects>(2, 6);
+                    else if(_dragDropUnit->texName == "knight")
+                        newUnit = std::make_shared<UnitSubjects>(3, 18);
+                    else if(_dragDropUnit->texName == "hero")
+                        newUnit = std::make_shared<UnitSubjects>(4, 54);
+                    else if(_dragDropUnit->texName == "tower")
+                        newUnit = std::make_shared<UnitTower>();
+                
+                    (*_terrain)[index]->set_unit(newUnit);
+                    reset_drag_drop();
+                    compute_highlight_related_money(index, relatedNeighbours, frontieres);
+                }
+            } 
+            // If we are outside the land of the current player, test if need to clear a shopping unit 
+            else if(_dragDropUnit->cost){
+                if((std::find(frontieres->begin(), frontieres->end(), (*_terrain)[index]) == frontieres->end())){
+                    reset_drag_drop();
+                    reset_related_terrain(relatedNeighbours, frontieres);
+                }
             }
         } 
 
