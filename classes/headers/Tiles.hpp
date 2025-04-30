@@ -41,19 +41,19 @@ class TileUnit: public Tile {
 /// @brief Tile owned by players even though no city might be connected to them
 class TilePlayer: public TileUnit {
     private:
-        Players _player;
+        PlayersEnum _player;
     
     public:
         TilePlayer( int8_t player , 
                     std::shared_ptr<Unit> unit = nullptr,
                     i16Point index = {0,0}) : 
-                    _player{static_cast<Players>(player)},
+                    _player{static_cast<PlayersEnum>(player)},
                     TileUnit{static_cast<ColorEnum>(ColorEnum::COLOR1_UNCONNECTED + (player*GAP_COLOR_PLAYER)),unit,index}
         {}
 
-        Players get_player() const override { return _player; };
+        PlayersEnum get_player() const override { return _player; };
 
-        void set_player(Players player) override { _player = player; };
+        void set_player(PlayersEnum player) override { _player = player; };
 
         bool turn_bandit() const override;
 };
