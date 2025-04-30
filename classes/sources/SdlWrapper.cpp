@@ -176,10 +176,18 @@ std::tuple<bool, iPoint, iPoint, bool, bool> SdlWrapper::process_input(
 
 
     auto lambda_create_shopping_unit = [&currentGold](std::shared_ptr<ShoppingUnit> unit, std::string texName, int cost){
+        if(unit->tile != nullptr)
+            return;
+
+        if(unit->texName == texName){
+            unit->texName = "",
+            unit->cost = 0;
+            return;
+        }
+
         if(currentGold >= cost){
             unit->texName = texName;
             unit->cost = cost;
-
         }
     };
 
