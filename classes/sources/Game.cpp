@@ -320,7 +320,7 @@ bool Game::stronghold_neighbour(const shrTile& currTile){
     auto neighboursPtr = get_6_neighbours(currTile);
     auto neighbours = *neighboursPtr;
     neighbours.push_back(currTile);
-    Players currPlayer = currTile->get_player();
+    PlayersEnum currPlayer = currTile->get_player();
 
     auto isStrongholdIt = 
         std::find_if(neighbours.begin(), neighbours.end(),
@@ -353,8 +353,8 @@ bool Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
 
     //movingUnit->set_visibility(true);
 
-    Players srcPlayer = src->get_player();
-    Players destPlayer = dest->get_player();
+    PlayersEnum srcPlayer = src->get_player();
+    PlayersEnum destPlayer = dest->get_player();
     // moving on a tile of your territory
     if( srcPlayer == destPlayer)
     {
@@ -450,7 +450,7 @@ void Game::temp_init(){
 void Game::overtake(const shrTile& taking, int takenIndex) {
     shrTile targetTile = (*_terrain)[takenIndex];
     int stolenCoins = 0;
-    if(targetTile->get_player() == Players::NPC) {
+    if(targetTile->get_player() == PlayersEnum::NPC) {
         shrUnit ut = taking->get_unit();
         if(targetTile->get_unit_type() == UT::CAMP)
             stolenCoins = targetTile->get_unit()->get_gold();
@@ -465,7 +465,7 @@ void Game::overtake(const shrTile& taking, int takenIndex) {
             _playerHelper->get_player(targetTile->get_player())->remove_city(targetTile);
         }
             
-        Players ruling = taking->get_player();
+        PlayersEnum ruling = taking->get_player();
 
         // case where unit is in fortified tile and can retreat
         if(targetTile->get_unit_type() == UT::SUBJECTS && stronghold_neighbour(targetTile))
@@ -706,7 +706,7 @@ shrTerrain Game::get_neighbouring_map(
     }
 
     std::unique_ptr<vecShrTile> neighbours;
-    Players originPlayer = origin->get_player();
+    PlayersEnum originPlayer = origin->get_player();
 
     if(playerSpecific) {
         reset_coin_stock();
@@ -793,7 +793,7 @@ void Game::update_money() {
     shrTerrain citiesTerritory = std::make_shared<vecShrTile>();
     shrTerrain territory = std::make_shared<vecShrTile>();
     shrTerrain frontiers = std::make_shared<vecShrTile>();
-    Players originPlayer = static_cast<Players>(_playerHelper->get_current_player());
+    PlayersEnum originPlayer = static_cast<PlayersEnum>(_playerHelper->get_current_player());
 
     while(!cities.empty()){
         const shrTile& currCity = cities.back();
@@ -845,7 +845,7 @@ void Game::update_money() {
                 for(int i = 0; i < unitsWUpkeep->size(); i++ ) {
                 
                     shrUnit currUnit = (*unitsWUpkeep)[i]->get_unit();
-                    Players unitPlayer = (*unitsWUpkeep)[i]->get_player();
+                    PlayersEnum unitPlayer = (*unitsWUpkeep)[i]->get_player();
                     if(currUnit->get_salary() != 0)
                     {
                         std::for_each(explorationTiles[i].begin(),explorationTiles[i].end(),[](const shrTile& tile){tile->set_already_seen_gl(true);});
@@ -1124,29 +1124,18 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                 else{
                     if(strongest_neighbour(currTile) < name_to_strength(_dragDropUnit->texName)){
                         reset_related_terrain(relatedNeighbours, frontier);
-                        std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(currTile); // we need to find a neighbour that belongs to the current player
-                        
-                        shrTile validNeighbour = nullptr;
-                        for(shrTile neighbour : *neighbours){
-                            if(static_cast<ColorEnum>(neighbour->get_color()+1) == _playerHelper->get_current_player_color()){
-                                validNeighbour = neighbour;
-                                break;
-                            }
-                        }
+                        shrTerrain citiesHall = compute_highlight_related_money(index, relatedNeighbours, frontier);
 
-                        if(validNeighbour == nullptr){
-                            std::cerr << "Game::click_computing : None of the current borderland tile neighbours is a tile that belongs to the current player" << std::endl;
-                            exit(1);
-                        }
+                        currTile->set_color(static_cast<ColorEnum>(_playerHelper->get_current_player_color()-1));
+                        currTile->set_player(static_cast<PlayersEnum>(_playerHelper->get_current_player()));
 
-                        i16Point indexGrid2D = validNeighbour->get_index_grid();
-                        int correctIndex = indexGrid2D.x + indexGrid2D.y * _widthGrid;
+                        std::cout << _playerHelper->get_current_player() << std::endl;
+                        drag_drop_handle_purchasing(index, relatedNeighbours, frontier, citiesHall);
+                        currTile->get_unit()->set_move(false);
 
-                        shrTerrain citiesHall = compute_highlight_related_money(correctIndex, relatedNeighbours, frontier);
-                        drag_drop_handle_purchasing(correctIndex, relatedNeighbours, frontier, citiesHall);
-                        overtake((*_terrain)[correctIndex], index);
+                        // We want to recalculate the highlight of lands
                         reset_related_terrain(relatedNeighbours, frontier);
-                        compute_highlight_related_money(correctIndex, relatedNeighbours, frontier);
+                        compute_highlight_related_money(index, relatedNeighbours, frontier);
                     }
 
                     // The wanted unit isn't powerful enough

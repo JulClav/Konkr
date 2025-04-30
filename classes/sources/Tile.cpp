@@ -24,13 +24,13 @@ std::string to_string(TType type) {
     }
 }
 
-std::string to_string(Players player) {
+std::string to_string(PlayersEnum player) {
     switch (player) {
-        case Players::PLAYER1: return "PLAYER1";
-        case Players::PLAYER2: return "PLAYER2";
-        case Players::PLAYER3: return "PLAYER3";
-        case Players::PLAYER4: return "PLAYER4";
-        case Players::NPC: return "NPC";
+        case PlayersEnum::PLAYER1: return "PLAYER1";
+        case PlayersEnum::PLAYER2: return "PLAYER2";
+        case PlayersEnum::PLAYER3: return "PLAYER3";
+        case PlayersEnum::PLAYER4: return "PLAYER4";
+        case PlayersEnum::NPC: return "NPC";
         default: return "UNKNOWN";
     }
 }

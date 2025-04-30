@@ -11,7 +11,7 @@ enum class TType {
     NPC
 };
 
-enum Players {
+enum PlayersEnum {
     PLAYER1,
     PLAYER2,
     PLAYER3,
@@ -25,7 +25,7 @@ enum HighlightEnum{
     MARKER_VALUE
 };
 
-std::string to_string(Players player);
+std::string to_string(PlayersEnum player);
 
 std::string to_string(TType type);
 
@@ -129,12 +129,12 @@ class Tile
         virtual std::shared_ptr<Unit> get_unit() const { return nullptr; };
 
         /// @brief return the player on the tile
-        /// @return Players enum value
-        virtual Players get_player() const { return Players::NPC; };
+        /// @return PlayersEnum enum value
+        virtual PlayersEnum get_player() const { return PlayersEnum::NPC; };
 
         /// @brief set the player on the tile
         /// @param player the new player owning the tile
-        virtual void set_player(Players player) { };
+        virtual void set_player(PlayersEnum player) { };
 
         /// @brief help determine whether the unit will turn to bandit at the end of turn
         /// @return true if unit is going to turn into bandit
