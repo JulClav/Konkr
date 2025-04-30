@@ -353,7 +353,7 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     draw_palisade(tile, std::move(strongholdNeighbours));
 
     // Draw marker            
-    if(drawMarker && (strongestNeighbourStrength < dragDropUnitStrength)){
+    if(drawMarker && ((strongestNeighbourStrength < dragDropUnitStrength) || dragDropUnitStrength == 4)){
         _texHelper->display_texture(
             "attack_marker",
             tile->get_centroid(),

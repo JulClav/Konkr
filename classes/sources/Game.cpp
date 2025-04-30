@@ -1122,7 +1122,7 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
 
                 // We are in the border land and we have a unit to purchase
                 else{
-                    if(strongest_neighbour(currTile) < name_to_strength(_dragDropUnit->texName)){
+                    if(strongest_neighbour(currTile) < name_to_strength(_dragDropUnit->texName) || _dragDropUnit->texName == "hero"){
                         reset_related_terrain(relatedNeighbours, frontier);
                         shrTerrain citiesHall = compute_highlight_related_money(index, relatedNeighbours, frontier);
 
