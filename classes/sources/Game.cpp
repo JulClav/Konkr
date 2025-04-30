@@ -172,14 +172,29 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawTy
         [this, typeOfDrawingTile, location](shrTile tile){
             if(tile->get_color() != EMPTY){
 
-                if(!(typeOfDrawingTile == DRAW_HIGHLIGHT) || tile->get_highlight() == HIGHLIGHT_VALUE)
+                if(!(typeOfDrawingTile == DRAW_HIGHLIGHT) || tile->get_highlight() == HIGHLIGHT_VALUE){
+                    std::optional<std::shared_ptr<ShoppingUnit>> maybeDragDropUnit;
+                    std::optional<int8_t> maybeStrongestNeighbour;
+                    
+                    if(typeOfDrawingTile == DRAW_NORMAL){
+                        maybeDragDropUnit = std::make_optional(_dragDropUnit);
+                        maybeStrongestNeighbour = strongest_neighbour(tile);
+                    }
+                    else{
+                        maybeDragDropUnit = std::nullopt;
+                        maybeStrongestNeighbour = std::nullopt;
+                    }
+
                     _sdlWrapper->draw_poly(
                         tile,
                         typeOfDrawingTile,
                         location,
                         std::move(get_6_neighbours(tile)),
-                        std::move(stronghold_neighbours(tile))
+                        std::move(stronghold_neighbours(tile)),
+                        maybeDragDropUnit,
+                        maybeStrongestNeighbour
                     );
+                }
             }
         }
     );
@@ -1168,7 +1183,7 @@ shrTerrain Game::compute_highlight_related_money(int index, const shrTerrain& re
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    std::string mapName = "./maps/test_bandit_bug.txt";
+    std::string mapName = "./maps/test_map_1.txt";
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         std::cout << "Loading the map...";

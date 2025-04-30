@@ -39,7 +39,8 @@ class PolyHelper{
         ~PolyHelper() = default;
 
         void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
-            std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours
+            std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours,
+            int8_t dragDropUnitStrength, int8_t strongestNeighbourStrength
         );
 
     private:

@@ -263,7 +263,8 @@ void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::vector<b
 
 
 void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
-    std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours
+    std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours, 
+    int8_t dragDropUnitStrength, int8_t strongestNeighbourStrength
 ){
     bool drawBackground = (location == DRAW_PERSPECTIVE);
     ColorEnum color = tile->get_color();
@@ -351,8 +352,8 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     // Draw palisade
     draw_palisade(tile, std::move(strongholdNeighbours));
 
-    // Draw marker
-    if(drawMarker)
+    // Draw marker            
+    if(drawMarker && (strongestNeighbourStrength < dragDropUnitStrength)){
         _texHelper->display_texture(
             "attack_marker",
             tile->get_centroid(),
@@ -362,6 +363,7 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
             true,
             0.9f
         );
+    }
 
     // Draw units on the hexagon
     std::shared_ptr<Unit> unit = tile->get_unit();
