@@ -49,8 +49,6 @@ i16Point Tile::get_centroid() const {return _centroid;}
 
 bool Tile::get_already_seen_gl() const {return _alreadySeenGameLoop;}
 
-bool Tile::get_highlight() const {return _highlight;}
-
 void Tile::set_num_grid(int col, int lines){_numCol = col; _numLines = lines;}
 
 void Tile::set_index_grid(i16Point index){_indexGrid = index;}
@@ -58,8 +56,6 @@ void Tile::set_index_grid(i16Point index){_indexGrid = index;}
 void Tile::set_centroid(i16Point centroid){_centroid = centroid;}
 
 void Tile::set_already_seen_gl(bool alreadySeen){_alreadySeenGameLoop = alreadySeen;}
-
-void Tile::set_highlight(bool highlight){_highlight = highlight;}
 
 #ifdef DEBUG
 std::ostream& operator<<(std::ostream& os, const Tile& tile) {

@@ -98,8 +98,8 @@ class Game
 
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
         /// @param vectorOfTiles vector fo tiles we will set the highlight on
-        /// @param value whether highlight should be set to true or false
-        void make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, bool value);
+        /// @param value whether highlight should be set to NO_HIGHLIGHT, HIGHLIGHT or MARKER
+        void make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, HighlightEnum value);
 
         /// @brief return the closest city if the tile is connected to one
         /// @param target tile we want the closest city from
@@ -234,9 +234,9 @@ class Game
         void drag_drop_handle_purchasing(int index, shrTerrain relatedNeighbours, shrTerrain frontieres, shrTerrain citiesHall);
 
         void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontieres){
-            make_highlight(relatedNeighbours,false);
+            make_highlight(relatedNeighbours, NO_HIGHTLIGHT_VALUE);
             relatedNeighbours->clear();
-            make_highlight(frontieres,false);
+            make_highlight(frontieres, NO_HIGHTLIGHT_VALUE);
             frontieres->clear();
         }
 

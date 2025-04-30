@@ -270,11 +270,12 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     ColorEnum colorFinal;
 
     bool drawUnit = false;
-    bool highlight = tile->get_highlight();
+    HighlightEnum highlight = tile->get_highlight();
     bool connectedToCityHall = tile->get_connected();
+    bool drawMarker = false;
 
     int16_t shrinkNb;
-    if(highlight && drawType == DRAW_NORMAL)
+    if(highlight == HIGHLIGHT_VALUE && drawType == DRAW_NORMAL)
         shrinkNb = (*_rayHexagon)*0.25f;
     else
         shrinkNb = (*_rayHexagon)*0.10f;
@@ -300,9 +301,11 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
         case DRAW_NORMAL:{
             colorFinal = color;
             drawUnit = true;
+            drawMarker = (highlight == MARKER_VALUE);
 
             if(connectedToCityHall)
                 colorFinal = static_cast<ColorEnum>(color+1);
+
             break;
         }
         case DRAW_BORDER_W:{
@@ -317,7 +320,7 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
         }
         case DRAW_HIGHLIGHT:
             colorFinal = color;
-            if(highlight)
+            if(highlight == HIGHLIGHT_VALUE)
                     colorFinal = static_cast<ColorEnum>(color+2);
             break;
     }
@@ -348,9 +351,20 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     // Draw palisade
     draw_palisade(tile, std::move(strongholdNeighbours));
 
+    // Draw marker
+    if(drawMarker)
+        _texHelper->display_texture(
+            "attack_marker",
+            tile->get_centroid(),
+            {0.f, 0.f},
+            0.55f,
+            0.55f,
+            true,
+            0.9f
+        );
+
     // Draw units on the hexagon
     std::shared_ptr<Unit> unit = tile->get_unit();
-
     if(drawUnit && unit != nullptr)
         draw_units(unit, centroid, tile->turn_bandit());
 }

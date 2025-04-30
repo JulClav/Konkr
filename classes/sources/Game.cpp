@@ -172,7 +172,7 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawTy
         [this, typeOfDrawingTile, location](shrTile tile){
             if(tile->get_color() != EMPTY){
 
-                if(!(typeOfDrawingTile == DRAW_HIGHLIGHT) || tile->get_highlight())
+                if(!(typeOfDrawingTile == DRAW_HIGHLIGHT) || tile->get_highlight() == HIGHLIGHT_VALUE)
                     _sdlWrapper->draw_poly(
                         tile,
                         typeOfDrawingTile,
@@ -269,7 +269,7 @@ std::shared_ptr<Tile> Game::closest_city(const std::shared_ptr<vecShrTile>& comp
 }
 
 
-void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, bool value){
+void Game::make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, HighlightEnum value){
     std::for_each(vectorOfTiles->begin(), vectorOfTiles->end(),
         [value](shrTile tile){
             tile->set_highlight(value);
@@ -1161,9 +1161,9 @@ shrTerrain Game::compute_highlight_related_money(int index, const shrTerrain& re
     shrTerrain cityIndex = get_neighbouring_map((*_terrain)[index], relatedNeighbours, frontieres, 0, isCity);
     if(!cityIndex->empty())
     {
-        make_highlight(relatedNeighbours, true);
+        make_highlight(relatedNeighbours, HIGHLIGHT_VALUE);
 
-        make_highlight(frontieres, true); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE FRONTIERES
+        make_highlight(frontieres, MARKER_VALUE); // TODO CHANGE THAT TO PROPERLY HANDLE THE HIGHLIGHT OF THE FRONTIERES
     }
     return cityIndex;
 }
@@ -1211,18 +1211,13 @@ void Game::run_game_loop(){
         _gameLoop = gameLoopRun;
 
         if(newTurn){
-            _dragDropUnit->cost = 0; _dragDropUnit->texName = "";
-            make_highlight(relatedNeighbours,false);
-            relatedNeighbours->clear();
-            make_highlight(frontieres,false);
-            frontieres->clear();
+            reset_drag_drop();
+            reset_related_terrain(relatedNeighbours, frontieres);
             do  {
                 end_turn();
                 init_turn();
             } while(_playerHelper->get_player(_playerHelper->get_current_player())->get_is_conquered());
         }
-
-        std::shared_ptr<Player> currentPlayer = _playerHelper->get_player(_playerHelper->get_current_player());
 
         if(rewind)
             std::cout << "Rewind click" << std::endl;
@@ -1252,6 +1247,7 @@ void Game::run_game_loop(){
         else
             _sdlWrapper->set_city_stat_close();
         draw_terrain(_terrain, DRAW_NORMAL, DRAW_FLAT); // Foreground (with colors)
+        
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(

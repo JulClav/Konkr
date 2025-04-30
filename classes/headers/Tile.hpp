@@ -19,6 +19,12 @@ enum Players {
     NPC,
 };
 
+enum HighlightEnum{
+    NO_HIGHTLIGHT_VALUE,
+    HIGHLIGHT_VALUE,
+    MARKER_VALUE
+};
+
 std::string to_string(Players player);
 
 std::string to_string(TType type);
@@ -47,7 +53,7 @@ class Tile
 
 
         bool _alreadySeenGameLoop = false;
-        bool _highlight = false;
+        HighlightEnum _highlight = NO_HIGHTLIGHT_VALUE;
         bool _connected = false;
         bool _coinTaken = false;
 
@@ -84,7 +90,7 @@ class Tile
 
         bool get_already_seen_gl() const;
 
-        bool get_highlight() const;
+        HighlightEnum get_highlight() const {return _highlight;}
 
         void set_num_grid(int col, int lines);
  
@@ -94,7 +100,7 @@ class Tile
 
         void set_already_seen_gl(bool alreadySeen);
 
-        void set_highlight(bool highlight);
+        void set_highlight(HighlightEnum value){_highlight = value;}
 
         inline void set_connected(bool connected) { _connected = connected; }
 
