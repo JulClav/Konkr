@@ -505,12 +505,12 @@ void Game::game_update_connections(bool init){
     std::shared_ptr<vecShrTile> allPlayerfrontier = std::make_shared<vecShrTile>();
 
     // compute connected territory of each players
-    for( auto player: *(_playerHelper->get_players()))
+    for(const auto& player: *(_playerHelper->get_players()))
     {
         allPlayerTerritories->clear();
         allPlayerfrontier->clear();
         // this part must be updated with a compute related_neighbours removing encountered cities from the list 
-        for( auto city : *(player->get_cities()))
+        for(const auto& city : *(player->get_cities()))
         {
             get_neighbouring_map(city, allPlayerTerritories, allPlayerfrontier);
         }
@@ -560,18 +560,21 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
 }
 
 void Game::init_turn() {
-    game_update_connections(true);
-    update_money();
-    // remove all stray units
-    for(auto tile : *_terrain)
+    for(const auto& tile : *_terrain)
     {
-        // bandit moving
         if( _playerHelper->get_current_player() == 0  && tile->get_unit_type() == UT::BANDIT && tile->get_unit()->get_move() != _playerHelper->get_num_turn() )
         {
             tile->get_unit()->set_move(_playerHelper->get_num_turn());
             bandit_move(tile);
         }
+    }
 
+    game_update_connections(true);
+    update_money();
+    // remove all stray units
+    for(const auto& tile : *_terrain)
+    {
+        // bandit moving
         if(!(tile->get_connected()))
         {
             // turn unconnected tile with bandit on it into bandit
@@ -739,7 +742,9 @@ shrTerrain Game::get_neighbouring_map(
     }
 
     bool rebelling = rebelling_condition_met(get_coin_stock(),neighbouring->size(),get_nb_bandits(),get_total_upkeep());
-
+    if(rebelling){
+        std::cout << " player rebelling : " << (*neighbouring->begin())->get_player() << std::endl; 
+    }
     for(const shrTile& tile : *neighbouring) {
         tile->set_already_seen_gl(false);
         if(tile->get_unit_type() == UT::SUBJECTS)
@@ -822,9 +827,9 @@ void Game::update_money() {
             }
 
             // we either go till all territory tiles coins are distributed among units or all units salaries are paid
-            while(tilesTaken < std::min(_totalUpkeep, static_cast<int>(territory->size()))) {
+            while(tilesTaken < std::min(_totalUpkeep, static_cast<int>(territory->size())-get_nb_bandits())) {
                 if( crasher++ > 24700) {
-                    //std::cout << "too much iterations in while ditribute tiles" << std::endl;
+                    std::cout << "too much iterations in while ditribute tiles" << std::endl;
                     exit(-1);
                 }
                 
@@ -850,21 +855,27 @@ void Game::update_money() {
                             //std::cout << "totalUpkeep : " << _totalUpkeep << " territory size : " << +territory->size() << " tileTaken : " << tilesTaken << std::endl;
                             while(currUnit->get_salary() != 0 && !neighbours->empty()) {
                                 if( crasher++ > 24700) {
-                                    //std::cout << "too much iterations in while to pay units with tiles" << std::endl;
+                                    std::cout << "too much iterations in while to pay units with tiles" << std::endl;
                                     exit(-1);
                                 }
                                 shrTile tile = neighbours->back();
                                 neighbours->pop_back();
                                 //std::cout << "neighbour tile : " << +tile->get_index_grid().x << ":" << +tile->get_index_grid().y;
                                 if(tile->get_player() == originPlayer){
-                                    if(!tile->get_already_seen_gl() )
+                                    if(!tile->get_already_seen_gl() ) 
+                                    {
+                                        tile->set_already_seen_gl(true);
                                         explorationTiles[i].push_back(tile);
-                    
+                                    }
                                     if(!tile->get_coin_taken()){
-                                        if(tile->get_unit_type() != UT::BANDIT)
+                                        if(tile->get_unit_type() != UT::BANDIT){
                                             currUnit->pay_coins();
+                                            tilesTaken++;
+                                        }
+                                        else if(tile->get_unit_type() == UT::BANDIT)
+                                            std::cout << "detected when feeding unit" << std::endl;
                                         tile->set_coin_taken(true);
-                                        tilesTaken++;
+                                        
                                     }
                                 }
                             }
@@ -874,26 +885,33 @@ void Game::update_money() {
                 }
             }
 
-            explorationTiles.clear();
-            rangeIndexes.clear();
-            for (const shrTile& tile : *citiesTerritory) {
-                explorationTiles.push_back(vecShrTile{tile});
-                tile->set_coin_taken(true);  
-                tilesTaken++;
-                rangeIndexes.push_back(0);
-            }
+            
 
             // finished giving tile to the units
             // if there are still tiles whose coins weren't distributed distribute over cities
             //std::cout << "finished giving tile to the units" << std::endl;
-            if(tilesTaken < territory->size()){
+            if(tilesTaken < territory->size()-get_nb_bandits()){
+                // init the cities list to 
+                explorationTiles.clear();
+                rangeIndexes.clear();
+
+                for (const shrTile& tile : *citiesTerritory) {
+                    explorationTiles.push_back(vecShrTile{tile});
+                    if(!tile->get_coin_taken())
+                    {
+                        tile->get_unit()->pay_coins();
+                        tile->set_coin_taken(true);  
+                        tilesTaken++;
+                    }
+                    rangeIndexes.push_back(0);
+                }
+
                 //std::cout << "tiles still moneyable" << std::endl;
-                while(tilesTaken < territory->size()) {
+                while(tilesTaken < territory->size()-get_nb_bandits()) {
                     if( crasher++ > 24700) {
-                        //std::cout << "too much iterations in while" << std::endl;
+                        std::cout << "too much iterations in while city feeding" << std::endl;
                         exit(-1);
                     }
-                    //std::cout << "totalUpkeep : " << _totalUpkeep << " territory size : " << +territory->size() << " tileTaken : " << tilesTaken << std::endl;
                     // explore the next range
                     for(int i = 0; i < citiesTerritory->size(); i++ ) {
                         shrUnit currCity = (*citiesTerritory)[i]->get_unit();
@@ -909,22 +927,27 @@ void Game::update_money() {
                         {
                             neighbours = get_neighbours(explorationTiles[i][j]);
                             
-                            while(tilesTaken < territory->size() && !neighbours->empty()) {
+                            while(tilesTaken < (territory->size()-get_nb_bandits()) && !neighbours->empty()) {
                                 //std::cout << "exploring for a city" << std::endl;
                                 if( crasher++ > 24700) {
-                                    //std::cout << "too much iterations in while" << std::endl;
+                                    std::cout << "too much iterations in while" << std::endl;
                                     exit(-1);
                                 }
                                 const shrTile& tile = neighbours->back();
                                 neighbours->pop_back();
                                 if(tile->get_player() == originPlayer){
-                                    if(!tile->get_already_seen_gl() )
+                                    if(!tile->get_already_seen_gl() ) 
+                                    {
+                                        tile->set_already_seen_gl(true);
                                         explorationTiles[i].push_back(tile);
+                                    }
                                     if(!tile->get_coin_taken()){
-                                        if(tile->get_unit_type() != UT::BANDIT)
+                                        if(tile->get_unit_type() != UT::BANDIT){
                                             currCity->pay_coins();
+                                            tilesTaken++;
+                                        }
+                                        std::cout << "detected when feeding city" << std::endl;
                                         tile->set_coin_taken(true);
-                                        tilesTaken++;
                                         //std::cout << "tilesTaken" <<  tilesTaken << "/" << std::min(_totalUpkeep, static_cast<int>(territory->size())) << "neighb size : " << neighbours->size()  << std::endl;
                                     }
                                 }
@@ -947,7 +970,7 @@ void Game::update_money() {
                         //std::cout << "finding city to pay unit" << std::endl;
                         while(ut->get_salary() != 0){
                             if( crasher++ > 24700) {
-                                //std::cout << "too much iterations in while" << std::endl;
+                                std::cout << "too much iterations in while paying uni with city coins" << std::endl;
                                 exit(-1);
                             }
                             for(const shrTile& city : *citiesWithCoins)
@@ -962,13 +985,15 @@ void Game::update_money() {
                 }
             }
         }
+
         // remove found cities from the cities list since they are already handled
         cities.erase(
-            std::remove_if(cities.begin(), cities.end(), [citiesTerritory](const shrTile& tileCity) {
+            std::remove_if(cities.begin(), cities.end(), [&citiesTerritory](const shrTile& tileCity) {
                     return std::find(citiesTerritory->begin() + 1, citiesTerritory->end(), tileCity) != citiesTerritory->end();
                 }),
             cities.end()
         );
+
         // empty all the vectors
         frontiers->clear();
         std::for_each(territory->begin(),territory->end(),[](const shrTile& tile){tile->set_coin_taken(false);});
@@ -1179,7 +1204,7 @@ shrTerrain Game::compute_highlight_related_money(int index, const shrTerrain& re
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    std::string mapName = "./maps/test_map_1.txt";
+    std::string mapName = "./maps/test_bandit_bug.txt";
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         std::cout << "Loading the map...";
@@ -1233,13 +1258,12 @@ void Game::run_game_loop(){
         // Process the click from a mouse
         int index = get_index_click(click, _widthGrid, _heightGrid);
         // If a click has happened => update click memory
+
+        click_computing(index, relatedNeighbours, frontier);
         if(index >= VALID_CLICK_LOWER && ((*_terrain)[index]->get_unit_type() == UT::CITY || (*_terrain)[index]->get_unit_type() == UT::CAMP) ) {
             std::cout << " gold in stock : " << +(*_terrain)[index]->get_unit()->get_gold() << std::endl;
             std::cout << "territory infos, coin stock :" << _coinStock << "nb_tiles : " << relatedNeighbours->size() << " nb bandits :" << _nbBandits << " total upkeep : " << _totalUpkeep << std::endl; 
         }
-
-        click_computing(index, relatedNeighbours, frontier);
-        
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
         // Clear the renderer with the color of the ocean

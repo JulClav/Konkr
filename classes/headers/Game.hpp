@@ -217,7 +217,7 @@ class Game
         int get_total_upkeep() const { return _totalUpkeep; }
         void increase_total_upkeep(int upkeepToAdd) { _totalUpkeep += upkeepToAdd; }
 
-        inline bool rebelling_condition_met(int golds,int land_size,int nb_bandits,int upkeep) const { return (golds+land_size) < (nb_bandits+ upkeep); }
+        inline bool rebelling_condition_met(int golds,int land_size,int nb_bandits,int upkeep) const { return (golds+land_size) < (nb_bandits + upkeep); }
 
         void update_territory_infos(const shrTile& tile);
 

@@ -7,4 +7,4 @@ nE    nE    nE    nE    aH    aP    aF
    cP    cP    o     bE    aE    aE    aE
 cE    cE  cE    bP    dH    dE  dC42G
    cE    cC300G    cE    bC50G  dP    dE    dF
-cT    cE    cE    bE    dE    dT    cC10G
+cT    cE    cE    bE    dE    cK    cC50G
