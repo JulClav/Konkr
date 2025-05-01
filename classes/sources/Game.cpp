@@ -1192,6 +1192,7 @@ void Game::run_game_loop(){
 
         // Process the inputs with the SDL wrapper
         auto [gameLoopRun, click, mousePos, newTurn, rewind] = _sdlWrapper->process_input(std::move(boxDetection), _dragDropUnit, _coinStock);
+        _gameLoop = gameLoopRun;
 
         if(newTurn){
             reset_drag_drop();
@@ -1238,7 +1239,7 @@ void Game::run_game_loop(){
         _boxToDetect = _sdlWrapper->draw_huds(
             _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0), 
             _coinStock, relatedNeighbours->size()-get_nb_bandits()-_totalUpkeep, isFinal
-
+        );
         _sdlWrapper->draw_drag_drop_unit(_dragDropUnit, mousePos);
 
         // Update the renderer
