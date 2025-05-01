@@ -1042,7 +1042,7 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
         }
 
         // We continue by handle a normal click behaviour here without a unit to move
-        if(index >= VALID_CLICK_LOWER && ((*_terrain)[index]->get_connected() || (*_terrain)[index]->get_color() == NO_LAND)){
+        if(index >= VALID_CLICK_LOWER){
                    
             shrTile clickedTile = (*_terrain)[index];
             // Test if we are in a tile of the current player -> useful because get connected is true only if we are in a tile for this turn ?
@@ -1064,6 +1064,7 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                     compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
                 }
             } 
+
             // If we are outside the land of the current player, test if need to clear a shopping unit 
             else if(_dragDropUnit->cost){
                 if((std::find(frontier->begin(), frontier->end(), clickedTile) == frontier->end())){
