@@ -100,7 +100,7 @@ class SdlWrapper{
 
         std::shared_ptr<std::vector<std::unique_ptr<Box>>> draw_huds(
             std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
-            bool drawStatHud, int coinStock, int totalUpKeep
+            bool drawStatHud, int coinStock, int totalUpKeep, std::shared_ptr<Player> winner
         );
 
         int draw_drag_drop_unit(std::shared_ptr<ShoppingUnit> shoppingUnit, iPoint mousePos){

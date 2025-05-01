@@ -28,6 +28,7 @@ SdlWrapper::SdlWrapper(uint width, uint height){
         {HUD_BORDER, {221,186,127}},
         {HUD_BACK_BRIGHT, {244,228,212}},
         {HUD_BACK_DARK, {143,121,83}},
+        {HUD_BUTTON, {218, 175, 108}},
         {NO_LAND, {75,50,52}},
         {NO_LAND_HIGHLIGHT, {75,50,52}},
         {COLOR1, {0,142,0}}, // GREEN
@@ -82,7 +83,7 @@ void SdlWrapper::init_window(int8_t nbOfPlayer){
 
 std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
-    bool drawStatHud, int coinStock, int totalUpKeep
+    bool drawStatHud, int coinStock, int totalUpKeep, std::shared_ptr<Player> winner
 )
 {   
     int8_t nbPlayers = playerHelper->get_nb_players();
@@ -159,6 +160,17 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     // Terrain pourcentage bar
     _hudHelper->draw_pourcentage_bar(nbPlayers, std::move(pourcentage));
 
+    // If we have a winner, draw the end game
+    if(winner != nullptr){
+        _hudHelper->draw_rounded_rect(0, 0, _screenWidth, _screenHeight, 1, (*_colorsUtils)[WHITE_COLOR], 100);
+        _hudHelper->draw_end_game(detectBoxes, winner, playerHelper->get_num_turn()+1);
+
+        std::unique_ptr<Box> ignoreBox = std::make_unique<Box>();
+        ignoreBox->name = IGNORE;
+        ignoreBox->coords = {(i16Point){0, 0}, (i16Point){static_cast<int16_t>(_screenWidth), static_cast<int16_t>(_screenHeight)}};
+        detectBoxes->push_back(std::move(ignoreBox));
+    }
+
     return detectBoxes;
 }
 
@@ -195,6 +207,7 @@ std::tuple<bool, iPoint, iPoint, bool, bool> SdlWrapper::process_input(
     bool newTurn = false;
     bool rewind = false;
     bool gameLoopRun;
+    bool endGame = false;
 
     SDL_Event event;
     iPoint mousePos;
@@ -240,6 +253,9 @@ std::tuple<bool, iPoint, iPoint, bool, bool> SdlWrapper::process_input(
                             break;
                         case SHOP_TOWER:{
                             lambda_create_shopping_unit(shoppingUnit, "tower", __UNIT_TOWER_COST);
+                            break;
+                        case QUIT_BUTTON:
+                            gameLoopRun = false;
                             break;
                         }
                         default:

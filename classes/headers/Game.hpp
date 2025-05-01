@@ -248,6 +248,8 @@ class Game
         void click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontier);
 
         void shopping_unit(shrTerrain citiesHall);
+
+        std::shared_ptr<Player> check_if_end_game();
         
     public:
         /// @brief Constructor of the class

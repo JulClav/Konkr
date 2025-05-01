@@ -14,6 +14,7 @@
 #include "PlayerHelper.hpp"
 #include "FontHershey.hpp"
 #include "Huds.hpp"
+#include "PlayerHelper.hpp"
 
 #define __SHOP_SPACE_BETWEEN_UNIT 10
 #define __SHOP_ALPHA_UNAVAILABLE_UNIT 50
@@ -55,6 +56,10 @@ class HudHelper{
             const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
             std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep
         );
+
+        void draw_end_game(const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, std::shared_ptr<Player> winner, int numberOfTurn);
+
+        std::unique_ptr<Box> draw_quit_button();
 
         void change_status(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
@@ -109,6 +114,10 @@ class HudHelper{
         // Shop
         i16Point _sizeShop = {_sizeCityStat.x,static_cast<int16_t>(_sizeCityStat.y+60)};
         i16Point _centerShop;
+
+        // End game
+        i16Point _sizeEndGame = {400, 250};
+        i16Point _centerEndGame;
 
         void draw_shop_items(
             const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock

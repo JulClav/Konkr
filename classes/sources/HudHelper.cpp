@@ -53,6 +53,14 @@ HudHelper::HudHelper(
 
                 (*_hudStatus)[index] = std::make_unique<Hud>(false, _centerPourcentageBar-_sizePourcentageBar/2);
                 break;
+            case END_GAME:{
+                _centerEndGame = {static_cast<int16_t>(widthW/2), static_cast<int16_t>(heightW/2)};
+                (*_hudStatus)[index] = std::make_unique<Hud>(false, _centerEndGame - _sizeEndGame/2);
+                break;
+            }
+            case QUIT_BUTTON:
+                (*_hudStatus)[index] = std::make_unique<Hud>(false, _centerEndGame + (i16Point){-70, 60});
+                break;
             default:{
                 (*_hudStatus)[index] = std::make_unique<FakeHud>();
                 break;
@@ -168,6 +176,93 @@ void HudHelper::draw_shop_items(
         // Display tex
         _texHelper->display_texture(tex.texName, centerTex, {0.f, 0.f}, 1.f, 1.f, false, 0.f, tex.alpha);
     }
+}
+
+
+std::unique_ptr<Box> HudHelper::draw_quit_button(){
+    i16Point sizeQuitButton = (i16Point){50,50};
+    i16Point topLeftQuitButton= (_centerEndGame + i16Point{0, 50}) - sizeQuitButton;
+
+    return std::move(draw_button("button_next_turn", QUIT_BUTTON, false));
+}
+
+
+void HudHelper::draw_end_game(const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, std::shared_ptr<Player> winner, int numberOfTurn){
+    i16Point topLeftPos = (*_hudStatus)[END_GAME]->get_current_pos();
+
+    // Black border
+    int16_t widthB1  = _blackBorder.x*2 + _brownBorder.x*2 + _sizeEndGame.x;
+    int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y*2 + _sizeEndGame.y;
+    int16_t pxB1 = topLeftPos.x;
+    int16_t pyB1 = topLeftPos.y;
+
+    // Brown border
+    int16_t widthB2  = widthB1 - _blackBorder.x*2;
+    int16_t heightB2 = heightB1 - _blackBorder.y*2;
+    int16_t pxB2 = pxB1 + _blackBorder.y;
+    int16_t pyB2 = pyB1 + _blackBorder.y;
+
+    // Background
+    int16_t widthB3  = widthB2 - _brownBorder.x*2;
+    int16_t heightB3 = heightB2 - _brownBorder.y*2;
+    int16_t pxB3 = pxB2 + _brownBorder.y;
+    int16_t pyB3 = pyB2 + _brownBorder.y;
+
+    draw_rounded_rect(pxB1, pyB1, widthB1, heightB1, _radiusRoundedRect, (*_colorsUtils)[HUD_BLACK], 255);
+    draw_rounded_rect(pxB2, pyB2, widthB2, heightB2, _radiusRoundedRect, (*_colorsUtils)[HUD_BORDER], 255);
+    draw_rounded_rect(pxB3, pyB3, widthB3, heightB3, _radiusRoundedRect, (*_colorsUtils)[HUD_BACK_BRIGHT], 255);
+
+    _fontHelper->write_with_hershey_font(
+        _renderer,
+        _centerEndGame - (i16Point){0, 70},
+        true,
+        "We have a winner !",
+        1.f,
+        2,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
+
+    _fontHelper->write_with_hershey_font(
+        _renderer,
+        _centerEndGame - (i16Point){0, 20},
+        true,
+        "  Bravo to " + winner->get_name() + ", you have won",
+        0.7f,
+        1,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
+
+    _fontHelper->write_with_hershey_font(
+        _renderer,
+        _centerEndGame + (i16Point){0, 15},
+        true,
+        " in " + std::to_string(numberOfTurn) + " turns",
+        0.7f,
+        1,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
+
+    detectBoxes->push_back(draw_quit_button());
+    i16Point posCenterButton = _centerEndGame + (i16Point){0, 85};
+    i16Point sizeText =  {120, 35};
+
+    i16Point topLeft = posCenterButton - sizeText/2;
+
+    draw_rounded_rect(topLeft.x, topLeft.y, sizeText.x, sizeText.y, 1, (*_colorsUtils)[HUD_BUTTON], 255);
+
+    _fontHelper->write_with_hershey_font(
+        _renderer,
+        posCenterButton,
+        true,
+        " QUIT GAME",
+        0.7f,
+        2,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
 }
 
 

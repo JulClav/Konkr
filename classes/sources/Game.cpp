@@ -1137,10 +1137,26 @@ shrTerrain Game::compute_highlight_related_money(const shrTile& tile, const shrT
     return cityIndex;
 }
 
+std::shared_ptr<Player> Game::check_if_end_game(){
+    int8_t konkr = 0;
+    std::shared_ptr<Player> finalPlayer = nullptr;
+    for(int i=0; i < _playerHelper->get_nb_players(); ++i){
+        if(_playerHelper->get_player(i)->get_is_conquered())
+            ++konkr;
+        else
+            finalPlayer = _playerHelper->get_player(i);
+    }
+    
+    if(konkr+1 == _playerHelper->get_nb_players()){
+        return finalPlayer;
+    }
+    return nullptr;
+}
+
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    std::string mapName = "./maps/test_bandit_bug.txt";
+    std::string mapName = "./maps/test_map_1.txt";
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         std::cout << "Loading the map...";
@@ -1176,7 +1192,6 @@ void Game::run_game_loop(){
 
         // Process the inputs with the SDL wrapper
         auto [gameLoopRun, click, mousePos, newTurn, rewind] = _sdlWrapper->process_input(std::move(boxDetection), _dragDropUnit, _coinStock);
-        _gameLoop = gameLoopRun;
 
         if(newTurn){
             reset_drag_drop();
@@ -1214,18 +1229,18 @@ void Game::run_game_loop(){
         else
             _sdlWrapper->set_city_stat_close();
         draw_terrain(_terrain, DRAW_NORMAL, DRAW_FLAT); // Foreground (with colors)
+
+        // Test if we need to end the game
+        std::shared_ptr<Player> isFinal = check_if_end_game();
         
         // Draw HUDs
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
             _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0), 
-            _coinStock, relatedNeighbours->size()-get_nb_bandits()-_totalUpkeep
+            _coinStock, relatedNeighbours->size()-get_nb_bandits()-_totalUpkeep, _playerHelper->get_player(1)
         );
 
-        int cost = _sdlWrapper->draw_drag_drop_unit(_dragDropUnit, mousePos);
-        /*if(cost){
-            std::cout << "Enleves cost " << cost << std::endl;
-        }*/
+        _sdlWrapper->draw_drag_drop_unit(_dragDropUnit, mousePos);
 
         // Update the renderer
         _sdlWrapper->update_renderer();
