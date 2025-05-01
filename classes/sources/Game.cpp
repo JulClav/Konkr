@@ -950,8 +950,7 @@ void Game::drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTer
 void Game::shopping_unit(shrTerrain citiesHall){
     int rest = _dragDropUnit->cost;
     for(const auto& cityHallTile : *citiesHall){
-
-        shrUnit cityHall = cityHallTile->get_unit();
+        std::shared_ptr<UnitCity> cityHall =  std::dynamic_pointer_cast<UnitCity>(cityHallTile->get_unit());
         rest = cityHall->pay_coins(-rest);
 
         if(rest == 0){
@@ -968,6 +967,7 @@ void Game::shopping_unit(shrTerrain citiesHall){
 
 void Game::drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall){
     // New unit for a kingdom
+    shrTerrain cpyCitiesHall = std::make_shared<std::vector<std::shared_ptr<Tile>>>(*citiesHall);
     shopping_unit(citiesHall);
 
     shrUnit newUnit;
@@ -1008,11 +1008,11 @@ void Game::drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrT
         _playerHelper->get_player(targetTile->get_player())->remove_city(targetTile);
     }
 
-    if(!stolenCoins){
-        if((*citiesHall)[0] != nullptr){
-            shrUnit ut = (*citiesHall)[0]->get_unit();
-            ut->set_gold(ut->get_gold()+stolenCoins);
-        }
+    if(stolenCoins){
+        if((*cpyCitiesHall)[0] != nullptr){
+            shrUnit ut = (*cpyCitiesHall)[0]->get_unit();
+            ut->set_gold((ut->get_gold()+stolenCoins));
+        } 
     }
     
     (*_terrain)[targetIndex]->set_unit(newUnit);
@@ -1041,10 +1041,10 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
         }
 
         // We continue by handle a normal click behaviour here without a unit to move
-        if(index >= VALID_CLICK_LOWER && ((*_terrain)[index]->get_connected() || (*_terrain)[index]->get_color() == NO_LAND)){
+        if(index >= VALID_CLICK_LOWER){
                    
             shrTile clickedTile = (*_terrain)[index];
-            // Test if we are in a tile of the current player -> useful because get connected is true only if we are in a tile for this turn ?
+
             if (clickedTile->get_player() == _playerHelper->get_current_player()){
 
                 reset_related_terrain(relatedNeighbours, frontier);
@@ -1053,8 +1053,14 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                 shrUnit unitClicked = clickedTile->get_unit();   
 
                 if(unitClicked != nullptr && !haveWeMoveAUnit){
-                    if(unitClicked->get_type() == UT::SUBJECTS)
+                    if(unitClicked->get_type() == UT::SUBJECTS){
                         drag_drop_handle_and_promotion(index, unitClicked, relatedNeighbours, frontier, clickedTile);
+                    }
+                    else if(unitClicked->get_type() == UT::BANDIT && !citiesHall->empty() && _dragDropUnit->texName != ""){
+                        drag_drop_handle_purchasing(clickedTile, index, relatedNeighbours, frontier, citiesHall);
+                        reset_related_terrain(relatedNeighbours, frontier);
+                        compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
+                    }
                 }
                 // Shopping unit
                 else if(_dragDropUnit->cost && !citiesHall->empty()){
@@ -1063,11 +1069,11 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                     compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
                 }
             } 
+
             // If we are outside the land of the current player, test if need to clear a shopping unit 
             else if(_dragDropUnit->cost){
-                if((std::find(frontier->begin(), frontier->end(), clickedTile) == frontier->end())){
+                if((std::find(frontier->begin(), frontier->end(), clickedTile) == frontier->end()))
                     reset_drag_drop();
-                } 
 
                 // We are in the border land and we have a unit to purchase
                 else{
