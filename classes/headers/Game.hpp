@@ -252,6 +252,9 @@ class Game
         }
 
         void click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontier);
+
+        void shopping_unit(shrTerrain citiesHall);
+        
     public:
         /// @brief Constructor of the class
         Game();

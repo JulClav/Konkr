@@ -527,7 +527,6 @@ void Game::game_update_connections(bool init){
         {
             get_neighbouring_map(city, allPlayerTerritories, allPlayerfrontier);
         }
-        
 
         if(init && player->get_id() == _playerHelper->get_current_player())
         {
@@ -537,7 +536,6 @@ void Game::game_update_connections(bool init){
                 }
             }
         }
-            
     }
 }
 
@@ -571,6 +569,7 @@ std::unique_ptr<std::vector<float>> Game::get_pourcentage_color(){
 
     return std::move(ptrMapPColor);
 }
+
 
 void Game::init_turn() {
     for(const auto& tile : *_terrain)
@@ -986,9 +985,12 @@ void Game::drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTer
         // Promotion of a unit
         if(_dragDropUnit->texName != "tower"){
 
-            if (clickedTile->get_strength() == name_to_strength(_dragDropUnit->texName))
+            if(clickedTile->get_strength() == name_to_strength(_dragDropUnit->texName)){
                 TFactory::upgrade_subject(clickedTile->get_unit());
-            
+                shrTerrain citiesHall = compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
+                shopping_unit(citiesHall);
+            }
+
             reset_drag_drop();
             reset_related_terrain(relatedNeighbours, frontier);
             compute_highlight_related_money((*_terrain)[index], relatedNeighbours, frontier);
@@ -1020,8 +1022,7 @@ void Game::drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTer
 }
 
 
-void Game::drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall){
-    // New unit for a kingdom
+void Game::shopping_unit(shrTerrain citiesHall){
     int rest = _dragDropUnit->cost;
     for(const auto& cityHallTile : *citiesHall){
 
@@ -1034,9 +1035,15 @@ void Game::drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNei
     }
 
     if(rest != 0){
-        std::cerr << "Game::drag_drop_handle_purchasing : We have accept a purchase without the good amount in cities hall" << std::endl;
+        std::cerr << "Game::shopping_unit : We have accept a purchase without the good amount in cities hall" << std::endl;
         exit(1);
     }
+}
+
+
+void Game::drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall){
+    // New unit for a kingdom
+    shopping_unit(citiesHall);
 
     shrUnit newUnit;
 
