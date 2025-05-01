@@ -968,6 +968,7 @@ void Game::shopping_unit(shrTerrain citiesHall){
 
 void Game::drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall){
     // New unit for a kingdom
+    shrTerrain cpyCitiesHall = std::make_shared<std::vector<std::shared_ptr<Tile>>>(*citiesHall);
     shopping_unit(citiesHall);
 
     shrUnit newUnit;
@@ -1008,11 +1009,11 @@ void Game::drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrT
         _playerHelper->get_player(targetTile->get_player())->remove_city(targetTile);
     }
 
-    if(!stolenCoins){
-        if((*citiesHall)[0] != nullptr){
-            shrUnit ut = (*citiesHall)[0]->get_unit();
-            ut->set_gold(ut->get_gold()+stolenCoins);
-        }
+    if(stolenCoins){
+        if((*cpyCitiesHall)[0] != nullptr){
+            shrUnit ut = (*cpyCitiesHall)[0]->get_unit();
+            ut->set_gold((ut->get_gold()+stolenCoins));
+        } 
     }
     
     (*_terrain)[targetIndex]->set_unit(newUnit);
