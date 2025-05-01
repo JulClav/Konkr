@@ -91,12 +91,6 @@ class Game
         /// @return A share pointer of the new object
         shrTile make_tile(ColorEnum color, i16Point numGrid);
 
-        /// @brief Compute the related neighbours of a target tile
-        /// @param relatedNeighbours Reference to a vector of shared tiles to which the related tiles will be added.
-        /// @param frontier Reference to a vector of shared tiles to which the frontier tiles are added.
-        /// @param target Target index of the hexagon in _terrain
-        void compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontier, const shrTile& target);
-
         /// @brief Prepare all tiles in the vector in argument to be highlighted when the next game loop is executed
         /// @param vectorOfTiles vector fo tiles we will set the highlight on
         /// @param value whether highlight should be set to NO_HIGHLIGHT, HIGHLIGHT or MARKER
@@ -199,7 +193,7 @@ class Game
         /// @return the index in the neighbouring vector of the first tile satisfying endCondition
         shrTerrain get_neighbouring_map(shrTile origin, shrTerrain neighbouring, shrTerrain frontier, 
             int range = 0, std::function<bool(const shrTile&)> searchCondition = alwaysFalse, 
-            bool stopOnFind = false, std::optional<int8_t> strengthThreshold = std::nullopt
+            bool stopOnFind = false
         );
 
         /// @brief  detect the closest bandit camp from a given tile
@@ -238,11 +232,11 @@ class Game
             _dragDropUnit->tile = nullptr;
         }
 
-        shrTerrain compute_highlight_related_money(const shrTile& tile, const shrTerrain& relatedNeighbours, const shrTerrain& frontier, std::optional<int8_t> strengthThreshold = std::nullopt);
+        shrTerrain compute_highlight_related_money(const shrTile& tile, const shrTerrain& relatedNeighbours, const shrTerrain& frontier);
 
         void drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTerrain relatedNeighbours, shrTerrain frontier, const shrTile& clickedTile);
 
-        void drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall);
+        void drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall);
 
         void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontier){
             make_highlight(relatedNeighbours, NO_HIGHTLIGHT_VALUE);

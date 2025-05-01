@@ -201,77 +201,6 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawTy
 }
 
 
-void Game::compute_related_neighbours(const std::shared_ptr<vecShrTile>& relatedNeighbours, const std::shared_ptr<vecShrTile>& frontier,const shrTile& target){
-    std::unique_ptr<vecShrTile> candidates = std::make_unique<vecShrTile>();
-    std::unique_ptr<vecShrTile> validated = std::make_unique<vecShrTile>();
-
-    validated->push_back(target);
-    ColorEnum targetColor = target->get_color();
-    target->set_already_seen_gl(true);
-
-    reset_coin_stock();
-    reset_nb_bandits();
-    reset_total_upkeep();
-
-    while(validated->size() != 0){
-        while(validated->size() != 0){
-            shrTile relatedTile = validated->back();
-            validated->pop_back();
-            
-            std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(relatedTile);
-
-            if(neighbours->size() != 0){
-                for(vecShrTile::iterator it = neighbours->begin(); it != neighbours->end(); ++it){
-                    shrTile neighbour = *it;
-                    
-                    if(!neighbour->get_already_seen_gl()){
-                        neighbour->set_already_seen_gl(true);
-                        candidates->push_back(neighbour);
-                    }
-                }
-            }
-            /// based on the UT on the till we update info on the whole connexe territory
-            UT utType = relatedTile->get_unit_type();
-            if( utType == UT::BANDIT) {
-                increase_nb_bandits();
-                /// if not used anywhere else juste increase the total upkeep by 1 unit
-            } else if (utType == UT::TOWER || utType == UT::SUBJECTS) {
-                increase_total_upkeep(relatedTile->get_unit()->get_upkeep());
-            } else if (utType == UT::CITY) {
-                increase_coin_stock(relatedTile->get_unit()->get_gold());
-            }
-
-            relatedNeighbours->push_back(relatedTile);
-            relatedTile->set_connected(true);
-        }
-
-        while(candidates->size() != 0){
-            shrTile candidatesTile = candidates->back();
-            candidates->pop_back();
-
-            if(candidatesTile->get_color() == targetColor){
-                validated->push_back(candidatesTile);
-            } else if (candidatesTile->get_type() != TT::SCENERY) { // if error arise at some point add TT::EMPTY but should never be met normally   
-                frontier->push_back(candidatesTile);
-            }
-        }
-    }
-
-    bool rebelling = (get_coin_stock() + relatedNeighbours->size() - get_nb_bandits()) < get_total_upkeep() ;
-
-    std::for_each(relatedNeighbours->begin(),relatedNeighbours->end(), [&rebelling](const shrTile& tile){
-        tile->set_already_seen_gl(false);
-        if(tile->get_unit_type() == UT::SUBJECTS)
-        {
-            tile->get_unit()->set_rebelling(rebelling);
-        }
-    });
-    std::for_each(frontier->begin(),frontier->end(), [](const shrTile& tile){
-        tile->set_already_seen_gl(false);
-    });
-
-}
-
 std::shared_ptr<Tile> Game::closest_city(const std::shared_ptr<vecShrTile>& compoConnexe) {
     auto tile_c = std::find_if(compoConnexe->begin(), compoConnexe->end(),
             [](const std::shared_ptr<Tile>& tile_ptr) {
@@ -352,9 +281,7 @@ bool Game::move_unit(const shrTile& src, int destIndex, const std::shared_ptr<ve
     if(!movingUnit->get_move())
         return false;
 
-    std::cout << "player" << std::endl;
     PlayersEnum srcPlayer = src->get_player();
-    std::cout << "player1" << std::endl;
     PlayersEnum destPlayer = dest->get_player();
     // moving on a tile of your territory
     if( srcPlayer == destPlayer)
@@ -684,7 +611,7 @@ shrTile Game::closest_camp(shrTile tile){
 shrTerrain Game::get_neighbouring_map(
     shrTile origin, shrTerrain neighbouring, shrTerrain frontier, 
     int range, std::function<bool(const shrTile&)> searchCondition, 
-    bool stopOnFind, std::optional<int8_t> strengthThreshold
+    bool stopOnFind
 ){
     // if range is 0 we go over the whole map
     if(range == 0)
@@ -754,9 +681,7 @@ shrTerrain Game::get_neighbouring_map(
     }
 
     bool rebelling = rebelling_condition_met(get_coin_stock(),neighbouring->size(),get_nb_bandits(),get_total_upkeep());
-    if(rebelling){
-        std::cout << " player rebelling : " << (*neighbouring->begin())->get_player() << std::endl; 
-    }
+
     for(const shrTile& tile : *neighbouring) {
         tile->set_already_seen_gl(false);
         if(tile->get_unit_type() == UT::SUBJECTS)
@@ -1041,7 +966,7 @@ void Game::shopping_unit(shrTerrain citiesHall){
 }
 
 
-void Game::drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall){
+void Game::drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall){
     // New unit for a kingdom
     shopping_unit(citiesHall);
 
@@ -1065,37 +990,34 @@ void Game::drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNei
     // We desactivate the movement
     else
         newUnit->set_move(false);
+
     
-    if(targetTile->get_unit_type() == UT::CITY){
-        uint16_t stolenCoins = targetTile->get_unit()->get_gold();
+    uint16_t stolenCoins = 0;
+    if(targetTile->get_player() == PlayersEnum::NPC) {
+        if(targetTile->get_unit_type() == UT::CAMP)
+            stolenCoins = targetTile->get_unit()->get_gold();
+        
+        (*_terrain)[targetIndex].reset(new TilePlayer(
+            _playerHelper->get_current_player(),
+            newUnit,
+            targetTile->get_index_grid())
+        );
+    }
+    else if(targetTile->get_unit_type() == UT::CITY){
+        stolenCoins = targetTile->get_unit()->get_gold();
         _playerHelper->get_player(targetTile->get_player())->remove_city(targetTile);
+    }
 
-
-        shrTile validTilePlayer = nullptr;
-        std::unique_ptr<vecShrTile> neighbours = get_6_neighbours(targetTile);
-        for(shrTile neighbour : *neighbours){
-            if(static_cast<ColorEnum>(neighbour->get_color()+1) == _playerHelper->get_current_player_color()){
-                validTilePlayer = neighbour;
-                break;
-            }
-        }
-        if(validTilePlayer == nullptr){
-            std::cerr << "Game::drag_drop_handle_purchasing : Error, neighbour is null" << std::endl;
-            exit(1);
-        }
-
-        shrTile closestCity = closest_city(validTilePlayer);
-        if(closestCity != nullptr){
-            shrUnit ut = closestCity->get_unit();
+    if(!stolenCoins){
+        if((*citiesHall)[0] != nullptr){
+            shrUnit ut = (*citiesHall)[0]->get_unit();
             ut->set_gold(ut->get_gold()+stolenCoins);
         }
     }
     
-    targetTile->set_unit(newUnit);
+    (*_terrain)[targetIndex]->set_unit(newUnit);
 
     reset_drag_drop();
-    reset_related_terrain(relatedNeighbours, frontier);
-    compute_highlight_related_money(targetTile, relatedNeighbours, frontier);
 }
 
 
@@ -1126,11 +1048,8 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
             if (clickedTile->get_player() == _playerHelper->get_current_player()){
 
                 reset_related_terrain(relatedNeighbours, frontier);
-
-                shrTerrain citiesHall = ((_dragDropUnit->texName != "") ?
-                    compute_highlight_related_money(clickedTile, relatedNeighbours, frontier, name_to_strength(_dragDropUnit->texName)) 
-                    : compute_highlight_related_money(clickedTile, relatedNeighbours, frontier)
-                );
+                shrTerrain citiesHall = compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
+                
                 shrUnit unitClicked = clickedTile->get_unit();   
 
                 if(unitClicked != nullptr && !haveWeMoveAUnit){
@@ -1139,7 +1058,9 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                 }
                 // Shopping unit
                 else if(_dragDropUnit->cost && !citiesHall->empty()){
-                    drag_drop_handle_purchasing(clickedTile, relatedNeighbours, frontier, citiesHall);
+                    drag_drop_handle_purchasing(clickedTile, index, relatedNeighbours, frontier, citiesHall);
+                    reset_related_terrain(relatedNeighbours, frontier);
+                    compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
                 }
             } 
             // If we are outside the land of the current player, test if need to clear a shopping unit 
@@ -1151,18 +1072,34 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                 // We are in the border land and we have a unit to purchase
                 else{
                     if(strongest_neighbour(clickedTile) < name_to_strength(_dragDropUnit->texName) || _dragDropUnit->texName == "hero"){
+                        shrTile validNeigbour;
+                        shrTerrain neighbours = get_6_neighbours(clickedTile);
+                        for(shrTile neighbour: (*neighbours)){
+                            if(static_cast<ColorEnum>(neighbour->get_color()+1) == _playerHelper->get_current_player_color()){
+                                validNeigbour = neighbour;
+                                break;
+                            }
+                        }
+
+                        if(validNeigbour == nullptr){
+                            std::cerr << "Game::click_computing : there isn't a current player tile around the defending tile." << std::endl;
+                            exit(1);
+                        }
+
+
                         reset_related_terrain(relatedNeighbours, frontier);
-                        shrTerrain citiesHall = compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
+                        shrTerrain citiesHall = compute_highlight_related_money(validNeigbour, relatedNeighbours, frontier);
 
-                        ColorEnum oldColor = clickedTile->get_color();
-                        clickedTile->set_color(static_cast<ColorEnum>(_playerHelper->get_current_player_color()-1));
-
+                    
                         std::cout << _playerHelper->get_current_player() << std::endl;
-                        drag_drop_handle_purchasing(clickedTile, relatedNeighbours, frontier, citiesHall);
+
+                        drag_drop_handle_purchasing(clickedTile, index, relatedNeighbours, frontier, citiesHall);
+                        shrTile clickedTile = (*_terrain)[index];
                         clickedTile->get_unit()->set_move(false);
                         clickedTile->set_connected(true);
                         clickedTile->set_player(static_cast<PlayersEnum>(_playerHelper->get_current_player()));
-
+                        clickedTile->set_color(static_cast<ColorEnum>(_playerHelper->get_current_player_color()-1));
+                        
                         // We want to recalculate the highlight of lands
                         reset_related_terrain(relatedNeighbours, frontier);
                         compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
@@ -1185,12 +1122,10 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
 }
 
 
-shrTerrain Game::compute_highlight_related_money(const shrTile& tile, const shrTerrain& relatedNeighbours, const shrTerrain& frontier, std::optional<int8_t> strengthThreshold){
+shrTerrain Game::compute_highlight_related_money(const shrTile& tile, const shrTerrain& relatedNeighbours, const shrTerrain& frontier){
     shrTerrain cityIndex;
-    if(strengthThreshold.has_value())
-        cityIndex = get_neighbouring_map(tile, relatedNeighbours, frontier, 0, isCity, strengthThreshold.value());
-    else
-        cityIndex = get_neighbouring_map(tile, relatedNeighbours, frontier, 0, isCity);
+
+    cityIndex = get_neighbouring_map(tile, relatedNeighbours, frontier, 0, isCity);
 
     if(!cityIndex->empty())
     {
