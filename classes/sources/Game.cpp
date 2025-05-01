@@ -950,8 +950,7 @@ void Game::drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTer
 void Game::shopping_unit(shrTerrain citiesHall){
     int rest = _dragDropUnit->cost;
     for(const auto& cityHallTile : *citiesHall){
-
-        shrUnit cityHall = cityHallTile->get_unit();
+        std::shared_ptr<UnitCity> cityHall =  std::dynamic_pointer_cast<UnitCity>(cityHallTile->get_unit());
         rest = cityHall->pay_coins(-rest);
 
         if(rest == 0){

@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <string>
+#include <iostream>
 
 #define __UNIT_VILLAGER_COST 10
 #define __UNIT_PIKEMEN_COST 20
@@ -131,13 +132,14 @@ class UnitVault : public Unit {
 
         uint16_t get_gold() const override { return _vault; };
 
-        int pay_coins(int coins = 1) override {
-            _vault += coins; 
-            if(_vault <0){
-                int leftToPay = abs(_vault);
+        int pay_coins(int coins = 1) override {           
+            if(((int)_vault+coins) < 0){
+                int leftToPay = abs(_vault+coins);
                 _vault = 0;
                 return leftToPay;
             }
+
+            _vault += coins; 
             return 0;
         };
 };
