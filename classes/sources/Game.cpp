@@ -1237,8 +1237,7 @@ void Game::run_game_loop(){
         std::unique_ptr<std::vector<float>> colorPourcentage = get_pourcentage_color();
         _boxToDetect = _sdlWrapper->draw_huds(
             _playerHelper, std::move(colorPourcentage), mapName, (relatedNeighbours->size() != 0), 
-            _coinStock, relatedNeighbours->size()-get_nb_bandits()-_totalUpkeep, _playerHelper->get_player(1)
-        );
+            _coinStock, relatedNeighbours->size()-get_nb_bandits()-_totalUpkeep, isFinal
 
         _sdlWrapper->draw_drag_drop_unit(_dragDropUnit, mousePos);
 

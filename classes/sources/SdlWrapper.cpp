@@ -256,6 +256,7 @@ std::tuple<bool, iPoint, iPoint, bool, bool> SdlWrapper::process_input(
                             break;
                         case QUIT_BUTTON:
                             gameLoopRun = false;
+                            return std::make_tuple(gameLoopRun, (iPoint){-1,-1}, mousePos, false, false);
                             break;
                         }
                         default:
