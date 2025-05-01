@@ -761,7 +761,8 @@ void Game::update_money() {
             }
 
             // we either go till all territory tiles coins are distributed among units or all units salaries are paid
-            while(tilesTaken < std::min(_totalUpkeep, static_cast<int>(territory->size())-get_nb_bandits())) {
+            int availablesTiles = std::min(_totalUpkeep, static_cast<int>(territory->size())-get_nb_bandits());
+            while(tilesTaken < availablesTiles) {
                 
                 // explore the next range
                 for(int i = 0; i < unitsWUpkeep->size(); i++ ) {
@@ -793,7 +794,6 @@ void Game::update_money() {
                                             currUnit->pay_coins();
                                             tilesTaken++;
                                         }
-                                        else if(tile->get_unit_type() == UT::BANDIT)
                                         tile->set_coin_taken(true);
                                         
                                     }
@@ -1134,7 +1134,7 @@ shrTerrain Game::compute_highlight_related_money(const shrTile& tile, const shrT
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    std::string mapName = "./maps/test_map_1.txt";
+    std::string mapName = "./maps/test_bandit_bug.txt";
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         std::cout << "Loading the map...";

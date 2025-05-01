@@ -2,9 +2,9 @@
 7
 6
 4
-   aH    aH    aH  aC999G  aE    aH    aF
-aH    aH    aH    aH    aH    aH    aF
-   cE    cE    o     cE    aH    aH    aE
-cE    cP  cP    cE    cE    cE  cE
-   cK    cC50G    cE    cE  cE    cE    cF
-cT    cE    cE    cE    cE    cE    cE
+   cB    cB    cB  cB cB    cB   cB
+cB    cB   cB    cB   cB   cB    cB
+   cB    cB    o     cB    cB    cB   cB
+cB    cB  cB    cB    cB    cB  cB
+   cB    cC50G    cB    cB  cB    cB    cB
+cT    cB    cB    cB    cB    cB    cC50G
