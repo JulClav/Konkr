@@ -1086,12 +1086,8 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                             exit(1);
                         }
 
-
                         reset_related_terrain(relatedNeighbours, frontier);
                         shrTerrain citiesHall = compute_highlight_related_money(validNeigbour, relatedNeighbours, frontier);
-
-                    
-                        std::cout << _playerHelper->get_current_player() << std::endl;
 
                         drag_drop_handle_purchasing(clickedTile, index, relatedNeighbours, frontier, citiesHall);
                         shrTile clickedTile = (*_terrain)[index];
@@ -1101,9 +1097,9 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                         clickedTile->set_color(static_cast<ColorEnum>(_playerHelper->get_current_player_color()-1));
                         
                         // We want to recalculate the highlight of lands
-                        reset_related_terrain(relatedNeighbours, frontier);
-                        compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
                         game_update_connections(false);
+                        reset_related_terrain(relatedNeighbours, frontier);
+                        compute_highlight_related_money(validNeigbour, relatedNeighbours, frontier);
                     }
 
                     // The wanted unit isn't powerful enough
