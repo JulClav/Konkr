@@ -1044,7 +1044,7 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
         if(index >= VALID_CLICK_LOWER){
                    
             shrTile clickedTile = (*_terrain)[index];
-            // Test if we are in a tile of the current player -> useful because get connected is true only if we are in a tile for this turn ?
+
             if (clickedTile->get_player() == _playerHelper->get_current_player()){
 
                 reset_related_terrain(relatedNeighbours, frontier);
@@ -1056,7 +1056,7 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                     if(unitClicked->get_type() == UT::SUBJECTS){
                         drag_drop_handle_and_promotion(index, unitClicked, relatedNeighbours, frontier, clickedTile);
                     }
-                    else if(unitClicked->get_type() == UT::BANDIT && !citiesHall->empty()){
+                    else if(unitClicked->get_type() == UT::BANDIT && !citiesHall->empty() && _dragDropUnit->texName != ""){
                         drag_drop_handle_purchasing(clickedTile, index, relatedNeighbours, frontier, citiesHall);
                         reset_related_terrain(relatedNeighbours, frontier);
                         compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
@@ -1072,9 +1072,8 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
 
             // If we are outside the land of the current player, test if need to clear a shopping unit 
             else if(_dragDropUnit->cost){
-                if((std::find(frontier->begin(), frontier->end(), clickedTile) == frontier->end())){
+                if((std::find(frontier->begin(), frontier->end(), clickedTile) == frontier->end()))
                     reset_drag_drop();
-                } 
 
                 // We are in the border land and we have a unit to purchase
                 else{
