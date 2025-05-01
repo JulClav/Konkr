@@ -42,8 +42,8 @@ class HudHelper{
         ~HudHelper() = default;
 
         void draw_status_hud(
-            std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
-            int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
+            std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes, int8_t nbOfPlayer,
+            std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, int8_t currentPlayer
         );
         
         void draw_rounded_rect(int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha);
@@ -124,6 +124,8 @@ class HudHelper{
         );
 
         void draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep);
+
+        void draw_status_text(std::shared_ptr<Player> currPlayer, int8_t idCurrentPlayer, int16_t topLeftX, int16_t topLeftY, int16_t width, int height);
 };
 
 #endif

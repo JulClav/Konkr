@@ -14,10 +14,7 @@ PlayerHelper::PlayerHelper(int nbOfPlayer,const shrTerrain& terrain){
     for(int i=nbOfPlayer-1; i>=0; --i){
         (*_players)[i] = std::make_shared<Player>(i,(*_players)[(i+1)%nbOfPlayer], terrain);
         (*_players)[i]->set_name("Player"+std::to_string(i+1));
-
-        // (*_players)[i]->set_color(static_cast<ColorEnum>((i*GAP_COLOR_PLAYER)+COLOR1));
-
-        // (*_players)[i]->set_next_player();
+        (*_players)[i]->set_expression("face_smile");
     }
     for( const shrTile& tile : *terrain){
         if(tile->get_unit_type() == UT::CITY)

@@ -417,7 +417,7 @@ void HudHelper::draw_stat_shop_panels(
 
 void HudHelper::draw_status_hud(
     std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes,
-    int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players
+    int8_t nbOfPlayer, std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, int8_t currentPlayer
 ){
     int16_t widthB1  = _blackBorder.x + _brownBorder.x*2 + _sizeHudStatusBar.x;
     int16_t heightB1 = _blackBorder.y*2 + _brownBorder.y + (_sizeHudStatusBar.y+_brownBorder.y)*nbOfPlayer;
@@ -465,6 +465,7 @@ void HudHelper::draw_status_hud(
     for(int id=0; id<players->size(); ++id){
         int16_t pyHud = pyB1 + _blackBorder.y + id*(_sizeHudStatusBar.y+_brownBorder.y) + _brownBorder.y;
         draw_rounded_rect(pxHud, pyHud, _sizeHudStatusBar.x, _sizeHudStatusBar.y, _radiusRoundedRect, color, 255);
+        draw_status_text((*players)[id], currentPlayer, pxHud, pyHud, _sizeHudStatusBar.x, _sizeHudStatusBar.y);
     }
 
     // Close/Open detection box button
@@ -482,6 +483,71 @@ void HudHelper::draw_status_hud(
     ignoreBox->coords = {topLeftStatus, topLeftStatus + (i16Point){widthB1, heightB1}};
     detectBoxes->push_back(std::move(ignoreBox));
 }
+
+
+void HudHelper::draw_status_text(std::shared_ptr<Player> player, int8_t idCurrentPlayer, int16_t topLeftX, int16_t topLeftY, int16_t width, int height){
+    // Draw circle
+    std::vector<uint8_t> color = (*_colorsUtils)[HUD_BLACK];
+    int16_t sizeCircle = 20;
+    i16Point centerCircle = (i16Point){static_cast<int16_t>(topLeftX+15), static_cast<int16_t>(topLeftY+20)} + (sizeCircle/2);
+    filledCircleRGBA(_renderer.get(), centerCircle.x, centerCircle.y, sizeCircle, color[0], color[1], color[2], 255);
+    color = (*_colorsUtils)[player->get_color()];
+    int16_t sizeBorderCircle = 1;
+    filledCircleRGBA(_renderer.get(), centerCircle.x, centerCircle.y, sizeCircle-sizeBorderCircle*2, color[0], color[1], color[2], 255);
+
+    // Draw emoji
+    i16Point sizeTex = _texHelper->get_size_texture(player->get_expression());
+    _texHelper->display_texture(
+        player->get_expression(),
+        centerCircle - sizeTex,
+        {1.f, 1.f}, 1.f, 1.f,
+        false, 0.f
+    );
+
+    // Draw name
+    _fontHelper->write_with_hershey_font(
+        _renderer,
+        (i16Point){static_cast<int16_t>(topLeftX+55), static_cast<int16_t>(topLeftY+20)},
+        false,
+        player->get_name(),
+        0.7f,
+        1,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
+    
+    // Draw nb citiers
+    i16Point centerCityIcon = centerCircle + (i16Point){0, 40};
+    sizeTex = _texHelper->get_size_texture("city_hall_lvl1");
+    _texHelper->display_texture(
+        "city_hall_lvl1",
+        centerCityIcon - sizeTex/2,
+        {1.f, 1.f}, 0.6f, 0.6f,
+        false, 0.f
+    );
+
+    _fontHelper->write_with_hershey_font(
+        _renderer,
+        centerCityIcon - sizeTex/2 + (i16Point){static_cast<int16_t>(sizeTex.x*1.25f), 18},
+        false,
+        "x" + std::to_string(player->get_cities()->size()),
+        0.4f,
+        2,
+        (*_colorsUtils)[HUD_BLACK],
+        255
+    );
+
+    // Draw turn button
+    if(player->get_id() == idCurrentPlayer)
+        _texHelper->display_texture(
+            "playing_icon",
+            (i16Point){topLeftX, topLeftY} + (i16Point){width+10, 60}/2,
+            {1.f, 1.f}, 0.5f, 0.5f,
+            false, 0.f
+        );
+}
+    
+
 
 void HudHelper::draw_rounded_rect(int16_t px, int16_t py, int16_t width, int16_t height, int8_t radius, std::vector<uint8_t> color, int8_t alpha){
     roundedBoxRGBA(
