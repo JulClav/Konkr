@@ -1054,8 +1054,14 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                 shrUnit unitClicked = clickedTile->get_unit();   
 
                 if(unitClicked != nullptr && !haveWeMoveAUnit){
-                    if(unitClicked->get_type() == UT::SUBJECTS)
+                    if(unitClicked->get_type() == UT::SUBJECTS){
                         drag_drop_handle_and_promotion(index, unitClicked, relatedNeighbours, frontier, clickedTile);
+                    }
+                    else if(unitClicked->get_type() == UT::BANDIT && !citiesHall->empty()){
+                        drag_drop_handle_purchasing(clickedTile, index, relatedNeighbours, frontier, citiesHall);
+                        reset_related_terrain(relatedNeighbours, frontier);
+                        compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
+                    }
                 }
                 // Shopping unit
                 else if(_dragDropUnit->cost && !citiesHall->empty()){
