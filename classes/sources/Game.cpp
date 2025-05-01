@@ -1085,9 +1085,7 @@ void Game::drag_drop_handle_purchasing(shrTile targetTile, shrTerrain relatedNei
     }
     
     targetTile->set_unit(newUnit);
-    if(targetTile->get_unit() == nullptr){
-        std::cout << "pk" << std::endl;
-    }
+
     reset_drag_drop();
     reset_related_terrain(relatedNeighbours, frontier);
     compute_highlight_related_money(targetTile, relatedNeighbours, frontier);
@@ -1149,13 +1147,14 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
                         reset_related_terrain(relatedNeighbours, frontier);
                         shrTerrain citiesHall = compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
 
+                        ColorEnum oldColor = clickedTile->get_color();
                         clickedTile->set_color(static_cast<ColorEnum>(_playerHelper->get_current_player_color()-1));
-                        clickedTile->set_player(static_cast<PlayersEnum>(_playerHelper->get_current_player()));
 
                         std::cout << _playerHelper->get_current_player() << std::endl;
                         drag_drop_handle_purchasing(clickedTile, relatedNeighbours, frontier, citiesHall);
                         clickedTile->get_unit()->set_move(false);
                         clickedTile->set_connected(true);
+                        clickedTile->set_player(static_cast<PlayersEnum>(_playerHelper->get_current_player()));
 
                         // We want to recalculate the highlight of lands
                         reset_related_terrain(relatedNeighbours, frontier);
