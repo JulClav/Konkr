@@ -88,7 +88,7 @@ void TextureHelper::display_texture(
 
 void TextureHelper::display_coin_stack(i16Point pos, bool posIsCenter, 
     int number, float wFactor, float hFactor, 
-    bool affectedByZoom, float zoomFactor
+    bool affectedByZoom, std::optional<float> zoomFactor, std::optional<float> yZoomFactor
 ){
     i16Point bottomCenterStack;
     i16Point sizeTex = get_size_texture("coin");
@@ -98,15 +98,19 @@ void TextureHelper::display_coin_stack(i16Point pos, bool posIsCenter,
     if(posIsCenter)
         bottomCenterStack = pos + (i16Point){0,static_cast<int16_t>(sizeStack.y/2)};
     else{
-        bottomCenterStack = pos + (i16Point){static_cast<int16_t>(sizeStack.x/2),sizeStack.y};
+        bottomCenterStack = pos;
     }
+
+    float baseFactor = 1.f;
+    if(!yZoomFactor.has_value())
+        baseFactor = 0.4;
 
     for(int i=1; i<=number;i++){
         display_texture(
             "coin", 
-            bottomCenterStack - (i16Point){0,static_cast<int16_t>(sizeTex.y/2*i)}, 
+            bottomCenterStack - (i16Point){0, static_cast<int16_t>(sizeTex.y*baseFactor*yZoomFactor.value_or(1.f)*i)}, 
             {0.f,0.f}, wFactor, hFactor,
-            affectedByZoom, zoomFactor
+            affectedByZoom, zoomFactor.value_or(1.f)
         );
     }
 }

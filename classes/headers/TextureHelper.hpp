@@ -38,7 +38,7 @@ class TextureHelper{
 
         void display_coin_stack(i16Point pos, bool posIsCenter, 
             int number, float wFactor, float hFactor, 
-            bool affectedByZoom, float zoomFactor
+            bool affectedByZoom, std::optional<float> zoomFactor = std::nullopt, std::optional<float> yZoomFactor = std::nullopt
         );
 
     private:

@@ -54,6 +54,34 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
             uint8_t lvlCityHall = 1;
             uint16_t treasury = std::dynamic_pointer_cast<UnitVault>(unit)->get_gold();
             float sizeCityHall = 0.8;
+            
+            int rest = treasury;
+
+            auto lambda_draw_stack_coin = [this, &rest, centroid](int threshold, i16Point offset){
+                if(rest > 0){
+                    int coinToDraw;
+
+                    coinToDraw = std::min(threshold, rest);
+                    rest -= coinToDraw;
+    
+                    _texHelper->display_coin_stack(centroid + offset, false, coinToDraw, 0.7f, 0.7f, true, 0.f, 0.2f);
+                }
+            };
+
+            int16_t base = +(*_rayHexagon)*0.1f;
+            int16_t offset1 = (*_rayHexagon)*0.2f;
+            int16_t offset2 = (*_rayHexagon)*0.3f;
+            int16_t offset3 = (*_rayHexagon)*0.4f;
+            
+            if(treasury > 3+8+17+10)
+                lambda_draw_stack_coin(23, {0, base-offset2});
+            if(treasury > 3+8+17)
+                lambda_draw_stack_coin(17, {offset1, base-offset3});
+            if(treasury > 3+8)
+                lambda_draw_stack_coin(10, {-offset1-base, base-offset1});
+            if(treasury > 3)
+                lambda_draw_stack_coin(8, {offset2, base-offset2});
+            lambda_draw_stack_coin(3, {-offset3-base, base-offset1/2});         
 
             if(treasury >= __UNIT_PIKEMEN_COST){
                 lvlCityHall += 1; 
@@ -67,6 +95,7 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
                 lvlCityHall += 1; 
                 sizeCityHall -= 0.08;
             }
+            
             _texHelper->display_texture("city_hall_lvl"+std::to_string(lvlCityHall), centroid, {0,-0.15f}, sizeCityHall, sizeCityHall, true, 0.55f);
             break;
         }

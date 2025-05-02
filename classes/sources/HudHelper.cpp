@@ -169,7 +169,7 @@ void HudHelper::draw_shop_items(
 
             _texHelper->display_coin_stack(
                 centerText+(i16Point){static_cast<int16_t>(_fontHelper->get_space(' ')*2*textSize),0}, true,
-                2, 0.6, 0.6f, false, 0.f
+                3, 0.6, 0.6f, false
             );
         }
 
@@ -541,7 +541,7 @@ void HudHelper::draw_status_text(std::shared_ptr<Player> player, int8_t idCurren
     if(player->get_id() == idCurrentPlayer)
         _texHelper->display_texture(
             "playing_icon",
-            (i16Point){topLeftX, topLeftY} + (i16Point){width+10, 60}/2,
+            (i16Point){topLeftX, topLeftY} + (i16Point){static_cast<int16_t>(width+10), 60}/2,
             {1.f, 1.f}, 0.5f, 0.5f,
             false, 0.f
         );
