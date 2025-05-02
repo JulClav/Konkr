@@ -5,6 +5,7 @@
 
 #define __ANIM_SPEED 8
 
+/// @brief Name of the HUDs
 enum BoxName{
     STATUS_BAR,
     TURN_BUTTON,
@@ -27,12 +28,14 @@ typedef struct rtn_box{
     BoxName name;
 } Box;
 
+/// @brief Anim axis
 enum Axis{
     X,
     Y
 };
 
 
+/// @brief Represent a inexistent hud (a mock)
 class FakeHud{
     public:
         FakeHud(){};
@@ -46,6 +49,7 @@ class FakeHud{
 };
 
 
+/// @brief Represent a static hud
 class Hud : public FakeHud{
     public:
         Hud(bool statusOpenClose, i16Point topLeftPos)
@@ -54,7 +58,7 @@ class Hud : public FakeHud{
         FakeHud()
         {}
         ~Hud() = default;
-        
+
         virtual i16Point get_current_pos() override {return _topLeftPos;}
         virtual bool get_status_anim() override {return false;}
         virtual bool get_status() override {return _statusOpenClose;}
@@ -67,6 +71,7 @@ class Hud : public FakeHud{
 };
 
 
+/// @brief Represent a hud that can move
 class HudMoving : public Hud{
     public:
         HudMoving(bool statusOpenClose, bool statusAnimation, Axis axis, i16Point topLeftPosClose, i16Point size)

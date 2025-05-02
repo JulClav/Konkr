@@ -137,7 +137,7 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     detectBoxes->push_back(std::move(_hudHelper->draw_button("button_next_turn", TURN_BUTTON, false)));
 
     // Rewind button
-    detectBoxes->push_back(std::move(_hudHelper->draw_button("button_undo_clickable", REWIND_BUTTON, true)));
+    // detectBoxes->push_back(std::move(_hudHelper->draw_button("button_undo_clickable", REWIND_BUTTON, true)));
 
     // Stats bar
     _hudHelper->draw_stat_shop_panels(

@@ -19,6 +19,7 @@
 #define __SHOP_SPACE_BETWEEN_UNIT 10
 #define __SHOP_ALPHA_UNAVAILABLE_UNIT 50
 
+/// @brief Data of a shopping unit
 typedef struct st_shopTexData{
     std::string texName;
     uint8_t alpha;
@@ -41,6 +42,11 @@ class HudHelper{
         );
         ~HudHelper() = default;
 
+        /// @brief Draw the status animated hud
+        /// @param detectBoxes Vector where we will add a detection box for the close button 
+        /// @param nbOfPlayer Number of players of the game
+        /// @param players Players
+        /// @param currentPlayer Id of the current player
         void draw_status_hud(
             std::shared_ptr<std::vector<std::unique_ptr<Box>>> detectBoxes, int8_t nbOfPlayer,
             std::shared_ptr<std::vector<std::shared_ptr<Player>>> players, int8_t currentPlayer
@@ -50,33 +56,56 @@ class HudHelper{
         
         std::unique_ptr<Box> draw_button(std::string nameTex, BoxName nameBox, bool insertOffset);
 
+        /// @brief Draw the pourcentage bar
+        /// @param nbPlayers Number of players
+        /// @param pourcentage Pourcentage links to each players
         void draw_pourcentage_bar(int8_t nbPlayers, std::unique_ptr<std::vector<float>> pourcentage);
 
+        /// @brief Draw the landscape stat and shopping panel
+        /// @param detectBoxes Vector where we will add a detection box for the close button 
+        /// @param currentPlayer Current player structure
+        /// @param coinStock Stock of the current landscape
+        /// @param totalUpKeep Upkeep need by the units on the current landscape
         void draw_stat_shop_panels(
             const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes,
             std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep
         );
 
+        /// @brief Draw the layout for the end game
+        /// @param detectBoxes Vector where we will add a detection box
+        /// @param winner Winner of the game, can be null
+        /// @param numberOfTurn Number of turn the player won the game
         void draw_end_game(const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, std::shared_ptr<Player> winner, int numberOfTurn);
 
+        /// @brief Draw the quit button
+        /// @return A detection box
         std::unique_ptr<Box> draw_quit_button();
 
+        /// @brief inverse status of the given HUD
+        /// @param name HUD name
         void change_status(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
                 (*_hudStatus)[name]->change_status();
         }
 
+        /// @brief Change status to true of the given HUD
+        /// @param name HUD name
         void change_status_true(BoxName name){
             if(!(*_hudStatus)[name]->get_status_anim())
                 (*_hudStatus)[name]->change_status_true();
         }
 
+        /// @brief Cet the size of a HUD
+        /// @param name HUD name
         i16Point get_size(BoxName name){
             return (*_hudStatus)[name]->get_current_pos();
         }
 
         i16Point get_center_icon(){return _centerIcon;}
 
+        /// @brief Get the animated status of a HUD
+        /// @param name HUD name
+        /// @return If the HUD is in action
         bool get_anim(BoxName name){
             return (*_hudStatus)[name]->get_status_anim();
         }
@@ -119,12 +148,27 @@ class HudHelper{
         i16Point _sizeEndGame = {400, 250};
         i16Point _centerEndGame;
 
+        /// @brief Draw all shopping units
+        /// @param detectBoxes Vector where we will add detection boxes
+        /// @param coinStock Stock of the current landscape 
         void draw_shop_items(
             const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
         );
 
+        /// @brief Draw stat of the city
+        /// @param currentPlayer Current player structure
+        /// @param coinStock Stock of the current landscape
+        /// @param totalUpKeep Upkeep of the current landscape
         void draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinStock, int totalUpKeep);
 
+
+        /// @brief Draw the status hud text
+        /// @param currPlayer A player
+        /// @param idCurrentPlayer Id of the current player of the game
+        /// @param topLeftX Position X
+        /// @param topLeftY Position Y
+        /// @param width
+        /// @param height
         void draw_status_text(std::shared_ptr<Player> currPlayer, int8_t idCurrentPlayer, int16_t topLeftX, int16_t topLeftY, int16_t width, int height);
 };
 

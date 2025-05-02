@@ -1,14 +1,14 @@
 #ifndef FONT_HERSHEY_HPP
 #define FONT_HERSHEY_HPP
 
+#include <limits>
+#include <memory>
+#include "globalInclude.hpp"
+
 #define __ASCII_START_FONT 32
 #define __NB_CARACTERS 95
 #define __NB_COORDS 112
 #define __Y_SIZE_FONT 25
-
-#include <limits>
-#include <memory>
-#include "globalInclude.hpp"
 
 
 /*************************************************************
@@ -18,13 +18,20 @@
 
 *************************************************************/
 
+/// @brief Helper of the SdlWrapper class for draw with SDL2 Hershey vectorial font
 class FontHershey{
     public:
         FontHershey(){}
         ~FontHershey() = default;
 
+        /// @brief Check if the given letter if provided by the font
+        /// @param letter Letter we want to check
+        /// @return A bool if the letter is accepted or not
         bool check_cond(char letter){return letter < __ASCII_START_FONT || letter > __NB_CARACTERS+__ASCII_START_FONT-1;}
 
+        /// @brief Get the points of a given letter
+        /// @param letter Letter
+        /// @return A vector of points that represent the letter
         std::unique_ptr<i8PointVector> get_letter(char letter){
             std::unique_ptr<i8PointVector> points = std::make_unique<i8PointVector>();
             if(check_cond(letter))
@@ -50,6 +57,9 @@ class FontHershey{
             return std::move(points);
         }
         
+        /// @brief Get the space that take a letter with the library
+        /// @param letter Letter
+        /// @return An integer
         int8_t get_space(char letter){
             if(check_cond(letter)){
                 std::cerr << "FontHershey::get_letter : The given letter in argument \"" << letter << "\" isn't provided by the Hershey fonts." << std::endl;
@@ -59,6 +69,9 @@ class FontHershey{
                 return _simplex[letter-__ASCII_START_FONT][1];
         }
 
+        /// @brief Get the points that the letter needed to be draw with the font
+        /// @param letter Letter
+        /// @return A integer
         int8_t get_nb_of_vertex_needed(char letter){
             if(check_cond(letter)){
                 std::cerr << "FontHershey::get_letter : The given letter in argument \"" << letter << "\" isn't provided by the Hershey fonts." << std::endl;
@@ -68,6 +81,16 @@ class FontHershey{
                 return _simplex[letter-__ASCII_START_FONT][0];
         }
 
+        /// @brief Draw a given message with the Hershey font
+        /// @param renderer SDL2 renderer
+        /// @param coords XY Coordinate of where we want to draw the message
+        /// @param isCoordTheCenter If the coords are the center of the top left of the message
+        /// @param message The text we want to render
+        /// @param sizeFactor SizeFactor for the XY size
+        /// @param thickness
+        /// @param color 
+        /// @param alpha 
+        /// @return The size that take the render message with the Hershey font
         i16Point write_with_hershey_font(std::shared_ptr<SDL_Renderer> renderer, i16Point coords, bool isCoordTheCenter, std::string message, float sizeFactor, int thickness, std::vector<uint8_t> color, uint8_t alpha){
             // Compute width of the message
             int16_t widthMessage = 0;

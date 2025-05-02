@@ -61,11 +61,11 @@ class Game
         int _nbBandits = 0;
         int _totalUpkeep = 0;
 
+        /// @brief Pointer to a shopping unit struct that isn't null if there is currently a unit that is been drag and drop
         std::shared_ptr<ShoppingUnit> _dragDropUnit = std::make_shared<ShoppingUnit>();
         
         /// @brief shrTile used for game logic
         shrTile _prevTile = nullptr;
-        //shrTile _currTile = nullptr;
 
         /// @brief Compute the centroid for _terrain of hexagons in the screen space
         void compute_centroid();
@@ -148,6 +148,7 @@ class Game
         /// @brief initiate _playerHelper current player turn
         void init_turn();
 
+        /// @brief Update the money for the current player
         void update_money();
 
         /// @brief update connections of each players cities 
@@ -222,6 +223,7 @@ class Game
         /// @param tile tile used to update
         void update_territory_infos(const shrTile& tile);
 
+        /// @brief Reset the drag and drop attribut _dragDropUnit
         void reset_drag_drop(){
             _dragDropUnit->cost = 0;
             _dragDropUnit->texName = "";
@@ -232,12 +234,32 @@ class Game
             _dragDropUnit->tile = nullptr;
         }
 
+        /// @brief Mark shrTerrain for futur highlight purpose and call update money
+        /// @param tile Tile of the terrain we want to highlight
+        /// @param relatedNeighbours for current player, if selected
+        /// @param frontier for current player, if selected
+        /// @return City hall for the terrain that tile is part
         shrTerrain compute_highlight_related_money(const shrTile& tile, const shrTerrain& relatedNeighbours, const shrTerrain& frontier);
 
+        /// @brief Handle the promotion if a purchasing is asking
+        /// @param index Index of the clicked tile
+        /// @param unitClicked Unit that is on the clicked tile
+        /// @param relatedNeighbours for current player, if selected. Need to have been recalculated before the call of the method
+        /// @param frontier for current player, if selected. Need to have been recalculated before the call of the method
+        /// @param clickedTile Clicked tile
         void drag_drop_handle_and_promotion(int index, shrUnit unitClicked, shrTerrain relatedNeighbours, shrTerrain frontier, const shrTile& clickedTile);
 
+        /// @brief Handle the purchasing in and outside the current player terrain but without a unit on it
+        /// @param targetTile Target tile
+        /// @param targetIndex Tile where the selected unit was
+        /// @param relatedNeighbours for current player, if selected. Need to have been recalculated before the call of the method
+        /// @param frontier for current player, if selected. Need to have been recalculated before the call of the method
+        /// @param citiesHall Cities hall of the current player
         void drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrTerrain relatedNeighbours, shrTerrain frontier, shrTerrain citiesHall);
 
+        /// @brief Clear shrTerrain
+        /// @param relatedNeighbours  for current player, if selected. Will be empty after the call of the function
+        /// @param frontier  for current player, if selected. Will be empty after the call of the function
         void reset_related_terrain(const shrTerrain& relatedNeighbours, const shrTerrain& frontier){
             make_highlight(relatedNeighbours, NO_HIGHTLIGHT_VALUE);
             relatedNeighbours->clear();
@@ -245,10 +267,18 @@ class Game
             frontier->clear();
         }
 
+        /// @brief Handle all the computing system
+        /// @param index Index of the tile clicked
+        /// @param relatedNeighbours for current player, if selected
+        /// @param frontier for current player, if selected
         void click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontier);
 
+        /// @brief Pay a unit
+        /// @param citiesHall Cities hall of the current player 
         void shopping_unit(shrTerrain citiesHall);
 
+        /// @brief Check if we have only 1 player left
+        /// @return Return the winner Player, or nullptr if the game isn't finished yet
         std::shared_ptr<Player> check_if_end_game();
         
     public:

@@ -13,6 +13,7 @@
 
 #define __DARKENRATIO 0.8
 
+/// @brief Enumeration of the states of the status animated hud
 enum CityStatStatus{
     CLOSE,
     NEED_TO_OPEN,
@@ -21,6 +22,7 @@ enum CityStatStatus{
 };
 
 
+/// @brief Structure that represent a unit that is drag and drop from the shop or from a existant tile
 typedef struct rtn_dragDropUnit{
     std::string texName;
     int cost;
@@ -79,6 +81,7 @@ class SdlWrapper{
             //std::cout << (*_animClock) << std::endl;
         }
 
+        /// @brief Go see the documentation of PolyHelper::draw_poly
         void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
             std::unique_ptr<vecShrTile> neighbours, bool strongholdNeighbour,
             std::optional<std::shared_ptr<ShoppingUnit>> optionalShoppingUnit = std::nullopt,
@@ -98,11 +101,24 @@ class SdlWrapper{
         }
 
 
+        /// @brief Call all method that draw an hud
+        /// @param playerHelper Helper for the players structure
+        /// @param pourcentage Vector of the different pourcentage that each players own
+        /// @param mapName Name of the map
+        /// @param drawStatHud Define if the status hud is open
+        /// @param coinStock Stock of the current landscape selected of the current player
+        /// @param totalUpKeep Upkeep needed of the current landscape selected of the current player
+        /// @param winner Winner of the game, can be nullptr if the game isn't finished yet
+        /// @return A vector of box that represent box for click detection
         std::shared_ptr<std::vector<std::unique_ptr<Box>>> draw_huds(
             std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
             bool drawStatHud, int coinStock, int totalUpKeep, std::shared_ptr<Player> winner
         );
 
+        /// @brief Draw the drag drop unit
+        /// @param shoppingUnit A structure that contains all informations needed
+        /// @param mousePos Position of the mouse
+        /// @return Cost of the drag drop unit
         int draw_drag_drop_unit(std::shared_ptr<ShoppingUnit> shoppingUnit, iPoint mousePos){
             if(shoppingUnit->texName != ""){
                 float factorSize = (shoppingUnit->cost)?1.f:0.8f;
@@ -128,7 +144,16 @@ class SdlWrapper{
         /// @brief Update the renderer
         void update_renderer(){SDL_RenderPresent(_renderer.get());}
 
-        /// @brief Processing user inputs
+        /// @brief Process all SDL user inputs
+        /// @param boxDetection A vector of boxes for click detection
+        /// @param shoppingUnit Drag and drop unit 
+        /// @param currentGold Ggold of the current landscape of the current player
+        /// @return A tuple of
+        /// - finishLoopGame
+        /// - Mouse click
+        /// - Mouse position
+        /// - Click on new turn button
+        /// - Click on the rewind button
         std::tuple<bool, iPoint, iPoint, bool, bool> process_input(
             std::unique_ptr<std::vector<std::unique_ptr<Box>>> boxDetection,
             std::shared_ptr<ShoppingUnit> shoppingUnit, int currentGold
