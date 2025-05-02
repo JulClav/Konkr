@@ -39,7 +39,7 @@ class PolyHelper{
         ~PolyHelper() = default;
 
         void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
-            std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours,
+            std::unique_ptr<vecShrTile> neighbours, bool strongholdNeighbour,
             int8_t dragDropUnitStrength, int8_t strongestNeighbourStrength
         );
 
@@ -58,8 +58,6 @@ class PolyHelper{
             i16Point centroid, std::unique_ptr<i16PointVector> verticesConstruct
         );
 
-        void draw_palisade(shrTile targetTile, std::unique_ptr<std::vector<bool>> strongholdNeighbours);
-
         /// @brief Construct an interpolation from two points p1 p2 and a third between each with a displacement orthogonal at the vector from p1 to p2
         /// @param p1 i16Point, origin
         /// @param p2 i16Point, final
@@ -74,6 +72,8 @@ class PolyHelper{
         void draw_poly_vertices(std::unique_ptr<i16PointVector> vertices, std::vector<uint8_t> color, uint8_t alpha);
 
         void draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool turnBandit);
+
+        void draw_shield(i16Point centroid, ColorEnum color);        
 };
 
 #endif

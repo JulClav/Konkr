@@ -190,7 +190,7 @@ void Game::draw_terrain(const std::shared_ptr<vecShrTile>& terrainToDraw, DrawTy
                         typeOfDrawingTile,
                         location,
                         std::move(get_6_neighbours(tile)),
-                        std::move(stronghold_neighbours(tile)),
+                        stronghold_neighbour(tile),
                         maybeDragDropUnit,
                         maybeStrongestNeighbour
                     );

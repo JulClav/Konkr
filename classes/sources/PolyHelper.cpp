@@ -74,14 +74,14 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
             int16_t offset3 = (*_rayHexagon)*0.4f;
             
             if(treasury > 3+8+17+10)
-                lambda_draw_stack_coin(23, {0, base-offset2});
+                lambda_draw_stack_coin(23, {0, static_cast<int16_t>(base-offset2)});
             if(treasury > 3+8+17)
-                lambda_draw_stack_coin(17, {offset1, base-offset3});
+                lambda_draw_stack_coin(17, {offset1, static_cast<int16_t>(base-offset3)});
             if(treasury > 3+8)
-                lambda_draw_stack_coin(10, {-offset1-base, base-offset1});
+                lambda_draw_stack_coin(10, {static_cast<int16_t>(-offset1-base), static_cast<int16_t>(base-offset1)});
             if(treasury > 3)
-                lambda_draw_stack_coin(8, {offset2, base-offset2});
-            lambda_draw_stack_coin(3, {-offset3-base, base-offset1/2});         
+                lambda_draw_stack_coin(8, {offset2, static_cast<int16_t>(base-offset2)});
+            lambda_draw_stack_coin(3, {static_cast<int16_t>(-offset3-base), static_cast<int16_t>(base-offset1/2)});         
 
             if(treasury >= __UNIT_PIKEMEN_COST){
                 lvlCityHall += 1; 
@@ -216,83 +216,23 @@ std::pair<std::unique_ptr<i16PointVector>, std::unique_ptr<vecShrTile>> PolyHelp
 }
 
 
-void PolyHelper::draw_palisade(shrTile targetTile, std::unique_ptr<std::vector<bool>> strongholdNeighbours){
-    auto lambda_tex_palisade_choice = [](uint8_t index){
-        std::string texName;
+void PolyHelper::draw_shield(i16Point centroid, ColorEnum color){
+    int16_t sizeRect = (*_rayHexagon)*0.4f;
+    SDL_Rect rect = {centroid.x - sizeRect/2, centroid.y - sizeRect/2, sizeRect, sizeRect};
+    SDL_SetRenderDrawColor(_renderer.get(), (*_colorsUtils)[color][0], (*_colorsUtils)[color][1], (*_colorsUtils)[color][2], 255);
+    SDL_RenderFillRect(_renderer.get(), &rect);
 
-        switch(index){
-            case 0:
-                texName = "top_palisade";
-                break;
-            case 1:
-                texName = "bottom_palisade";
-                break;
-            case 2:
-                texName = "LT_corner_palisade";
-                break;
-            case 3:
-                texName = "LB_corner_palisade";
-                break;
-            case 4:
-                texName = "RT_corner_palisade";
-                break;
-            case 5:
-                texName = "RB_corner_palisade";
-                break;
-        };
-
-        return texName;
-    };
-
-    auto lambda_draw_stronghold_tex = [this, lambda_tex_palisade_choice, targetTile](int index){
-        _texHelper->display_texture(
-            lambda_tex_palisade_choice(index),
-            targetTile->get_centroid(),
-            {0.f,0.f},
-            1.f,
-            1.f,
-            true,
-            1.2f
-        );
-    };
-
-    // bool strongholfTarget = (*strongholdNeighbours)[6];
-    // if(strongholfTarget){
-    //     // Both neighbours aren't a stronghold
-    //     if(!(*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
-    //         lambda_draw_stronghold_tex(1);
-    //     }
-
-    //     // First neighbour anticlockwise is a stronghold
-    //     else if((*strongholdNeighbours)[5] && !(*strongholdNeighbours)[0]){
-    //         lambda_draw_stronghold_tex(5);
-    //     }
-
-    //     // Second neighbour anticlockwise is a stronghold
-    //     else if((*strongholdNeighbours)[0] && !(*strongholdNeighbours)[5]){
-    //         lambda_draw_stronghold_tex(3);
-    //     }
-    // }
-        
-        // for(int i=0; !strongholdNeighbours->empty(); i++){
-        //     bool strongholdNeighbour = (strongholdNeighbours.get())[i];
-
-        //     if(!i%2)
-        //         _texHelper->display_texture(
-        //             lambda_tex_palisade_choice(i),
-        //             targetTile->get_centroid(),
-        //             {0.f,0.f},
-        //             1.f,
-        //             1.f,
-        //             true,
-        //             1.f
-        //         );
-        // }
+    filledTrigonRGBA(_renderer.get(),
+        centroid.x, centroid.y + sizeRect,  //top
+        centroid.x + sizeRect/2, centroid.y + sizeRect/2, //right
+        centroid.x - sizeRect/2, centroid.y + sizeRect/2, //left
+        (*_colorsUtils)[color][0], (*_colorsUtils)[color][1], (*_colorsUtils)[color][2], 255 //rgba
+    );
 }
 
 
 void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
-    std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours, 
+    std::unique_ptr<vecShrTile> neighbours, bool strongholdNeighbour, 
     int8_t dragDropUnitStrength, int8_t strongestNeighbourStrength
 ){
     bool drawBackground = (location == DRAW_PERSPECTIVE);
@@ -335,7 +275,7 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
 
             if(connectedToCityHall)
                 colorFinal = static_cast<ColorEnum>(color+1);
-
+            
             break;
         }
         case DRAW_BORDER_W:{
@@ -378,9 +318,6 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
     auto [newVertices, pNeighbours] = compute_vertices(std::move(neighbours), drawBackground, color, centroid, std::move(verticesConstruct));
     draw_poly_vertices(std::move(newVertices), (*_colorsUtils)[colorFinal], 255);
 
-    // Draw palisade
-    draw_palisade(tile, std::move(strongholdNeighbours));
-
     // Draw marker            
     if(drawMarker && ((strongestNeighbourStrength < dragDropUnitStrength) || dragDropUnitStrength == 4)){
         _texHelper->display_texture(
@@ -393,6 +330,10 @@ void PolyHelper::draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation loc
             0.9f
         );
     }
+
+    // Draw a shield for protected tile
+    if(strongholdNeighbour)
+        draw_shield(centroid, static_cast<ColorEnum>(color+2));
 
     // Draw units on the hexagon
     std::shared_ptr<Unit> unit = tile->get_unit();

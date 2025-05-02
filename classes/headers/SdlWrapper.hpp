@@ -80,7 +80,7 @@ class SdlWrapper{
         }
 
         void draw_poly(shrTile tile, DrawType drawType, DrawTypeLocation location,
-            std::unique_ptr<vecShrTile> neighbours, std::unique_ptr<std::vector<bool>> strongholdNeighbours,
+            std::unique_ptr<vecShrTile> neighbours, bool strongholdNeighbour,
             std::optional<std::shared_ptr<ShoppingUnit>> optionalShoppingUnit = std::nullopt,
             std::optional<int8_t> optionatStrongestNeighbour = std::nullopt
         ){
@@ -93,7 +93,7 @@ class SdlWrapper{
                         strongestStrength = optionatStrongestNeighbour.value();
                     }
 
-                _polyHelper->draw_poly(tile, drawType, location, std::move(neighbours), std::move(strongholdNeighbours), strength, strongestStrength);
+                _polyHelper->draw_poly(tile, drawType, location, std::move(neighbours), strongholdNeighbour, strength, strongestStrength);
             }
         }
 
