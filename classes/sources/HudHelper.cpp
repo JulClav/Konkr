@@ -188,21 +188,25 @@ std::unique_ptr<Box> HudHelper::draw_quit_button(){
 
 
 void HudHelper::draw_other_city_status(int16_t yRayHexagon){
-    if(std::get<0>(_tupleOppStatusCityData) != nullptr){
-        i16Point centroidCity = std::get<0>(_tupleOppStatusCityData)->get_centroid() - (i16Point){0, static_cast<int16_t>(yRayHexagon)};
-        i16Point topLeft = centroidCity - _sizeOppStatusCity/2;
+    shrTile tile = std::get<0>(_tupleOppStatusCityData);
+    if(tile != nullptr){
+        i16Point centroidCity = std::get<0>(_tupleOppStatusCityData)->get_centroid() + (i16Point){0, static_cast<int16_t>(yRayHexagon/2)};
         
-        draw_rounded_rect(topLeft.x, topLeft.y, _sizeOppStatusCity.x, _sizeOppStatusCity.y,
-            5, (*_colorsUtils)[HUD_BLACK], 150
-        );
+        _texHelper->display_texture("display_city_stat", centroidCity, {0.f, 0.f}, 2.3f, 0.65f, false, 0.6f);
+        
+        int treasury = ((tile->get_unit_type() == UT::CITY)?(std::get<2>(_tupleOppStatusCityData)):(std::get<1>(_tupleOppStatusCityData)));
+        int income = std::get<3>(_tupleOppStatusCityData) - std::get<4>(_tupleOppStatusCityData) - std::get<5>(_tupleOppStatusCityData);
+        std::string sign = (income>=0)?"+":"-";
+        std::string onlyCity = sign + std::to_string(abs(income)) + " -> " + std::to_string(treasury + income);
 
-        i16Point sizeTrigon = {20,15}; // Base, height
-        int16_t sizeDiv2 = static_cast<int16_t>(_sizeOppStatusCity.y/2);
-        filledTrigonRGBA(_renderer.get(),
-            centroidCity.x, centroidCity.y + sizeDiv2 + sizeTrigon.y,  //top
-            centroidCity.x + sizeTrigon.x/2, centroidCity.y + sizeDiv2 +1, //right
-            centroidCity.x - sizeTrigon.x/2, centroidCity.y + sizeDiv2 +1, //left
-            (*_colorsUtils)[HUD_BLACK][0], (*_colorsUtils)[HUD_BLACK][1], (*_colorsUtils)[HUD_BLACK][2], 150 //rgba
+        _fontHelper->write_with_hershey_font(
+            _renderer,
+            centroidCity, true,
+            std::to_string(treasury) + ((tile->get_unit_type() == UT::CITY)?(onlyCity):""),
+            0.4f,
+            1.f,
+            (*_colorsUtils)[HUD_BLACK],
+            255
         );
     }
 }
@@ -294,7 +298,7 @@ void HudHelper::draw_city_stats(std::shared_ptr<Player> currentPlayer, int coinS
     std::string gain = std::to_string(abs(totalUpKeep));
     std::string sign = "";
 
-    if(totalUpKeep > 0)
+    if(totalUpKeep >= 0)
         sign = "+";
     else if(totalUpKeep < 0)
         sign = "-";
