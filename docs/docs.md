@@ -38,6 +38,8 @@ For the creation of a game terrain, the game loads an ASCII file containing all 
 
 - Map editor
 - Menu
+- More visual feedback for strongholds
+- Sound feedback
 
 ## Credits
 
