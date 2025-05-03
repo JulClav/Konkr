@@ -110,6 +110,26 @@ class HudHelper{
             return (*_hudStatus)[name]->get_status_anim();
         }
 
+        /// @brief Update opponent city status informations
+        /// @param cityTile City tile
+        /// @param cityGold Gold of the clicked city
+        /// @param landGold Total gold of the land where the city is (!= cityGold only if we have at least 2 cities)
+        /// @param sizeConnectedLand Size of the number of connected tiles at the city
+        /// @param nbBanditOnLand Number of bandit on the land of the clicked city
+        /// @param totalUpkeep Combines upkeep of all units on the land
+        void set_tuple_data_city(shrTile cityTile, uint16_t cityGold, int landGold, std::size_t sizeConnectedLand, int nbBanditOnLand, int totalUpkeep){
+            _tupleOppStatusCityData = std::make_tuple(cityTile, cityGold, landGold, sizeConnectedLand, nbBanditOnLand, totalUpkeep);
+        }
+
+        /// @brief Reset the data in _tupleOppStatusCityData
+        void reset_tuple_data_city(){
+            if(std::get<0>(_tupleOppStatusCityData) != nullptr)
+                _tupleOppStatusCityData = std::make_tuple(nullptr, 0, 0, 0, 0, 0);
+        }
+
+        /// @brief Draw an hud to display city data (only to use on opponent city of the current player)
+        void draw_other_city_status(int16_t yRayHexagon);
+
     private:
         std::shared_ptr<std::map<enum ColorEnum,std::vector<uint8_t>>> _colorsUtils;
         std::shared_ptr<TextureHelper> _texHelper;
@@ -154,6 +174,10 @@ class HudHelper{
         void draw_shop_items(
             const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, int coinStock
         );
+
+        // Status opponent city
+        i16Point _sizeOppStatusCity = {80, 40};
+        std::tuple<shrTile, uint16_t, int, std::size_t, int, int> _tupleOppStatusCityData = std::make_tuple(nullptr, 0, 0, 0, 0, 0);
 
         /// @brief Draw stat of the city
         /// @param currentPlayer Current player structure

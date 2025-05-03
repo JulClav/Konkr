@@ -100,6 +100,22 @@ class SdlWrapper{
             }
         }
 
+        /// @brief Update opponent city status informations (Use the same name method defines in HudHelper)
+        /// @param cityTile City tile
+        /// @param cityGold Gold of the clicked city
+        /// @param landGold Total gold of the land where the city is (!= cityGold only if we have at least 2 cities)
+        /// @param sizeConnectedLand Size of the number of connected tiles at the city
+        /// @param nbBanditOnLand Number of bandit on the land of the clicked city
+        /// @param totalUpkeep Combines upkeep of all units on the land
+        void set_tuple_data_city(shrTile cityTile, uint16_t cityGold, int landGold, std::size_t sizeConnectedLand, int nbBanditOnLand, int totalUpkeep){
+            _hudHelper->set_tuple_data_city(cityTile, cityGold, landGold, sizeConnectedLand, nbBanditOnLand, totalUpkeep);
+        }
+
+        /// @brief Reset the data in _tupleOppStatusCityData (Use the same name method defines in HudHelper)
+        void reset_tuple_data_city(){
+            _hudHelper->reset_tuple_data_city();
+        }
+
 
         /// @brief Call all method that draw an hud
         /// @param playerHelper Helper for the players structure

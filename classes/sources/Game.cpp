@@ -1016,6 +1016,7 @@ void Game::drag_drop_handle_purchasing(shrTile targetTile, int targetIndex, shrT
 void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain frontier){
     // Test if there is a new click
     if(index != NO_CLICK){
+        _sdlWrapper->reset_tuple_data_city(); // Reset the storage tuple
 
         // Test if we have a unit to move (so we have a previous click on a unit)
         bool haveWeMoveAUnit = false;
@@ -1034,8 +1035,29 @@ void Game::click_computing(int index, shrTerrain relatedNeighbours, shrTerrain f
 
         // We continue by handle a normal click behaviour here without a unit to move
         if(index >= VALID_CLICK_LOWER){
-                   
             shrTile clickedTile = (*_terrain)[index];
+
+            // Status HUD
+            if(clickedTile->get_unit_type() == UT::CITY || clickedTile->get_unit_type() == UT::CAMP){
+                shrTerrain cpyRelatedNeighbours = std::make_shared<vecShrTile>(*relatedNeighbours);
+                shrTerrain cpyFrontier = std::make_shared<vecShrTile>(*frontier);
+                shrTile oldTerrainTile = (relatedNeighbours->size())?((*relatedNeighbours)[0]):nullptr;
+
+                reset_related_terrain(relatedNeighbours, frontier);
+                compute_highlight_related_money(clickedTile, relatedNeighbours, frontier);
+                // std::cout << " gold in stock : " << +clickedTile->get_unit()->get_gold() << std::endl;
+                // std::cout << "territory infos, coin stock :" << _coinStock << "nb_tiles : " << relatedNeighbours->size() << " nb bandits :" << _nbBandits << " total upkeep : " << _totalUpkeep << std::endl; 
+                
+                if(static_cast<ColorEnum>(clickedTile->get_color()+1) != _playerHelper->get_current_player_color()){
+                    _sdlWrapper->set_tuple_data_city(clickedTile, clickedTile->get_unit()->get_gold(), _coinStock, relatedNeighbours->size(), _nbBandits, _totalUpkeep);
+                }
+                reset_related_terrain(relatedNeighbours, frontier);
+
+                if(oldTerrainTile != nullptr)
+                    compute_highlight_related_money(oldTerrainTile, relatedNeighbours, frontier);
+                *relatedNeighbours = *cpyRelatedNeighbours;
+                *frontier = *cpyFrontier;
+            }
 
             if (clickedTile->get_player() == _playerHelper->get_current_player()){
 
@@ -1203,10 +1225,7 @@ void Game::run_game_loop(){
         // If a click has happened => update click memory
 
         click_computing(index, relatedNeighbours, frontier);
-        if(index >= VALID_CLICK_LOWER && ((*_terrain)[index]->get_unit_type() == UT::CITY || (*_terrain)[index]->get_unit_type() == UT::CAMP) ) {
-            std::cout << " gold in stock : " << +(*_terrain)[index]->get_unit()->get_gold() << std::endl;
-            std::cout << "territory infos, coin stock :" << _coinStock << "nb_tiles : " << relatedNeighbours->size() << " nb bandits :" << _nbBandits << " total upkeep : " << _totalUpkeep << std::endl; 
-        }
+        
         // Compute the centroid (dependency of the zoom from the SdlWrapper)
         compute_centroid();
         // Clear the renderer with the color of the ocean

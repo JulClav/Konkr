@@ -187,6 +187,27 @@ std::unique_ptr<Box> HudHelper::draw_quit_button(){
 }
 
 
+void HudHelper::draw_other_city_status(int16_t yRayHexagon){
+    if(std::get<0>(_tupleOppStatusCityData) != nullptr){
+        i16Point centroidCity = std::get<0>(_tupleOppStatusCityData)->get_centroid() - (i16Point){0, static_cast<int16_t>(yRayHexagon)};
+        i16Point topLeft = centroidCity - _sizeOppStatusCity/2;
+        
+        draw_rounded_rect(topLeft.x, topLeft.y, _sizeOppStatusCity.x, _sizeOppStatusCity.y,
+            5, (*_colorsUtils)[HUD_BLACK], 150
+        );
+
+        i16Point sizeTrigon = {20,15}; // Base, height
+        int16_t sizeDiv2 = static_cast<int16_t>(_sizeOppStatusCity.y/2);
+        filledTrigonRGBA(_renderer.get(),
+            centroidCity.x, centroidCity.y + sizeDiv2 + sizeTrigon.y,  //top
+            centroidCity.x + sizeTrigon.x/2, centroidCity.y + sizeDiv2 +1, //right
+            centroidCity.x - sizeTrigon.x/2, centroidCity.y + sizeDiv2 +1, //left
+            (*_colorsUtils)[HUD_BLACK][0], (*_colorsUtils)[HUD_BLACK][1], (*_colorsUtils)[HUD_BLACK][2], 150 //rgba
+        );
+    }
+}
+
+
 void HudHelper::draw_end_game(const std::shared_ptr<std::vector<std::unique_ptr<Box>>>& detectBoxes, std::shared_ptr<Player> winner, int numberOfTurn){
     i16Point topLeftPos = (*_hudStatus)[END_GAME]->get_current_pos();
 

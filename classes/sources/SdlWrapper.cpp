@@ -83,8 +83,7 @@ void SdlWrapper::init_window(int8_t nbOfPlayer){
 
 std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
     std::shared_ptr<PlayerHelper> playerHelper, std::unique_ptr<std::vector<float>> pourcentage, std::string mapName,
-    bool drawStatHud, int coinStock, int totalUpKeep, std::shared_ptr<Player> winner
-)
+    bool drawStatHud, int coinStock, int totalUpKeep, std::shared_ptr<Player> winner)
 {   
     int8_t nbPlayers = playerHelper->get_nb_players();
     std::shared_ptr<std::vector<std::shared_ptr<Player>>> players = playerHelper->get_players();
@@ -159,6 +158,9 @@ std::shared_ptr<std::vector<std::unique_ptr<Box>>> SdlWrapper::draw_huds(
 
     // Terrain pourcentage bar
     _hudHelper->draw_pourcentage_bar(nbPlayers, std::move(pourcentage));
+
+    // Status opponent city
+    _hudHelper->draw_other_city_status((*_rayHexagon));
 
     // If we have a winner, draw the end game
     if(winner != nullptr){
