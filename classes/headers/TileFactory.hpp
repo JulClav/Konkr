@@ -13,6 +13,7 @@
 /// @param coins int encoding number of gold in city or camp units
 /// @return Tile shared pointer
 
+/// @brief Factory for creation of tiles
 class TFactory {
     public: 
     TFactory() = default;

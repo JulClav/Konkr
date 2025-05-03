@@ -4,6 +4,7 @@
 #include "globalInclude.hpp"
 #include "Units.hpp"
 
+/// @brief Type of tile
 enum class TType {
     EMPTY,
     SCENERY,
@@ -11,6 +12,7 @@ enum class TType {
     NPC
 };
 
+/// @brief Enumeration of the players
 enum PlayersEnum {
     PLAYER1,
     PLAYER2,
@@ -19,6 +21,7 @@ enum PlayersEnum {
     NPC,
 };
 
+/// @brief Enumeration of the type of highlighting
 enum HighlightEnum{
     NO_HIGHTLIGHT_VALUE,
     HIGHLIGHT_VALUE,
@@ -61,6 +64,7 @@ class Tile
     public:
         /// @brief Constructor for the Tile class
         /// @param color Color of the tile
+        /// @param index index of the tile in the game hexagonal grid
         Tile(ColorEnum color, i16Point index);
 
         /// @brief copy constructor

@@ -363,14 +363,6 @@ void Game::bandit_move(const shrTile& banditTile){
     }
 }
 
-void Game::temp_init(){
-    std::for_each((*_terrain).begin(),(*_terrain).end(),
-                [](shrTile tile){
-                if(tile->get_unit_type() != UT::EMPTY)
-                    tile->get_unit()->set_move(1);
-            }
-        );  
-}
 
 void Game::overtake(const shrTile& taking, int takenIndex) {
     shrTile targetTile = (*_terrain)[takenIndex];

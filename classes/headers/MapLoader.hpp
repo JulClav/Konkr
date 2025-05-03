@@ -56,7 +56,7 @@ class MapLoader{
 
 
         /// @brief turn a char into string correspondign to TileEnum debug only
-        /// @param tile a char correspondign to a TileEnum type
+        /// @param tile a char corresponding to a TileEnum type
         /// @return a strong indicating tile nature
         static inline const char* TileEnumToString(char tile) {
             switch (tile) {
@@ -73,9 +73,9 @@ class MapLoader{
 
 
 
-        /// @brief turn a char into string correspondign to TileEnum debug purpose only
-        /// @param tile a char correspondign to a TileEnum type
-        /// @return a strong indicating tile nature
+        /// @brief turn a char into string correspondign to UnitType debug purpose only
+        /// @param unit a char corresponding to a unit type
+        /// @return a strong indicating unit nature
         static inline const char* UnitEnumToString(char unit) {
             switch (unit) {
                 case U_EMPTY:    return "Empty";
@@ -108,7 +108,7 @@ class MapLoader{
 
         /// @brief read a line from the filestream
         /// @param map filestream containing infos to load a map
-        /// @return return the line read as a std::string
+        /// @param line The read line from the filestream
         static void read_line(ShrFile map,std::shared_ptr<std::string> line);
 
         /// @brief try to turn the String in a number
@@ -121,7 +121,6 @@ class MapLoader{
 
         /// @brief load the whole grid base on the map file
         /// @param map filestream read to load the map
-        /// @param terrain vector of the Tiles on the map
         /// @param x_size x_size of the map
         /// @param y_size y_size of the map
         /// @param nb_players number of players for this map
@@ -134,6 +133,7 @@ class MapLoader{
         /// the corresponding Tile class.
         /// 
         /// @param line A Tiles data string from the map loading file
+        /// @param nb_players Number of players of the game
         /// @throws LoadTileException If the input string is empty or if expected characters are missing.
         /// @throws ReadNumberException If the coin value is not a valid integer or is out of range.
         /// 

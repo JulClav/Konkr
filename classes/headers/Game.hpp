@@ -96,13 +96,18 @@ class Game
         /// @param value whether highlight should be set to NO_HIGHLIGHT, HIGHLIGHT or MARKER
         void make_highlight(const std::shared_ptr<vecShrTile>& vectorOfTiles, HighlightEnum value);
 
-        /// @brief return the closest city if the tile is connected to one
-        /// @param target tile we want the closest city from
-        /// @return if no city return nullptr, else return the shrTile of the city
+        /// @brief return the closest city of a set of related tiles
+        /// @param relatedNeighbours vector of tiles. Each one should be a neighbour of another one in the vector.
+        /// @return if no city return nullptr, else return a shrTile of cities
         std::shared_ptr<Tile> closest_city(const std::shared_ptr<vecShrTile>& relatedNeighbours);
 
+        /// @brief return the tile of closest city connected to tile
+        /// @param tile tile we want the closest city from
+        /// @return shared_ptr to the closest_city, if no city return nullptr
+        shrTile closest_city(shrTile tile);
+
         /// @brief return the strongest neighbour among neighbour having the same player type than the target tile (including himself)
-        /// @param target the tile we want the strongest neighbour from
+        /// @param currTile the tile we want the strongest neighbour from
         /// @return a int8_t strength value
         int8_t strongest_neighbour(const shrTile& currTile);
 
@@ -124,25 +129,26 @@ class Game
             return std::move(strongholdNeighbours);
         }
 
+        
         /// @brief handle all type of units movements : fusion moving in their 
-        /// @param source the tile's on which the unit is moving 
-        /// @param destination the destination tile of the movement
+        /// @param src Source tile
+        /// @param destIndex Index of the destination tile
+        /// @param connectedTerritory Related neighbours of the source tile
+        /// @param frontier Frontier of the related neighbours. The tile points by destIndex should be in.
         /// @return If the unit has moved, we return true, otherwise false
         bool move_unit(const shrTile& src, int destIndex, const std::shared_ptr<vecShrTile>& connectedTerritory, const std::shared_ptr<vecShrTile>& frontier);
-
-        // void rewind_move_unit(ActionEnum action );
 
         /// @brief if possible make a bandit move to a neighbour tile
         /// @param target the tile on which the bandit stand
         void bandit_move(const shrTile& target);
 
-        void temp_init();
-        
         /// @brief make a tile take over another tile
         /// @param taking the tile taking possession taking should always be a playerTile
-        /// @param taken the tile being taken
-        void overtake(const shrTile& taking ,int takenIndex);
+        /// @param takenIndex index of the taken tile
+        void overtake(const shrTile& taking, int takenIndex);
 
+        /// @brief See all tiles and get the pourcentage of connected tiles for each player
+        /// @return A unique pointer on a vector of pourcentage. The size of the vector depends on the number of players.
         std::unique_ptr<std::vector<float>> get_pourcentage_color();
 
         /// @brief initiate _playerHelper current player turn
@@ -177,11 +183,6 @@ class Game
         /// @param coord i16Point coordinate of a tile on the 2D grid
         /// @return int index of a tile in the map vector
         int coord_to_index(i16Point coord){ return coord.x + coord.y*_widthGrid; }
-
-        /// @brief return the tile of closest city connected to tile
-        /// @param tile tile we want the closest city from
-        /// @return shared_ptr to the closest_city, if no city return nullptr
-        shrTile closest_city(shrTile tile);
 
         /// @brief function handling most of the proximity computing return vector of all neighbouring tiles satisfying search condition
         /// NOTE THAT having frontier as a nullptr construct a neighbouring vector of all the tiles connected from the nearest to the farthest
