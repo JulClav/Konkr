@@ -2,8 +2,8 @@
 7
 6
 4
-   cE    nB    nC100G  aC20G  aK    aE    aF
-nE    nE    nE    nE    aH    aP    aF
+   cE    nB    nC100G  aC20G  aE    aE    aF
+nE    nE    nE    nE    aE    aP    aF
    cP    cP    o     bE    aE    aE    aE
 cE    cE  cE    bP    dH    dE  dC42G
    cE    cC300G    cE    bC50G  dP    dE    dF

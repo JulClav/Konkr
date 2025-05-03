@@ -1,5 +1,5 @@
-#ifndef TILEFACTORY_H
-#define TILEFACTORY_H
+#ifndef TILEFACTORY_HPP
+#define TILEFACTORY_HPP
 
 #include "Units.hpp"
 #include "Tiles.hpp"

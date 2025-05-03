@@ -39,6 +39,37 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
 
     UT object = unit->get_type();
 
+    auto lambda_draw_coins = [this, centroid](uint16_t treasury){
+        int rest = treasury;
+
+        auto lambda_draw_stack_coin = [this, &rest, centroid](int threshold, i16Point offset){
+            if(rest > 0){
+                int coinToDraw;
+    
+                coinToDraw = std::min(threshold, rest);
+                rest -= coinToDraw;
+    
+                _texHelper->display_coin_stack(centroid + offset, false, coinToDraw, 0.7f, 0.7f, true, 0.f, 0.2f);
+            }
+        };
+
+        int16_t base = +(*_rayHexagon)*0.1f;
+        int16_t offset1 = (*_rayHexagon)*0.2f;
+        int16_t offset2 = (*_rayHexagon)*0.3f;
+        int16_t offset3 = (*_rayHexagon)*0.4f;
+        
+        if(treasury > 3+8+17+10)
+            lambda_draw_stack_coin(23, {0, static_cast<int16_t>(base-offset2)});
+        if(treasury > 3+8+17)
+            lambda_draw_stack_coin(17, {offset1, static_cast<int16_t>(base-offset3)});
+        if(treasury > 3+8)
+            lambda_draw_stack_coin(10, {static_cast<int16_t>(-offset1-base), static_cast<int16_t>(base-offset1)});
+        if(treasury > 3)
+            lambda_draw_stack_coin(8, {offset2, static_cast<int16_t>(base-offset2)});
+        lambda_draw_stack_coin(3, {static_cast<int16_t>(-offset3-base), static_cast<int16_t>(base-offset1/2)});         
+
+    };
+
     switch(object){
         case UT::EMPTY:
             break;
@@ -48,41 +79,16 @@ void PolyHelper::draw_units(std::shared_ptr<Unit> unit, i16Point centroid, bool 
             _texHelper->display_texture("bandit", centroid, {0.f,-0.25f}, 0.9f, 0.9f, true, 0.5f);
             break;
         case UT::CAMP:
+            lambda_draw_coins(std::dynamic_pointer_cast<UnitVault>(unit)->get_gold());
             _texHelper->display_texture("bandit_camp", centroid, {0,-0.15f}, 0.8f, 0.8f, true, 0.55f);
             break;
         case UT::CITY:{
             uint8_t lvlCityHall = 1;
             uint16_t treasury = std::dynamic_pointer_cast<UnitVault>(unit)->get_gold();
+            lambda_draw_coins(treasury);
             float sizeCityHall = 0.8;
             
-            int rest = treasury;
-
-            auto lambda_draw_stack_coin = [this, &rest, centroid](int threshold, i16Point offset){
-                if(rest > 0){
-                    int coinToDraw;
-
-                    coinToDraw = std::min(threshold, rest);
-                    rest -= coinToDraw;
-    
-                    _texHelper->display_coin_stack(centroid + offset, false, coinToDraw, 0.7f, 0.7f, true, 0.f, 0.2f);
-                }
-            };
-
-            int16_t base = +(*_rayHexagon)*0.1f;
-            int16_t offset1 = (*_rayHexagon)*0.2f;
-            int16_t offset2 = (*_rayHexagon)*0.3f;
-            int16_t offset3 = (*_rayHexagon)*0.4f;
             
-            if(treasury > 3+8+17+10)
-                lambda_draw_stack_coin(23, {0, static_cast<int16_t>(base-offset2)});
-            if(treasury > 3+8+17)
-                lambda_draw_stack_coin(17, {offset1, static_cast<int16_t>(base-offset3)});
-            if(treasury > 3+8)
-                lambda_draw_stack_coin(10, {static_cast<int16_t>(-offset1-base), static_cast<int16_t>(base-offset1)});
-            if(treasury > 3)
-                lambda_draw_stack_coin(8, {offset2, static_cast<int16_t>(base-offset2)});
-            lambda_draw_stack_coin(3, {static_cast<int16_t>(-offset3-base), static_cast<int16_t>(base-offset1/2)});         
-
             if(treasury >= __UNIT_PIKEMEN_COST){
                 lvlCityHall += 1; 
                 sizeCityHall -= 0.08;

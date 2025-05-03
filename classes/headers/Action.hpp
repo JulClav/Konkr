@@ -1,5 +1,5 @@
-#ifndef ACTION_H
-#define ACTION_H
+#ifndef ACTION_HPP
+#define ACTION_HPP
 
 enum ActionType {
     PROMOTION,

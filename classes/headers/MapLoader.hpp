@@ -1,5 +1,5 @@
-#ifndef MAP_LOADER_H
-#define MAP_LOADER_H
+#ifndef MAP_LOADER_HPP
+#define MAP_LOADER_HPP
 
 /// @brief smallest size of a map
 #define MAP_SIZE_LOWER 4

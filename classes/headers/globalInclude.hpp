@@ -1,5 +1,5 @@
-#ifndef GLOBAL_INCLUDE_H
-#define GLOBAL_INCLUDE_H
+#ifndef GLOBAL_INCLUDE_HPP
+#define GLOBAL_INCLUDE_HPP
 
 #include <iostream>
 #include <ostream>

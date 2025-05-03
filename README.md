@@ -1,5 +1,7 @@
 # KONKR.io in C++
 
+Project documentation [here](./docs/docs.md).
+
 ## Members
 
 - Audric Bonneau CMI-IIRVIJ 4eme année
@@ -17,8 +19,6 @@
 - [SDL2 tutorial by lazyfoo](https://lazyfoo.net/tutorials/SDL/)
 - [Doc SDL2](https://wiki.libsdl.org/SDL2/FrontPage)
 - [Git](https://gitlab.unistra.fr/audric.bonneau/konkr_cpp)
-- [Gdoc](https://docs.google.com/document/d/1MndiDw7qi1q5emS7RRFKY87t4u1-Ko8XP__oSCNcH5I/edit?usp=sharing)
-- [Canva](https://www.canva.com/design/DAGhnOtuIFk/-grmCGiyUq3OmkRTTpwwxA/edit)
 
 ## How to start the project
 
@@ -81,8 +81,4 @@
 
 ## Create your own map ?
 
-You can create with an ASCII file, go see the documentation [here](./docs/tile_encoding.md).
-
-## Dev
-
-Go see the [dev doc](./docs/dev.md).
+You can create one with an ASCII file, go see the documentation [here](./docs/tile_encoding.md).
