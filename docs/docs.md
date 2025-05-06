@@ -47,4 +47,4 @@ For the creation of a game terrain, the game loads an ASCII file containing all 
 
 - Allen Vincent Hershey for the font.
 - Sprites by Michal Bureš on [konkr.io](https://www.konkr.io/), inspired by (Sean O’Connor’s `Slay`)[https://www.windowsgames.co.uk/slay.html] game.
-- All source code has been m adeby [Julien Clavel](https://git.unistra.fr/j.clavel) et [Audric Bonneau](https://gitlab.unistra.fr/audric.bonneau).
+- All source code has been written [Julien Clavel](https://git.unistra.fr/j.clavel) and [Audric Bonneau](https://gitlab.unistra.fr/audric.bonneau).
