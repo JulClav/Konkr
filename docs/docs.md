@@ -20,7 +20,7 @@ Some of the classes above may depend on another class of the same list like `Hud
 
 For the creation of a game terrain, the game loads an ASCII file containing all the information we need. This part is entrusted to the `MapLoader` class and `TFactory` class (stands for Tile Factory). The first load the ASCII file and use the second one to create all tiles.
 
-## What we have implement
+## What we have implemented
 
 - Turn by turn gameplay with a button to pass a turn. Each player has a color. The current player can be seen in the status drawer hud.
 - A multiplayer version with at least 2 players and all bandits' behaviours are handled with aleatory.
@@ -32,7 +32,7 @@ For the creation of a game terrain, the game loads an ASCII file containing all 
 - Basic animation of troops.
 - Visual feedback for the player.
 
-## What we don’t have implement
+## What we didn't have implemented
 
 - Rewind system
 
