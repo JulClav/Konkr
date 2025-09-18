@@ -1170,7 +1170,7 @@ std::shared_ptr<Player> Game::check_if_end_game(){
 
 void Game::run_game_loop(){
     // Get the terrain from the map loader
-    std::string mapName = "./maps/test_map_1.txt";
+    std::string mapName = "./maps/test_map_pres.txt";
     // scope so loaded_terrain and map_nfos are automatically dismissed after being used ( juste make a function later)
     {
         std::cout << "Loading the map...";
